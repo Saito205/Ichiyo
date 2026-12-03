@@ -111,3 +111,9 @@ a { color: var(--green); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Mở link của sản phẩm không còn trên web. */
+.missing-product {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 20px 0 0; padding: 14px 18px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--mist); color: var(--text); font-size: .92rem;
+}

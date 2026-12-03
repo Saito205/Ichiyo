@@ -34,6 +34,16 @@ export const products = rawProducts.map((p) => {
   }
 })
 
+// Mã cũ của các sản phẩm đã đổi tên file: link cũ và giỏ hàng cũ vẫn tìm được đúng sản phẩm.
+const RENAMED = {
+  'san-pham-mau-1': 'bia-lanh-trang-74-105mm-day-1-5mm',
+  'san-pham-mau-2': 'sleeve-singba-58-88-trong-suot-cat-min-nham',
+  'san-pham-mau-3': 'sleeve-singba-65-91-trong-suot-cat-min-nham',
+}
+export const currentSlug = (slug) => RENAMED[slug] || slug
+const bySlug = new Map(products.map((p) => [p.slug, p]))
+export const findProduct = (slug) => bySlug.get(currentSlug(slug))
+
 // Đường dẫn ảnh trong content ("/uploads/a.webp") -> URL đúng khi web chạy trong thư mục con.
 export function asset(path) {
   if (!path) return ''

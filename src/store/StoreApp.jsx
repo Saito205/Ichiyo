@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { products, site } from '../shared/content.js'
+import { findProduct, site } from '../shared/content.js'
 import useHash from '../shared/useHash.js'
 import Footer from './components/Footer.jsx'
 import Header from './components/Header.jsx'
@@ -19,12 +19,22 @@ const pages = { home: Home, products: Products, currency: Currency, guide: Guide
 function PageView({ page, linkedSlug, pageHref }) {
   const [picked, setPicked] = useState(null)
   const Page = pages[page]
-  const linked = linkedSlug ? products.find((p) => p.slug === linkedSlug) : null
+  const linked = linkedSlug ? findProduct(linkedSlug) : null
   const selected = linked || picked
   const close = () => (linked ? window.location.replace(pageHref) : setPicked(null))
   return (
     <>
       <main id="main-content">
+        {linkedSlug && !linked && (
+          <div className="wrap">
+            <p className="missing-product" role="alert">
+              Sản phẩm trong link này không còn trên web (có thể tiệm đã gỡ hoặc đổi tên).
+              <a href={pageHref} className="text-link">
+                Xem các sản phẩm khác
+              </a>
+            </p>
+          </div>
+        )}
         <Page onOpen={setPicked} />
       </main>
       {selected && (

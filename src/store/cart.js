@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react'
-import { products } from '../shared/content.js'
+import { currentSlug, findProduct } from '../shared/content.js'
 import { hasVariants } from '../shared/price.js'
 
 // Giỏ hàng lưu danh sách { slug, variantId, quantity } trong localStorage.
@@ -7,13 +7,13 @@ import { hasVariants } from '../shared/price.js'
 // Tự động tương thích ngược với dữ liệu cũ (mảng slug, hoặc { slug, quantity }).
 const KEY = 'ichiyo-cart'
 const listeners = new Set()
-const bySlug = new Map(products.map((p) => [p.slug, p]))
 const same = (item, slug, variantId) => item.slug === slug && item.variantId === variantId
 
 function normalize(raw) {
   if (!Array.isArray(raw)) return []
   const map = new Map()
-  const put = (slug, variantId, quantity) => {
+  const put = (oldSlug, variantId, quantity) => {
+    const slug = currentSlug(oldSlug)
     const key = `${slug}::${variantId}`
     map.set(key, { slug, variantId, quantity: (map.get(key)?.quantity || 0) + quantity })
   }
@@ -88,7 +88,7 @@ export const clearCart = () => {
 
 // Dòng giỏ hợp lệ khi sản phẩm còn tồn tại và phân loại khớp với dữ liệu hiện tại.
 function isValid(item) {
-  const product = bySlug.get(item.slug)
+  const product = findProduct(item.slug)
   if (!product) return false
   if (!hasVariants(product)) return !item.variantId
   return product.variants.some((v) => v.id === item.variantId)

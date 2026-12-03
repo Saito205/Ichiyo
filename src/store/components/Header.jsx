@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef } from 'react'
-import { asset, currency, site } from '../../shared/content.js'
+import { currency, site } from '../../shared/content.js'
 import { useCart } from '../cart.js'
 import { routes } from '../routes.js'
 import Icon from './Icon.jsx'
+import ProductImage from './ProductImage.jsx'
 
 // Chưa bật loại tiền nào thì ẩn mục Đổi tiền khỏi menu (tránh khách vào trang trống).
 const hasCurrency = currency.currencies.some((c) => c.enabled)
@@ -110,7 +111,7 @@ export default function Header({ page = 'home' }) {
       <div className="wrap header-inner">
         <a href="#/" className="logo" aria-label={`${name} — Trang chủ`}>
           {site.logo ? (
-            <img className="logo-image" src={asset(site.logo)} alt={name} />
+            <ProductImage className="logo-image" src={site.logo} alt={name} thumb />
           ) : (
             <>
               <span className="logo-mark" aria-hidden="true">

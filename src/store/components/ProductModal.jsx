@@ -12,7 +12,6 @@ import { paragraphs } from '../../shared/text.js'
 import { safeUrl } from '../../shared/url.js'
 import useModalDialog from '../../shared/useModalDialog.js'
 import { useCart } from '../cart.js'
-import { productHref } from '../routes.js'
 import Icon from './Icon.jsx'
 import Lightbox from './Lightbox.jsx'
 import ProductImage from './ProductImage.jsx'
@@ -27,7 +26,7 @@ function Gallery({ product }) {
       <div className="modal-stage">
         {images.length ? (
           <button type="button" className="modal-stage-btn" aria-label="Xem ảnh lớn" onClick={() => setViewing(true)}>
-            <ProductImage src={images[active]} alt={product.title} />
+            <ProductImage src={images[active]} alt={product.title} sizes="(max-width: 700px) 100vw, 560px" />
             <span className="stage-zoom" aria-hidden="true">
               <Icon name="zoom" size={18} />
             </span>
@@ -87,7 +86,8 @@ function CopyLinkButton({ slug }) {
   const timer = useRef(0)
   useEffect(() => () => clearTimeout(timer.current), [])
   const copy = () => {
-    const url = `${window.location.origin}${window.location.pathname}${productHref(slug)}`
+    // Link trang chia sẻ (public/p/<mã>.html): dán lên Facebook / Zalo hiện đúng ảnh, tên, giá sản phẩm.
+    const url = new URL(`p/${encodeURIComponent(slug)}.html`, window.location.origin + window.location.pathname).href
     copyText(url).then((ok) => {
       if (!ok) return
       setCopied(true)

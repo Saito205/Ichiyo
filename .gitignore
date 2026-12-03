@@ -26,3 +26,4 @@ dist-ssr
 
 # Ảnh phụ tạo tự động lúc build (scripts/content-assets.js)
 /public/generated/
+/public/p/

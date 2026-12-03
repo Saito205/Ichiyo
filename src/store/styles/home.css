@@ -135,11 +135,12 @@
   .shopping-help { align-items: flex-start; flex-direction: column; }
 }
 @media (max-width: 700px) {
-  .hero { padding: 34px 0; border-radius: 0 0 24px 24px; }
+  .hero { padding: 24px 0 30px; border-radius: 0 0 24px 24px; }
   .hero-grid { grid-template-columns: 1fr; }
   .hero-tag { font-size: .75rem; }
   .hero h1 { max-width: 24ch; }
-  .hero-img { max-height: 260px; }
+  /* Điện thoại: ảnh nhỏ lên trên chữ để sản phẩm hiện sớm hơn khi mở trang. */
+  .hero-img { order: -1; max-height: 140px; }
   .art { width: 210px; }
   .home-products { padding-top: 36px; }
   .section-head { align-items: flex-start; flex-direction: column; gap: 18px; }

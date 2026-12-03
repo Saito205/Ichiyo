@@ -1,15 +1,16 @@
 import { asset } from '../../shared/content.js'
 
-// Ảnh thu nhỏ (rộng ~640px) được tạo tự động lúc build cho mọi ảnh trong public/uploads
-// (xem scripts/content-assets.js): "/uploads/a.webp" -> "generated/thumbs/a.webp".
-const thumbOf = (path) =>
+// Ảnh trong public/uploads có sẵn hai bản nhỏ tạo lúc build (xem scripts/content-assets.js):
+// "/uploads/a.webp" -> "generated/thumbs/a.webp" (rộng 640px) và "generated/large/a.webp" (tối đa 1000×1000px).
+const resized = (path, dir) =>
   /^\/?uploads\/[^/]+\.(webp|jpe?g|png)$/i.test(path || '')
-    ? `generated/thumbs/${path.split('/').pop().replace(/\.[^.]+$/, '')}.webp`
-    : path
+    ? asset(`generated/${dir}/${path.split('/').pop().replace(/\.[^.]+$/, '')}.webp`)
+    : ''
 
-// Ảnh sản phẩm; chưa có ảnh thì hiện chữ "一" làm ảnh tạm.
-// thumb: dùng ảnh thu nhỏ cho nhẹ; nếu ảnh thu nhỏ chưa có thì tự quay về ảnh gốc.
-export default function ProductImage({ src, alt = '', placeholderClass = 'card-empty', thumb = false, ...imgProps }) {
+// Ảnh sản phẩm / logo / ảnh trang chủ; chưa có ảnh thì hiện chữ "一" làm ảnh tạm.
+// thumb: dùng bản 640px. sizes: để trình duyệt tự chọn bản 640px hoặc 1000px theo khổ màn hình.
+// Nếu bản nhỏ chưa có (ví dụ ảnh vừa tải lên, web chưa build lại) thì tự quay về ảnh gốc.
+export default function ProductImage({ src, alt = '', placeholderClass = 'card-empty', thumb = false, sizes, ...imgProps }) {
   if (!src) {
     return (
       <span className={placeholderClass || undefined} aria-hidden="true">
@@ -18,15 +19,19 @@ export default function ProductImage({ src, alt = '', placeholderClass = 'card-e
     )
   }
   const full = asset(src)
-  const small = thumb ? asset(thumbOf(src)) : full
+  const small = resized(src, 'thumbs')
+  const large = resized(src, 'large')
+  const pick = !small ? { src: full } : thumb ? { src: small } : sizes ? { src: large, srcSet: `${small} 640w, ${large} 1000w`, sizes } : { src: large }
   return (
     <img
-      src={small}
+      {...pick}
       alt={alt}
       onError={(e) => {
-        if (small !== full && !e.currentTarget.dataset.fallback) {
-          e.currentTarget.dataset.fallback = '1'
-          e.currentTarget.src = full
+        const img = e.currentTarget
+        if (pick.src !== full && !img.dataset.fallback) {
+          img.dataset.fallback = '1'
+          img.removeAttribute('srcset')
+          img.src = full
         }
       }}
       {...imgProps}

@@ -1,8 +1,9 @@
 import { homeProducts } from '../../shared/catalog.js'
-import { asset, products, site } from '../../shared/content.js'
+import { products, site } from '../../shared/content.js'
 import { paragraphs } from '../../shared/text.js'
 import Icon from '../components/Icon.jsx'
 import ProductCarousel from '../components/ProductCarousel.jsx'
+import ProductImage from '../components/ProductImage.jsx'
 
 const picks = homeProducts(products)
 
@@ -30,7 +31,7 @@ export default function Home({ onOpen }) {
             </div>
           </div>
           {site.heroImage ? (
-            <img className="hero-img" src={asset(site.heroImage)} alt="" />
+            <ProductImage className="hero-img" src={site.heroImage} sizes="(max-width: 700px) 60vw, 40vw" />
           ) : (
             <div className="art" aria-hidden="true">
               <span className="leaf a" />
