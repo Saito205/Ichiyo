@@ -2,49 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ORDER_STATUSES, getSupabase, ordersEnabled, statusLabel } from '../../shared/orders.js'
 import { formatPrice, normalizeVariants, shippingOf, unitPriceOf } from '../../shared/price.js'
 import { searchText } from '../../shared/text.js'
+import { getToken } from '../api/auth.js'
 import AdminIcon from '../components/AdminIcon.jsx'
 
-// Tab Đơn hàng: dùng luôn phiên đăng nhập tài khoản quản lý ở cửa hàng (nút "Trang quản trị" trong menu avatar).
-// Database chỉ cho tài khoản có trong bảng admins xem / sửa đơn, nên khi chưa có phiên đó mới hiện ô đăng nhập.
+// Tab Đơn hàng: ai đã vào được trang quản trị (đăng nhập GitHub có quyền ghi repo) là xem / sửa được đơn.
+// Database kiểm tra lại token GitHub ở mỗi lần gọi, nên không ai đọc được đơn chỉ bằng khóa Supabase công khai.
 
 const dateTime = (value) =>
   new Date(value).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
-
-function LoginBox({ onLogin }) {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const submit = async (e) => {
-    e.preventDefault()
-    setBusy(true)
-    setError('')
-    try {
-      await onLogin(email.trim(), password)
-    } catch (err) {
-      setError(/invalid/i.test(err.message) ? 'Sai email hoặc mật khẩu.' : err.message)
-      setBusy(false)
-    }
-  }
-  return (
-    <form className="qt-card qt-orders-login" onSubmit={submit}>
-      <h3>Đăng nhập quản lý đơn hàng</h3>
-      <p className="qt-hint">Dùng tài khoản đã tạo trong Supabase → Authentication → Users.</p>
-      <label className="qt-field">
-        <span className="qt-label">Email</span>
-        <input className="qt-input" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
-      </label>
-      <label className="qt-field">
-        <span className="qt-label">Mật khẩu</span>
-        <input className="qt-input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-      </label>
-      {error && <p className="qt-error">{error}</p>}
-      <button type="submit" className="qt-btn" disabled={busy}>
-        {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
-      </button>
-    </form>
-  )
-}
 
 function OrderCard({ order, priceOf, onStatus, onNote, onDelete }) {
   const [note, setNote] = useState(order.shop_note)
@@ -175,9 +140,6 @@ function OrderCard({ order, priceOf, onStatus, onNote, onDelete }) {
 }
 
 export default function OrdersTab({ products, onNotify }) {
-  const [supabase, setSupabase] = useState(null)
-  const [session, setSession] = useState(undefined) // undefined = đang kiểm tra
-  const [isAdmin, setIsAdmin] = useState(null)
   const [orders, setOrders] = useState(null)
   const [filter, setFilter] = useState('active')
   const [q, setQ] = useState('')
@@ -194,55 +156,39 @@ export default function OrdersTab({ products, onNotify }) {
     }
   }, [products])
 
-  useEffect(() => {
-    if (!ordersEnabled) return undefined
-    let unsubscribe = () => {}
-    let cancelled = false
-    getSupabase().then((client) => {
-      if (cancelled) return
-      setSupabase(client)
-      client.auth.getSession().then(({ data }) => !cancelled && setSession(data.session))
-      const { data } = client.auth.onAuthStateChange((_event, next) => setSession(next))
-      unsubscribe = () => data.subscription.unsubscribe()
-    }, (e) => setError(e.message))
-    return () => {
-      cancelled = true
-      unsubscribe()
+  // Mọi thao tác gửi kèm token GitHub; database tự kiểm tra token có quyền ghi vào repo (supabase/admin-github.sql).
+  const call = useCallback(async (fn, args = {}) => {
+    const supabase = await getSupabase()
+    const { data, error: err } = await supabase.rpc(fn, { p_token: getToken() || '', ...args })
+    if (err) {
+      if (err.code === 'PGRST202') throw new Error('Database chưa cập nhật: chạy file supabase/admin-github.sql trong Supabase.')
+      throw new Error(err.message)
     }
+    return data
   }, [])
 
   const load = useCallback(async () => {
-    if (!supabase) return
-    setError('')
-    const { data, error: err } = await supabase
-      .from('orders')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(500)
-    if (err) setError(`Không tải được đơn hàng: ${err.message}`)
-    else setOrders(data)
-  }, [supabase])
-
-  // Đăng nhập xong: kiểm tra quyền rồi tải đơn.
-  const userId = session?.user?.id
-  useEffect(() => {
-    if (!supabase || !userId) return undefined
-    let cancelled = false
-    supabase
-      .from('admins')
-      .select('user_id')
-      .eq('user_id', userId)
-      .maybeSingle()
-      .then(({ data, error: err }) => {
-        if (cancelled) return
-        if (err) setError(`Không kiểm tra được quyền: ${err.message}`)
-        setIsAdmin(Boolean(data))
-        if (data) load()
-      })
-    return () => {
-      cancelled = true
+    try {
+      const data = await call('admin_orders')
+      setError('')
+      setOrders(data)
+    } catch (e) {
+      setError(`Không tải được đơn hàng: ${e.message}`)
     }
-  }, [supabase, userId, load])
+  }, [call])
+
+  // Mở tab: tải đơn 1 lần.
+  useEffect(() => {
+    if (!ordersEnabled) return undefined
+    let alive = true
+    call('admin_orders').then(
+      (data) => alive && setOrders(data),
+      (e) => alive && setError(`Không tải được đơn hàng: ${e.message}`),
+    )
+    return () => {
+      alive = false
+    }
+  }, [call])
 
   if (!ordersEnabled) return <div className="qt-empty">Chưa cấu hình Supabase (file .env).</div>
   if (error && !orders) {
@@ -255,49 +201,28 @@ export default function OrdersTab({ products, onNotify }) {
       </div>
     )
   }
-  if (session === undefined) return <div className="qt-empty">Đang kiểm tra đăng nhập…</div>
-  if (!session) {
-    return (
-      <LoginBox
-        onLogin={async (email, password) => {
-          const { error: err } = await supabase.auth.signInWithPassword({ email, password })
-          if (err) throw err
-        }}
-      />
-    )
-  }
-
-  const logout = () => {
-    supabase.auth.signOut()
-    setOrders(null)
-    setIsAdmin(null)
-  }
-  if (isAdmin === false) {
-    return (
-      <div className="qt-card qt-orders-login">
-        <h3>Tài khoản này chưa có quyền quản lý đơn</h3>
-        <p className="qt-hint">
-          Vào Supabase → SQL Editor và chạy câu lệnh sau để cấp quyền cho tài khoản {session.user.email}:
-        </p>
-        <pre className="qt-code">{`insert into public.admins (user_id) values ('${session.user.id}');`}</pre>
-        <button type="button" className="qt-btn ghost" onClick={logout}>
-          <AdminIcon name="logout" /> Đăng xuất
-        </button>
-      </div>
-    )
-  }
   if (!orders) return <div className="qt-empty">Đang tải đơn hàng…</div>
 
   const update = async (order, change, message) => {
-    const { error: err } = await supabase.from('orders').update(change).eq('id', order.id)
-    if (err) return onNotify(`Không lưu được: ${err.message}`, 'error')
+    try {
+      await call('admin_update_order', {
+        p_id: order.id,
+        p_status: change.status ?? null,
+        p_shop_note: change.shop_note ?? null,
+      })
+    } catch (e) {
+      return onNotify(`Không lưu được: ${e.message}`, 'error')
+    }
     setOrders((list) => list.map((o) => (o.id === order.id ? { ...o, ...change } : o)))
     onNotify(message)
   }
   const remove = async (order) => {
     if (!window.confirm(`Xóa hẳn đơn ${order.code}? Không khôi phục được. (Muốn giữ lại thì chọn trạng thái "Đã hủy".)`)) return
-    const { error: err } = await supabase.from('orders').delete().eq('id', order.id)
-    if (err) return onNotify(`Không xóa được: ${err.message}`, 'error')
+    try {
+      await call('admin_delete_order', { p_id: order.id })
+    } catch (e) {
+      return onNotify(`Không xóa được: ${e.message}`, 'error')
+    }
     setOrders((list) => list.filter((o) => o.id !== order.id))
     onNotify(`Đã xóa đơn ${order.code}.`)
   }
