@@ -69,10 +69,10 @@ export default function AccountMenu({ page }) {
               <Icon name="settings" size={18} /> Trang quản trị
             </a>
           )}
-          {/* Hai mục này sẽ làm ở bước sau. */}
-          <a href="#/" role="menuitem" className="disabled" aria-disabled="true" onClick={soon}>
-            <Icon name="user" size={18} /> Tài khoản <small>Sắp có</small>
+          <a href="#/account" role="menuitem">
+            <Icon name="user" size={18} /> Tài khoản
           </a>
+          {/* Mục này sẽ làm ở bước sau. */}
           <a href="#/" role="menuitem" className="disabled" aria-disabled="true" onClick={soon}>
             <Icon name="orders" size={18} /> Đơn hàng <small>Sắp có</small>
           </a>

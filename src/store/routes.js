@@ -10,6 +10,7 @@ export const routes = [
   { key: 'order', href: '#/order', label: 'Tra cứu đơn', paths: ['order', 'tra-cuu-don'] },
   { key: 'login', href: '#/login', label: 'Đăng nhập', paths: ['login', 'dang-nhap'] },
   { key: 'register', href: '#/register', label: 'Đăng ký', paths: ['register', 'dang-ky'] },
+  { key: 'account', href: '#/account', label: 'Tài khoản', paths: ['account', 'tai-khoan'] },
 ]
 
 // "#/san-pham?x=1" -> trang "products". Đường dẫn lạ thì về trang chủ.

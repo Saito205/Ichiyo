@@ -40,6 +40,7 @@ export const fullAddress = (p) =>
 // ---------- Trạng thái đăng nhập dùng chung cho cả trang ----------
 // status: 'loading' (đang kiểm tra phiên cũ) | 'guest' | 'user'. profile: undefined = đang tải, null = không có hồ sơ.
 // isAdmin: tài khoản có trong bảng admins (dùng để hiện lối vào trang quản trị).
+// addresses: sổ địa chỉ (địa chỉ mặc định đứng đầu); [] khi chưa có hoặc chưa chạy supabase/addresses.sql.
 const STORAGE_KEY = (() => {
   try {
     return `sb-${new URL(import.meta.env.VITE_SUPABASE_URL).hostname.split('.')[0]}-auth-token`
@@ -55,7 +56,8 @@ const hasStoredSession = () => {
   }
 }
 
-let state = { status: accountsEnabled && hasStoredSession() ? 'loading' : 'guest', user: null, profile: null, isAdmin: false }
+const signedOut = { user: null, profile: null, isAdmin: false, addresses: [] }
+let state = { status: accountsEnabled && hasStoredSession() ? 'loading' : 'guest', ...signedOut }
 const listeners = new Set()
 const setState = (next) => {
   state = { ...state, ...next }
@@ -63,18 +65,32 @@ const setState = (next) => {
 }
 
 async function loadProfile(supabase, user) {
-  const [{ data }, { data: admin }] = await Promise.all([
+  const [{ data }, { data: admin }, { data: addresses }] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
     supabase.from('admins').select('user_id').eq('user_id', user.id).maybeSingle(),
+    supabase
+      .from('addresses')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('is_default', { ascending: false })
+      .order('created_at', { ascending: true }),
   ])
-  if (state.user?.id === user.id) setState({ profile: data || null, isAdmin: Boolean(admin) })
+  if (state.user?.id === user.id) {
+    setState({ profile: data || null, isAdmin: Boolean(admin), addresses: addresses || [] })
+  }
+}
+
+// Tải lại hồ sơ + sổ địa chỉ sau khi khách sửa.
+export async function refreshAccount() {
+  const supabase = await start()
+  if (state.user) await loadProfile(supabase, state.user)
 }
 
 function applySession(supabase, session) {
   const user = session?.user || null
-  if (!user) return setState({ status: 'guest', user: null, profile: null, isAdmin: false })
+  if (!user) return setState({ status: 'guest', ...signedOut })
   if (state.user?.id === user.id) return setState({ status: 'user', user })
-  setState({ status: 'user', user, profile: undefined, isAdmin: false })
+  setState({ status: 'user', ...signedOut, user, profile: undefined })
   loadProfile(supabase, user)
 }
 
@@ -169,4 +185,80 @@ export async function signUp({ email, password }, info) {
 export async function signOut() {
   const supabase = await start()
   await supabase.auth.signOut()
+}
+
+// ---------- Hồ sơ & sổ địa chỉ (trang Tài khoản) ----------
+async function signedInClient() {
+  const supabase = await start()
+  if (!state.user) throw new Error('Phiên đăng nhập đã hết, bạn đăng nhập lại nhé.')
+  return supabase
+}
+function dataError(error) {
+  const message = error?.message || ''
+  if (/profiles_phone_key|duplicate key/i.test(message)) return new Error('Số điện thoại này đã được tài khoản khác dùng.')
+  return authError(error)
+}
+
+export async function updateProfile({ fullName, phone }) {
+  const supabase = await signedInClient()
+  const { error } = await supabase
+    .from('profiles')
+    .update({ full_name: collapseSpaces(fullName), phone: cleanPhone(phone) })
+    .eq('id', state.user.id)
+  if (error) throw dataError(error)
+  await refreshAccount()
+}
+
+// Đổi email đăng nhập (đang tắt xác thực email nên đổi ngay).
+export async function changeEmail(email) {
+  const supabase = await signedInClient()
+  const next = email.trim().toLowerCase()
+  if (next === state.user.email) return
+  if (!(await emailAvailable(next))) throw new Error('Email này đã có tài khoản khác dùng.')
+  const { error } = await supabase.auth.updateUser({ email: next })
+  if (error) throw authError(error)
+}
+
+// { addressType, province, district, ward, street } -> các cột của bảng addresses.
+const addressRow = (a) => ({
+  address_type: a.addressType,
+  province_code: a.province.code,
+  province_name: a.province.name,
+  district_code: a.addressType === 'old' ? a.district?.code ?? null : null,
+  district_name: a.addressType === 'old' ? a.district?.name ?? null : null,
+  ward_code: a.ward.code,
+  ward_name: a.ward.name,
+  street: collapseSpaces(a.street),
+})
+// Ngược lại: dòng trong bảng -> giá trị cho ô chọn địa chỉ.
+export const addressValue = (row) => ({
+  addressType: row.address_type,
+  province: { code: row.province_code, name: row.province_name },
+  district: row.district_code ? { code: row.district_code, name: row.district_name } : null,
+  ward: { code: row.ward_code, name: row.ward_name },
+  street: row.street,
+})
+
+export async function saveAddress(address, id) {
+  const supabase = await signedInClient()
+  const query = id
+    ? supabase.from('addresses').update(addressRow(address)).eq('id', id)
+    : supabase.from('addresses').insert(addressRow(address))
+  const { error } = await query
+  if (error) throw dataError(error)
+  await refreshAccount()
+}
+
+export async function deleteAddress(id) {
+  const supabase = await signedInClient()
+  const { error } = await supabase.from('addresses').delete().eq('id', id)
+  if (error) throw dataError(error)
+  await refreshAccount()
+}
+
+export async function setDefaultAddress(id) {
+  const supabase = await signedInClient()
+  const { error } = await supabase.rpc('set_default_address', { p_id: id })
+  if (error) throw dataError(error)
+  await refreshAccount()
 }

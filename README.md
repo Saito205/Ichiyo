@@ -61,7 +61,8 @@ Sản phẩm vẫn nằm trong repo; chỉ **đơn hàng** (có thông tin cá n
 ### 5. Tài khoản khách hàng
 Khách đăng ký (2 bước: email + mật khẩu → họ tên, SĐT, địa chỉ), đăng nhập bằng email hoặc SĐT.
 Mật khẩu do Supabase Auth băm bằng **bcrypt** (web không bao giờ thấy / lưu mật khẩu).
-1. SQL Editor → dán toàn bộ `supabase/accounts.sql` → **Run** (chạy sau orders.sql).
+1. SQL Editor → dán toàn bộ `supabase/accounts.sql` → **Run** (chạy sau orders.sql),
+   rồi dán `supabase/addresses.sql` → **Run** (sổ địa chỉ: tối đa 10 địa chỉ / khách, 1 địa chỉ mặc định).
 2. **Authentication → Sign In / Providers**: bật **Allow new users to sign up**, tắt **Confirm email**
    (khi có email kinh doanh thì bật lại để xác thực email). Tài khoản quản lý đơn vẫn chỉ là người có trong bảng `admins`.
 3. Danh sách tỉnh / huyện / xã nằm ở `public/data/vn-address-new.json` (2 cấp, từ 1/7/2025) và `vn-address-old.json` (3 cấp).
@@ -100,6 +101,7 @@ public/generated/            ảnh thu nhỏ, biểu tượng, ảnh chia sẻ �
 scripts/content-assets.js    tạo public/generated/, public/p/ (trang chia sẻ từng sản phẩm) + thẻ Open Graph
 supabase/orders.sql          bảng đơn hàng + quy tắc bảo mật trên Supabase (chạy 1 lần)
 supabase/accounts.sql        hồ sơ khách, đăng nhập bằng SĐT, gắn đơn với tài khoản (chạy 1 lần, sau orders.sql)
+supabase/addresses.sql       sổ địa chỉ của khách (chạy sau accounts.sql)
 public/data/vn-address-*.json  đơn vị hành chính Việt Nam (địa chỉ mới 2 cấp / cũ 3 cấp)
 .env                         địa chỉ + khóa công khai của Supabase
 

@@ -64,3 +64,63 @@
 @media (max-width: 560px) {
   .address-type, .address-selects, .address-selects.old { grid-template-columns: 1fr; }
 }
+
+/* ---------- Trang Tài khoản ---------- */
+.account-page { padding-bottom: 64px; }
+.account-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 22px; align-items: start; }
+.account-card {
+  display: grid; gap: 18px; padding: clamp(20px, 3vw, 28px);
+  border: 1px solid var(--line); border-radius: 22px; background: var(--white); box-shadow: var(--shadow);
+}
+.account-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.account-card-head h2 { font-size: 1.2rem; color: var(--forest); }
+.account-card-head p { margin-top: 4px; color: var(--muted); font-size: .88rem; }
+.btn-small { flex: none; padding: 9px 16px; font-size: .88rem; }
+.account-info { display: grid; gap: 14px; margin: 0; }
+.account-info div { display: grid; gap: 2px; padding-bottom: 12px; border-bottom: 1px dashed var(--line); }
+.account-info div:last-child { padding-bottom: 0; border-bottom: 0; }
+.account-info dt { color: var(--muted); font-size: .8rem; }
+.account-info dd { margin: 0; color: var(--forest); font-weight: 600; word-break: break-word; }
+.account-muted { color: var(--muted); font-weight: 400 !important; font-size: .9rem; }
+.account-form, .account-address-form { display: grid; gap: 14px; }
+.account-address-form { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--mist); }
+.account-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.account-actions .btn:disabled { opacity: .65; cursor: progress; }
+.account-saved {
+  display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px;
+  background: var(--mist); color: var(--green); font-size: .9rem; font-weight: 600;
+}
+
+.address-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.address-item {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px;
+  padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--white);
+}
+.address-item.is-default { border-color: var(--green); background: var(--mist); }
+.address-item-icon {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--mint); color: var(--green);
+}
+.address-item-text p { color: var(--text); font-weight: 500; }
+.address-item-text small { color: var(--muted); font-size: .78rem; }
+.address-badge {
+  display: inline-block; margin-bottom: 4px; padding: 1px 10px; border-radius: 999px;
+  background: var(--green); color: var(--on-primary, #fff); font-size: .72rem; font-weight: 700;
+}
+.address-item-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.address-item-actions .text-link { padding: 6px 8px; border: 0; background: none; color: var(--green); cursor: pointer; font-size: .85rem; }
+.icon-btn {
+  display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px;
+  background: none; color: var(--muted); cursor: pointer;
+}
+.icon-btn:hover:not(:disabled) { background: var(--mint); color: var(--green); }
+.icon-btn.danger:hover:not(:disabled) { background: var(--danger-soft, #fef3f2); color: var(--danger, #b42318); }
+.address-item-actions button:disabled { opacity: .45; cursor: default; }
+
+@media (max-width: 860px) {
+  .account-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .account-card-head { flex-direction: column; }
+  .address-item { grid-template-columns: auto minmax(0, 1fr); }
+  .address-item-actions { grid-column: 1 / -1; justify-content: flex-start; }
+}

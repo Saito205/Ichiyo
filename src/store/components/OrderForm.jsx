@@ -5,6 +5,7 @@ import { isValidPhone, placeOrder, rememberOrder } from '../../shared/orders.js'
 import Icon from './Icon.jsx'
 
 const empty = { name: '', phone: '', address: '', note: '' }
+const OTHER = 'other' // lựa chọn "Giao tới địa chỉ khác"
 
 // Kiểm tra trước khi gửi (máy chủ kiểm tra lại lần nữa).
 function validate(form) {
@@ -19,18 +20,19 @@ export default function OrderForm({ items, totalPrice, onPlaced }) {
   const [form, setForm] = useState(empty)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const { status, profile } = useAuth()
-  // Đã đăng nhập: điền sẵn thông tin từ hồ sơ (chỉ vào ô còn trống, khách vẫn sửa được cho đơn này).
+  const { status, profile, addresses } = useAuth()
+  // Đã đăng nhập: điền sẵn họ tên + SĐT từ hồ sơ (chỉ vào ô còn trống, khách vẫn sửa được cho đơn này).
   const [filledFor, setFilledFor] = useState(null)
   if (profile && filledFor !== profile.id) {
     setFilledFor(profile.id)
-    setForm((prev) => ({
-      ...prev,
-      name: prev.name || profile.full_name,
-      phone: prev.phone || profile.phone,
-      address: prev.address || fullAddress(profile),
-    }))
+    setForm((prev) => ({ ...prev, name: prev.name || profile.full_name, phone: prev.phone || profile.phone }))
   }
+  // Địa chỉ: chọn trong sổ địa chỉ (mặc định chọn sẵn địa chỉ mặc định) hoặc nhập địa chỉ khác.
+  const saved = profile ? addresses : []
+  const [choice, setChoice] = useState(null)
+  const picked = choice === OTHER ? null : saved.find((a) => a.id === choice) || saved.find((a) => a.is_default) || saved[0]
+  const useSaved = Boolean(picked)
+  const orderForm = useSaved ? { ...form, address: fullAddress(picked) } : form
   const soldOut = items.filter((p) => p.soldOut)
   const field = (key) => ({
     value: form[key],
@@ -42,13 +44,13 @@ export default function OrderForm({ items, totalPrice, onPlaced }) {
     if (busy) return
     const problem = soldOut.length
       ? `Bỏ món đang hết hàng khỏi giỏ trước khi đặt: ${soldOut.map((p) => p.title).join(', ')}.`
-      : validate(form)
+      : validate(orderForm)
     setError(problem)
     if (problem) return
     setBusy(true)
     try {
       const code = await placeOrder({
-        ...form,
+        ...orderForm,
         items: items.map((p) => ({
           slug: p.slug,
           variantId: p.variantId || '',
@@ -83,7 +85,7 @@ export default function OrderForm({ items, totalPrice, onPlaced }) {
         {profile && (
           <p className="order-account-hint">
             <Icon name="check" size={16} />
-            <span>Đã điền sẵn từ tài khoản của bạn, đơn sẽ được lưu vào tài khoản.</span>
+            <span>Đã điền sẵn từ tài khoản của bạn (sửa được cho đơn này), đơn sẽ được lưu vào tài khoản.</span>
           </p>
         )}
       </div>
@@ -96,10 +98,32 @@ export default function OrderForm({ items, totalPrice, onPlaced }) {
           <span>Số điện thoại</span>
           <input type="tel" inputMode="tel" autoComplete="tel" maxLength={15} required {...field('phone')} />
         </label>
-        <label className="order-field wide">
-          <span>Địa chỉ nhận hàng</span>
-          <input autoComplete="street-address" maxLength={300} required {...field('address')} placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành" />
-        </label>
+        {saved.length > 0 && (
+          <fieldset className="order-address-choice wide">
+            <legend>
+              Địa chỉ nhận hàng <a href="#/account">Quản lý sổ địa chỉ</a>
+            </legend>
+            {saved.map((a) => (
+              <label key={a.id} className={`order-address-option ${picked?.id === a.id ? 'on' : ''}`}>
+                <input type="radio" name="order-address" checked={picked?.id === a.id} onChange={() => setChoice(a.id)} />
+                <span>
+                  {a.is_default && <span className="address-badge">Mặc định</span>}
+                  {fullAddress(a)}
+                </span>
+              </label>
+            ))}
+            <label className={`order-address-option ${useSaved ? '' : 'on'}`}>
+              <input type="radio" name="order-address" checked={!useSaved} onChange={() => setChoice(OTHER)} />
+              <span>Giao tới địa chỉ khác</span>
+            </label>
+          </fieldset>
+        )}
+        {!useSaved && (
+          <label className="order-field wide">
+            <span>{saved.length > 0 ? 'Địa chỉ khác cho đơn này' : 'Địa chỉ nhận hàng'}</span>
+            <input autoComplete="street-address" maxLength={300} required {...field('address')} placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành" />
+          </label>
+        )}
         <label className="order-field wide">
           <span>Ghi chú (không bắt buộc)</span>
           <textarea rows={2} maxLength={500} {...field('note')} />

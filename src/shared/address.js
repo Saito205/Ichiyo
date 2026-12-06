@@ -18,3 +18,12 @@ export const ADDRESS_TYPES = [
 ]
 
 export const emptyAddress = { addressType: 'new', province: null, district: null, ward: null, street: '' }
+
+// Kiểm tra 1 địa chỉ trước khi lưu: trả về [ô bị lỗi, lời nhắn] hoặc null.
+export function addressProblem(a) {
+  if (!a.province) return ['province', 'Hãy chọn tỉnh / thành phố.']
+  if (a.addressType === 'old' && !a.district) return ['district', 'Hãy chọn quận / huyện.']
+  if (!a.ward) return ['ward', 'Hãy chọn phường / xã.']
+  if (a.street.trim().length < 3) return ['street', 'Hãy nhập địa chỉ cụ thể (số nhà, tên đường).']
+  return null
+}

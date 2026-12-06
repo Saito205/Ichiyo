@@ -102,3 +102,18 @@
 }
 .order-account-hint svg { flex: none; margin-top: 2px; color: var(--green); }
 .order-account-hint a { font-weight: 700; }
+
+/* Chọn địa chỉ trong sổ địa chỉ */
+.order-address-choice { grid-column: 1 / -1; display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.order-address-choice legend {
+  display: flex; justify-content: space-between; gap: 10px; width: 100%; margin-bottom: 7px;
+  font-size: .85rem; font-weight: 600; color: var(--text);
+}
+.order-address-choice legend a { color: var(--green); font-weight: 500; }
+.order-address-option {
+  display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--white); font-size: .92rem;
+}
+.order-address-option.on { border-color: var(--green); background: var(--mist); }
+.order-address-option input { margin-top: 3px; accent-color: var(--green); }
+.order-address-option .address-badge { margin: 0 8px 0 0; }

@@ -28,7 +28,7 @@ function Select({ label, value, options, placeholder, disabled, onChange, error 
 }
 
 // value: { addressType, province, district, ward, street } — province/district/ward dạng { code, name }.
-export default function AddressPicker({ value, onChange, errors = {} }) {
+export default function AddressPicker({ value, onChange, errors = {}, legend = 'Địa chỉ nhận hàng' }) {
   const [data, setData] = useState({})
   const [loadError, setLoadError] = useState('')
   const type = value.addressType
@@ -53,7 +53,7 @@ export default function AddressPicker({ value, onChange, errors = {} }) {
 
   return (
     <fieldset className="address-picker">
-      <legend>Địa chỉ nhận hàng</legend>
+      <legend>{legend}</legend>
       <div className="address-type" role="radiogroup" aria-label="Kiểu địa chỉ">
         {ADDRESS_TYPES.map(([key, label, hint]) => (
           <label key={key} className={type === key ? 'on' : ''}>
