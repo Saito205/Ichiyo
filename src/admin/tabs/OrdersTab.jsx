@@ -11,6 +11,12 @@ import AdminIcon from '../components/AdminIcon.jsx'
 const dateTime = (value) =>
   new Date(value).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
 
+// Nút đi tiếp 1 bước (không cần mở ô chọn): Chờ xác nhận → Đã xác nhận → Đã gửi đơn.
+const NEXT_STEP = {
+  cho_xac_nhan: { status: 'da_xac_nhan', label: 'Xác nhận đơn', icon: 'check' },
+  da_xac_nhan: { status: 'da_gui', label: 'Đã gửi đơn', icon: 'send' },
+}
+
 function OrderCard({ order, priceOf, onStatus, onNote, onDelete }) {
   const [note, setNote] = useState(order.shop_note)
   const [busy, setBusy] = useState(false)
@@ -125,14 +131,26 @@ function OrderCard({ order, priceOf, onStatus, onNote, onDelete }) {
           <button type="button" className="qt-btn danger" disabled={busy} onClick={() => run(() => onDelete(order))}>
             <AdminIcon name="trash" /> Xóa đơn
           </button>
-          <button
-            type="button"
-            className="qt-btn ghost"
-            disabled={busy || note === order.shop_note}
-            onClick={() => run(() => onNote(order, note))}
-          >
-            Lưu lời nhắn
-          </button>
+          <div className="qt-order-actions-right">
+            <button
+              type="button"
+              className="qt-btn ghost"
+              disabled={busy || note === order.shop_note}
+              onClick={() => run(() => onNote(order, note))}
+            >
+              Lưu lời nhắn
+            </button>
+            {NEXT_STEP[order.status] && (
+              <button
+                type="button"
+                className={`qt-btn qt-next status-${NEXT_STEP[order.status].status}`}
+                disabled={busy}
+                onClick={() => run(() => onStatus(order, NEXT_STEP[order.status].status))}
+              >
+                <AdminIcon name={NEXT_STEP[order.status].icon} /> {NEXT_STEP[order.status].label}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </article>

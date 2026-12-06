@@ -419,3 +419,8 @@ label:focus-within > .qt-file + * , .qt-btn:focus-within, .qt-add-img:focus-with
   .qt-orders-tools { width: 100%; }
   .qt-orders-tools .qt-search { flex: 1; min-width: 0; }
 }
+/* Nút đi tiếp 1 bước: tô màu của trạng thái kế tiếp */
+.qt-order-actions { flex-wrap: wrap; align-items: center; }
+.qt-order-actions-right { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-left: auto; }
+.qt-btn.qt-next { background: var(--st); border-color: var(--st); color: #fff; }
+.qt-btn.qt-next:hover:not(:disabled) { background: var(--st); filter: brightness(.92); }
