@@ -4,7 +4,7 @@ import Icon from './Icon.jsx'
 
 // Nút bên phải giỏ hàng: chưa đăng nhập → "Đăng nhập"; đã đăng nhập → vòng tròn chữ cái đầu của tên + menu.
 export default function AccountMenu({ page }) {
-  const { status, user, profile } = useAuth()
+  const { status, user, profile, isAdmin } = useAuth()
   const [open, setOpen] = useState(false)
   const boxRef = useRef(null)
 
@@ -64,6 +64,11 @@ export default function AccountMenu({ page }) {
             <strong>{name || 'Tài khoản'}</strong>
             <span>{user.email}</span>
           </div>
+          {isAdmin && (
+            <a href="#/admin" role="menuitem" className="account-admin">
+              <Icon name="settings" size={18} /> Trang quản trị
+            </a>
+          )}
           {/* Hai mục này sẽ làm ở bước sau. */}
           <a href="#/" role="menuitem" className="disabled" aria-disabled="true" onClick={soon}>
             <Icon name="user" size={18} /> Tài khoản <small>Sắp có</small>

@@ -39,6 +39,7 @@ export const fullAddress = (p) =>
 
 // ---------- Trạng thái đăng nhập dùng chung cho cả trang ----------
 // status: 'loading' (đang kiểm tra phiên cũ) | 'guest' | 'user'. profile: undefined = đang tải, null = không có hồ sơ.
+// isAdmin: tài khoản có trong bảng admins (dùng để hiện lối vào trang quản trị).
 const STORAGE_KEY = (() => {
   try {
     return `sb-${new URL(import.meta.env.VITE_SUPABASE_URL).hostname.split('.')[0]}-auth-token`
@@ -54,7 +55,7 @@ const hasStoredSession = () => {
   }
 }
 
-let state = { status: accountsEnabled && hasStoredSession() ? 'loading' : 'guest', user: null, profile: null }
+let state = { status: accountsEnabled && hasStoredSession() ? 'loading' : 'guest', user: null, profile: null, isAdmin: false }
 const listeners = new Set()
 const setState = (next) => {
   state = { ...state, ...next }
@@ -62,15 +63,18 @@ const setState = (next) => {
 }
 
 async function loadProfile(supabase, user) {
-  const { data } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle()
-  if (state.user?.id === user.id) setState({ profile: data || null })
+  const [{ data }, { data: admin }] = await Promise.all([
+    supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
+    supabase.from('admins').select('user_id').eq('user_id', user.id).maybeSingle(),
+  ])
+  if (state.user?.id === user.id) setState({ profile: data || null, isAdmin: Boolean(admin) })
 }
 
 function applySession(supabase, session) {
   const user = session?.user || null
-  if (!user) return setState({ status: 'guest', user: null, profile: null })
+  if (!user) return setState({ status: 'guest', user: null, profile: null, isAdmin: false })
   if (state.user?.id === user.id) return setState({ status: 'user', user })
-  setState({ status: 'user', user, profile: undefined })
+  setState({ status: 'user', user, profile: undefined, isAdmin: false })
   loadProfile(supabase, user)
 }
 

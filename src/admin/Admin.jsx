@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { site as publishedSite } from '../shared/content.js'
+import { themeVariables } from '../shared/theme.js'
 import AdminTopBar from './AdminTopBar.jsx'
 import LoginScreen from './LoginScreen.jsx'
 import { clearToken, getToken, login, setToken } from './api/auth.js'
@@ -128,7 +129,9 @@ export default function Admin() {
     }
   }
 
-  if (!token) return <LoginScreen onLogin={doLogin} error={loginError} />
+  // Cùng bảng màu với trang bán hàng (lấy bản mới nhất vừa lưu nếu có).
+  const themeStyle = themeVariables(data?.site?.theme || publishedSite.theme)
+  if (!token) return <LoginScreen onLogin={doLogin} error={loginError} style={themeStyle} />
 
   const heading = tabs.find((t) => t.id === tab).heading
   const renderTab = () => {
@@ -163,12 +166,13 @@ export default function Admin() {
   }
 
   return (
-    <div className="ad-shell">
+    <div className="ad-shell" style={themeStyle}>
       <AdminTopBar
         tabs={tabs}
         tab={tab}
         onTab={goToTab}
         user={data?.me}
+        logo={data?.site?.logo ?? publishedSite.logo}
         saving={saving}
         canLeave={canLeave}
         onLogout={logout}

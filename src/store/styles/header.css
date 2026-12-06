@@ -187,3 +187,4 @@
 @media (prefers-reduced-motion: reduce) {
   .header-cart .nav-icon.shake, .header-cart .nav-icon.shake .nav-badge { animation: none; }
 }
+.account-dropdown .account-admin { color: var(--green); font-weight: 600; }

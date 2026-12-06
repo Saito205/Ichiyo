@@ -1,10 +1,11 @@
-export default function LoginScreen({ onLogin, error }) {
+import AdminBrand from './components/AdminBrand.jsx'
+import AdminIcon from './components/AdminIcon.jsx'
+
+export default function LoginScreen({ onLogin, error, style }) {
   return (
-    <div className="ad-login">
+    <div className="ad-login" style={style}>
       <div className="ad-card ad-login-card">
-        <span className="ad-mark" aria-hidden="true">
-          一
-        </span>
+        <AdminBrand />
         <h1>Quản trị nội dung</h1>
         <p>Đăng nhập bằng tài khoản GitHub có quyền ghi vào kho mã của website.</p>
         <button type="button" className="ad-btn" onClick={onLogin}>
@@ -15,8 +16,8 @@ export default function LoginScreen({ onLogin, error }) {
             {error}
           </p>
         )}
-        <a href="#/" className="ad-link">
-          Về trang chủ
+        <a href="#/" className="ad-back">
+          <AdminIcon name="left" size={16} /> Quay lại cửa hàng
         </a>
       </div>
     </div>

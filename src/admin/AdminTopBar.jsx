@@ -1,14 +1,19 @@
+import AdminBrand from './components/AdminBrand.jsx'
 import AdminIcon from './components/AdminIcon.jsx'
 
-// Thanh trên cùng: logo, các tab, link về trang khách, ảnh đại diện và nút đăng xuất.
-export default function AdminTopBar({ tabs, tab, onTab, user, saving, canLeave, onLogout }) {
+// Thanh trên cùng: nút quay lại cửa hàng + logo, các tab, ảnh đại diện và nút đăng xuất.
+export default function AdminTopBar({ tabs, tab, onTab, user, saving, canLeave, onLogout, logo }) {
+  const leave = (e) => {
+    if (!canLeave()) e.preventDefault()
+  }
   return (
     <header className="ad-top">
       <div className="ad-top-inner">
         <div className="ad-brand">
-          <span className="ad-mark" aria-hidden="true">
-            一
-          </span>
+          <a href="#/" className="ad-back" onClick={leave} title="Quay lại cửa hàng">
+            <AdminIcon name="left" size={16} /> <span className="ad-link-text">Quay lại</span>
+          </a>
+          <AdminBrand logo={logo} />
           <span className="ad-brand-name">Quản trị</span>
         </div>
         <nav className="ad-tabs" aria-label="Mục quản trị">
@@ -29,15 +34,6 @@ export default function AdminTopBar({ tabs, tab, onTab, user, saving, canLeave, 
           ))}
         </nav>
         <div className="ad-user">
-          <a
-            href="#/"
-            className="ad-link"
-            onClick={(e) => {
-              if (!canLeave()) e.preventDefault()
-            }}
-          >
-            <span className="ad-link-text">Xem trang</span> <AdminIcon name="external" size={15} />
-          </a>
           {user && <img src={user.avatar_url} alt={user.login} title={user.login} />}
           <button
             type="button"

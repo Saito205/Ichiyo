@@ -116,8 +116,8 @@ export default function OverviewTab({ products, categories, onGo }) {
             <svg className="ov-ring" viewBox="0 0 120 120" role="img" aria-label={`${pct}% sản phẩm nổi bật`}>
               <defs>
                 <linearGradient id="ov-ring-grad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#7df0b3" />
-                  <stop offset="100%" stopColor="#15804f" />
+                  <stop offset="0%" stopColor="var(--leaf)" />
+                  <stop offset="100%" stopColor="var(--green)" />
                 </linearGradient>
               </defs>
               <circle className="ov-ring-bg" cx="60" cy="60" r="50" pathLength="100" />
