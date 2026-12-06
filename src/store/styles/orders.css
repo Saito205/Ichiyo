@@ -94,3 +94,11 @@
   .order-privacy { text-align: left; }
   .order-steps li { font-size: .72rem; }
 }
+
+/* Gợi ý đăng nhập / đã điền sẵn từ tài khoản */
+.order-account-hint {
+  display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 10px 14px; border-radius: 12px;
+  background: var(--mist); color: var(--forest); font-size: .88rem;
+}
+.order-account-hint svg { flex: none; margin-top: 2px; color: var(--green); }
+.order-account-hint a { font-weight: 700; }

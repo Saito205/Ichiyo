@@ -76,7 +76,7 @@ export default function OrderLookup() {
 
   const lookup = async (code, phone) => {
     if (!code.trim() || !isValidPhone(phone)) {
-      setError('Hãy nhập mã đơn và số điện thoại (10 số) bạn đã dùng khi đặt hàng.')
+      setError('Hãy nhập mã đơn và số điện thoại bạn đã dùng khi đặt hàng.')
       return
     }
     setBusy(true)

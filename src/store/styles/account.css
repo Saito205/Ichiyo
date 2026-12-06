@@ -1,0 +1,66 @@
+/* Trang Đăng nhập / Đăng ký. */
+.auth-page { display: flex; justify-content: center; padding-block: 36px 64px; }
+.auth-card {
+  display: grid; gap: 20px; width: min(100%, 560px); padding: clamp(22px, 4vw, 36px);
+  border: 1px solid var(--line); border-radius: 24px; background: var(--white); box-shadow: var(--shadow);
+}
+.auth-head h1 { font-size: clamp(1.6rem, 3vw, 2.1rem); color: var(--forest); letter-spacing: -.02em; }
+.auth-head p { margin-top: 8px; color: var(--muted); font-size: .95rem; }
+.auth-form { display: grid; gap: 14px; }
+.auth-hint { margin-top: -6px; color: var(--muted); font-size: .8rem; }
+.auth-submit { justify-content: center; width: 100%; min-height: 50px; }
+.auth-submit:disabled, .auth-actions .btn:disabled { opacity: .65; cursor: progress; }
+.auth-actions { display: grid; grid-template-columns: auto 1fr; gap: 12px; }
+.auth-switch { padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .92rem; text-align: center; }
+.auth-switch a { font-weight: 700; }
+
+.order-field input[aria-invalid="true"], .order-field select[aria-invalid="true"] { border-color: var(--danger, #b42318); }
+
+.password-box { position: relative; display: block; }
+.password-box input { padding-right: 50px; }
+.password-toggle {
+  position: absolute; top: 50%; right: 6px; translate: 0 -50%;
+  display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 10px;
+  background: none; color: var(--muted); cursor: pointer;
+}
+.password-toggle:hover { background: var(--mist); color: var(--green); }
+
+/* Các bước đăng ký */
+.auth-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.auth-steps li {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px;
+  background: var(--mist); color: var(--muted); font-size: .88rem; font-weight: 600;
+}
+.auth-steps li span {
+  display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--line); background: var(--white); font-size: .8rem;
+}
+.auth-steps li.done { color: var(--forest); }
+.auth-steps li.done span { border-color: var(--green); background: var(--green); color: var(--on-primary, #fff); }
+.auth-steps li[aria-current="step"] { box-shadow: inset 0 0 0 1px var(--green); }
+
+/* Chọn địa chỉ */
+.address-picker { display: grid; gap: 14px; min-width: 0; margin: 4px 0 0; padding: 0; border: 0; }
+.address-picker legend { margin-bottom: 10px; padding: 0; color: var(--forest); font-weight: 700; }
+.address-type { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.address-type label {
+  position: relative; display: grid; gap: 3px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--white); cursor: pointer; transition: border-color .15s ease, background .15s ease;
+}
+.address-type label.on { border-color: var(--green); background: var(--mist); box-shadow: inset 0 0 0 1px var(--green); }
+.address-type input { position: absolute; opacity: 0; pointer-events: none; }
+.address-type label:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: 2px; }
+.address-type strong { color: var(--forest); font-size: .9rem; }
+.address-type small { color: var(--muted); font-size: .76rem; line-height: 1.35; }
+.address-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.address-selects.old { grid-template-columns: 1fr 1fr 1fr; }
+.order-field select {
+  width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--white); font: inherit; font-weight: 400; color: var(--text);
+}
+.order-field select:disabled { background: var(--mist); color: var(--muted); }
+.order-field select:focus { outline: 0; border-color: var(--green); box-shadow: 0 0 0 3px var(--leaf); }
+
+@media (max-width: 560px) {
+  .address-type, .address-selects, .address-selects.old { grid-template-columns: 1fr; }
+}

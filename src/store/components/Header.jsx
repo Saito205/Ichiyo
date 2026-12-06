@@ -2,13 +2,14 @@ import { useLayoutEffect, useRef } from 'react'
 import { currency, site } from '../../shared/content.js'
 import { useCart } from '../cart.js'
 import { routes } from '../routes.js'
+import AccountMenu from './AccountMenu.jsx'
 import Icon from './Icon.jsx'
 import ProductImage from './ProductImage.jsx'
 
 // Chưa bật loại tiền nào thì ẩn mục Đổi tiền khỏi menu (tránh khách vào trang trống).
 const hasCurrency = currency.currencies.some((c) => c.enabled)
-// Giỏ hàng có nút riêng; Tra cứu đơn mở từ giỏ hàng và chân trang.
-const navRoutes = routes.filter((r) => !['cart', 'order'].includes(r.key) && (r.key !== 'currency' || hasCurrency))
+// Giỏ hàng + tài khoản có nút riêng; Tra cứu đơn mở từ giỏ hàng và chân trang.
+const navRoutes = routes.filter((r) => !['cart', 'order', 'login', 'register'].includes(r.key) && (r.key !== 'currency' || hasCurrency))
 const cartRoute = routes.find((r) => r.key === 'cart')
 
 // "Bong bóng" chạy tới nút đang chọn: mép đầu chạy trước, mép sau đuổi theo nên bong bóng bị kéo giãn.
@@ -130,6 +131,7 @@ export default function Header({ page = 'home' }) {
         </nav>
         <div className="header-cart">
           <NavLink route={cartRoute} page={page} count={count} showLabel={false} />
+          <AccountMenu page={page} />
         </div>
       </div>
     </header>

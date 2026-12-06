@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { formatPrice } from '../../shared/price.js'
+import { accountsEnabled, fullAddress, useAuth } from '../../shared/auth.js'
 import { isValidPhone, placeOrder, rememberOrder } from '../../shared/orders.js'
 import Icon from './Icon.jsx'
 
@@ -8,7 +9,7 @@ const empty = { name: '', phone: '', address: '', note: '' }
 // Kiểm tra trước khi gửi (máy chủ kiểm tra lại lần nữa).
 function validate(form) {
   if (form.name.trim().length < 2) return 'Hãy nhập họ tên người nhận.'
-  if (!isValidPhone(form.phone)) return 'Số điện thoại chưa đúng (10 số, bắt đầu bằng 0).'
+  if (!isValidPhone(form.phone)) return 'Số điện thoại chưa đúng (10 hoặc 11 số, bắt đầu bằng 0).'
   if (form.address.trim().length < 10) return 'Hãy nhập địa chỉ nhận hàng đầy đủ (số nhà, đường, phường/xã, tỉnh/thành).'
   return ''
 }
@@ -18,6 +19,18 @@ export default function OrderForm({ items, totalPrice, onPlaced }) {
   const [form, setForm] = useState(empty)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const { status, profile } = useAuth()
+  // Đã đăng nhập: điền sẵn thông tin từ hồ sơ (chỉ vào ô còn trống, khách vẫn sửa được cho đơn này).
+  const [filledFor, setFilledFor] = useState(null)
+  if (profile && filledFor !== profile.id) {
+    setFilledFor(profile.id)
+    setForm((prev) => ({
+      ...prev,
+      name: prev.name || profile.full_name,
+      phone: prev.phone || profile.phone,
+      address: prev.address || fullAddress(profile),
+    }))
+  }
   const soldOut = items.filter((p) => p.soldOut)
   const field = (key) => ({
     value: form[key],
@@ -59,6 +72,20 @@ export default function OrderForm({ items, totalPrice, onPlaced }) {
       <div className="order-form-head">
         <h2>Đặt hàng</h2>
         <p>Điền thông tin nhận hàng. Tiệm sẽ liên hệ xác nhận phí ship và cách thanh toán.</p>
+        {accountsEnabled && status === 'guest' && (
+          <p className="order-account-hint">
+            <Icon name="user" size={16} />
+            <span>
+              <a href="#/login?next=cart">Đăng nhập</a> hoặc <a href="#/register?next=cart">đăng ký</a> để điền sẵn địa chỉ và lưu đơn vào tài khoản.
+            </span>
+          </p>
+        )}
+        {profile && (
+          <p className="order-account-hint">
+            <Icon name="check" size={16} />
+            <span>Đã điền sẵn từ tài khoản của bạn, đơn sẽ được lưu vào tài khoản.</span>
+          </p>
+        )}
       </div>
       <div className="order-fields">
         <label className="order-field">

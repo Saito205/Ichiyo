@@ -50,13 +50,21 @@ Sản phẩm vẫn nằm trong repo; chỉ **đơn hàng** (có thông tin cá n
 1. Tạo project trên https://supabase.com (Region: Singapore). Ghi Project URL + publishable key vào file `.env`
    (hai giá trị này được phép công khai; **không** đặt khóa `sb_secret_…` hay mật khẩu database vào repo).
 2. Supabase → **SQL Editor** → dán toàn bộ `supabase/orders.sql` → **Run** (tạo bảng, quy tắc bảo mật, hàm đặt / tra cứu đơn).
-3. Supabase → **Authentication → Sign In / Providers**: tắt **Allow new users to sign up** (chỉ tiệm có tài khoản).
+3. Supabase → **Authentication → Sign In / Providers**: tắt **Allow new users to sign up** nếu chưa dùng tài khoản khách (mục 5 sẽ bật lại).
 4. **Authentication → Users → Add user → Create new user**: tạo tài khoản quản lý đơn (email + mật khẩu, tick Auto Confirm).
 5. Cấp quyền cho tài khoản đó (SQL Editor):
    ```sql
    insert into public.admins (user_id) select id from auth.users where email = 'email-cua-ban@gmail.com';
    ```
 6. Vào Quản trị → tab **Đơn hàng** → đăng nhập bằng tài khoản vừa tạo.
+
+### 5. Tài khoản khách hàng
+Khách đăng ký (2 bước: email + mật khẩu → họ tên, SĐT, địa chỉ), đăng nhập bằng email hoặc SĐT.
+Mật khẩu do Supabase Auth băm bằng **bcrypt** (web không bao giờ thấy / lưu mật khẩu).
+1. SQL Editor → dán toàn bộ `supabase/accounts.sql` → **Run** (chạy sau orders.sql).
+2. **Authentication → Sign In / Providers**: bật **Allow new users to sign up**, tắt **Confirm email**
+   (khi có email kinh doanh thì bật lại để xác thực email). Tài khoản quản lý đơn vẫn chỉ là người có trong bảng `admins`.
+3. Danh sách tỉnh / huyện / xã nằm ở `public/data/vn-address-new.json` (2 cấp, từ 1/7/2025) và `vn-address-old.json` (3 cấp).
 
 Workflow `.github/workflows/supabase-keepalive.yml` gọi Supabase mỗi 3 ngày để project miễn phí không bị tạm dừng.
 
@@ -65,6 +73,8 @@ Workflow `.github/workflows/supabase-keepalive.yml` gọi Supabase mỗi 3 ngày
 - Mỗi sản phẩm có link riêng: `…/#/products/<mã-sản-phẩm>` (nút “Sao chép link” trong cửa sổ chi tiết).
 - Bấm ảnh lớn để xem toàn màn hình: vuốt đổi ảnh, chạm để phóng to.
 - Đặt hàng ngay trong giỏ (tên, SĐT, địa chỉ) → nhận mã đơn; trang **Tra cứu đơn hàng** (`#/order`, link ở chân trang).
+- Tài khoản: nút bên phải giỏ hàng → Đăng nhập / Đăng ký; đã đăng nhập thì hiện avatar chữ cái đầu tên + menu.
+  Đặt hàng khi đã đăng nhập: tự điền tên, SĐT, địa chỉ và gắn đơn vào tài khoản.
 - Vẫn giữ nút “Sao chép đơn hàng” và “Chép & nhắn Facebook/Zalo/…” cho khách thích nhắn tin.
 - Sản phẩm / phân loại “Hết hàng” (tick trong trang quản trị): vẫn xem được nhưng không thêm vào giỏ.
 
@@ -89,6 +99,8 @@ public/admin/index.html      chuyển /admin/ sang #/admin
 public/generated/            ảnh thu nhỏ, biểu tượng, ảnh chia sẻ — TỰ TẠO lúc dev/build, không commit
 scripts/content-assets.js    tạo public/generated/, public/p/ (trang chia sẻ từng sản phẩm) + thẻ Open Graph
 supabase/orders.sql          bảng đơn hàng + quy tắc bảo mật trên Supabase (chạy 1 lần)
+supabase/accounts.sql        hồ sơ khách, đăng nhập bằng SĐT, gắn đơn với tài khoản (chạy 1 lần, sau orders.sql)
+public/data/vn-address-*.json  đơn vị hành chính Việt Nam (địa chỉ mới 2 cấp / cũ 3 cấp)
 .env                         địa chỉ + khóa công khai của Supabase
 
 src/
@@ -103,15 +115,17 @@ src/
     useHash.js               theo dõi đường dẫn #/...
     useModalDialog.js        mở <dialog> + khóa cuộn trang
     orders.js                đặt / tra cứu đơn trên Supabase, trạng thái đơn
+    auth.js                  tài khoản khách: đăng ký, đăng nhập (email / SĐT), trạng thái đăng nhập
+    address.js               tải danh sách tỉnh / huyện / xã
   store/                     CỬA HÀNG (khách xem)
     StoreApp.jsx             khung trang: header, trang hiện tại, footer
     routes.js                danh sách các trang (thêm trang mới ở đây)
     cart.js                  giỏ hàng (lưu trong localStorage)
     useStorefrontTheme.js    áp bảng màu (kể cả bản xem thử từ trang quản trị)
-    pages/                   Home, Products, Cart, Currency, Guide, OrderLookup (tra cứu đơn)
+    pages/                   Home, Products, Cart, Currency, Guide, OrderLookup (tra cứu đơn), Login, Register
     components/              Header, Footer, ProductCard, ProductModal, ProductCarousel,
                              CatalogFilters, Pagination, QtyStepper, ProductImage, Icon, GuideContent,
-                             SendOrder, OrderForm, Lightbox
+                             SendOrder, OrderForm, Lightbox, AccountMenu, AddressPicker, PasswordInput
     styles/                  CSS chia theo khu vực; index.css quy định thứ tự nạp
   admin/                     TRANG QUẢN TRỊ (#/admin, chỉ tải khi cần)
     Admin.jsx                khung trang, đăng nhập, chuyển tab

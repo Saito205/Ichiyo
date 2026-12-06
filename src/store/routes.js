@@ -8,6 +8,8 @@ export const routes = [
   { key: 'guide', href: '#/guide', label: 'Hướng dẫn', paths: ['guide', 'huong-dan'] },
   { key: 'cart', href: '#/cart', label: 'Giỏ hàng', paths: ['cart', 'gio-hang'] },
   { key: 'order', href: '#/order', label: 'Tra cứu đơn', paths: ['order', 'tra-cuu-don'] },
+  { key: 'login', href: '#/login', label: 'Đăng nhập', paths: ['login', 'dang-nhap'] },
+  { key: 'register', href: '#/register', label: 'Đăng ký', paths: ['register', 'dang-ky'] },
 ]
 
 // "#/san-pham?x=1" -> trang "products". Đường dẫn lạ thì về trang chủ.
@@ -21,4 +23,11 @@ export const productHref = (slug) => `#/products/${encodeURIComponent(slug)}`
 export function productSlugFromHash(hash) {
   const [path, slug] = hash.replace(/^#\/?/, '').split('?')[0].split('/')
   return (path === 'products' || path === 'san-pham') && slug ? decodeURIComponent(slug) : ''
+}
+
+// Sau khi đăng nhập / đăng ký: quay lại trang ghi trong "?next=" (chỉ nhận trang có thật), mặc định về trang chủ.
+export function afterLoginHref() {
+  const next = new URLSearchParams(window.location.hash.split('?')[1] || '').get('next')
+  const route = routes.find((r) => r.key === next && !['login', 'register'].includes(r.key))
+  return route ? route.href : '#/'
 }

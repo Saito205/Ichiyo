@@ -22,10 +22,11 @@ export const ORDER_STATUSES = [
 export const statusLabel = (status) => ORDER_STATUSES.find(([key]) => key === status)?.[1] || status
 
 export const cleanPhone = (value) => String(value || '').replace(/\D/g, '')
-export const isValidPhone = (value) => /^0\d{9}$/.test(cleanPhone(value))
+// 10 hoặc 11 số, bắt đầu bằng 0 (khớp với kiểm tra trong supabase/accounts.sql).
+export const isValidPhone = (value) => /^0\d{9,10}$/.test(cleanPhone(value))
 
 // Lỗi từ máy chủ: lỗi do hàm đặt hàng tự báo (tiếng Việt) thì hiện nguyên văn, lỗi khác thì báo chung.
-function friendlyError(error) {
+export function friendlyError(error) {
   const message = error?.message || ''
   if (/[À-ỹ]/.test(message)) return new Error(message)
   if (/fetch|network/i.test(message)) return new Error('Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại nhé.')
