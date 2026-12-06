@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ORDER_STATUSES, getSupabase, ordersEnabled, statusLabel } from '../../shared/orders.js'
 import { formatPrice, normalizeVariants, shippingOf, unitPriceOf } from '../../shared/price.js'
+import { searchText } from '../../shared/text.js'
 import AdminIcon from '../components/AdminIcon.jsx'
 
-// Tab Đơn hàng: đăng nhập bằng tài khoản Supabase của tiệm (khác với đăng nhập GitHub để sửa nội dung).
-// Quyền xem / sửa đơn do bảng admins trong Supabase quyết định (xem supabase/orders.sql).
+// Tab Đơn hàng: dùng luôn phiên đăng nhập tài khoản quản lý ở cửa hàng (nút "Trang quản trị" trong menu avatar).
+// Database chỉ cho tài khoản có trong bảng admins xem / sửa đơn, nên khi chưa có phiên đó mới hiện ô đăng nhập.
 
 const dateTime = (value) =>
   new Date(value).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
@@ -70,7 +71,7 @@ function OrderCard({ order, priceOf, onStatus, onNote, onDelete }) {
           <span className={`qt-tag pay-${order.payment_method || 'cod'}`}>{order.payment_method === 'qr' ? 'QR' : 'COD'}</span>
         </div>
         <select
-          className="qt-input qt-order-status"
+          className={`qt-input qt-order-status status-${order.status}`}
           value={order.status}
           disabled={busy}
           aria-label={`Trạng thái đơn ${order.code}`}
@@ -179,6 +180,7 @@ export default function OrdersTab({ products, onNotify }) {
   const [isAdmin, setIsAdmin] = useState(null)
   const [orders, setOrders] = useState(null)
   const [filter, setFilter] = useState('active')
+  const [q, setQ] = useState('')
   const [error, setError] = useState('')
 
   // Giá hiện tại của một dòng hàng (null nếu sản phẩm / phân loại không còn).
@@ -303,7 +305,12 @@ export default function OrdersTab({ products, onNotify }) {
   const counts = Object.fromEntries(ORDER_STATUSES.map(([key]) => [key, orders.filter((o) => o.status === key).length]))
   // Cần xử lý: đơn chưa gửi hàng và đơn khách xin hủy.
   const active = orders.filter((o) => ['cho_xac_nhan', 'da_xac_nhan', 'cho_duyet_huy'].includes(o.status))
-  const shown = filter === 'all' ? orders : filter === 'active' ? active : orders.filter((o) => o.status === filter)
+  const byStatus = filter === 'all' ? orders : filter === 'active' ? active : orders.filter((o) => o.status === filter)
+  // Tìm theo mã đơn, tên, SĐT, địa chỉ (không dấu). Có chữ tìm thì tìm trong tất cả đơn.
+  const keyword = searchText(q)
+  const shown = keyword
+    ? orders.filter((o) => searchText(`${o.code} ${o.customer_name} ${o.phone} ${o.address}`).includes(keyword))
+    : byStatus
   const filters = [
     ['active', 'Cần xử lý', active.length],
     ...ORDER_STATUSES.map(([key, label]) => [key, label, counts[key]]),
@@ -315,17 +322,33 @@ export default function OrdersTab({ products, onNotify }) {
       <div className="qt-orders-bar">
         <div className="qt-orders-filters" role="group" aria-label="Lọc đơn theo trạng thái">
           {filters.map(([key, label, n]) => (
-            <button key={key} type="button" className={filter === key ? 'on' : ''} aria-pressed={filter === key} onClick={() => setFilter(key)}>
+            <button
+              key={key}
+              type="button"
+              className={`${key in counts ? `status-${key}` : ''} ${filter === key && !keyword ? 'on' : ''}`}
+              aria-pressed={filter === key && !keyword}
+              onClick={() => {
+                setFilter(key)
+                setQ('')
+              }}
+            >
               {label} <span>{n}</span>
             </button>
           ))}
         </div>
         <div className="qt-orders-tools">
+          <label className="qt-search">
+            <AdminIcon name="search" />
+            <input
+              type="search"
+              placeholder="Tìm mã đơn, tên, SĐT…"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              aria-label="Tìm đơn hàng"
+            />
+          </label>
           <button type="button" className="qt-btn ghost" onClick={load}>
             <AdminIcon name="refresh" /> Tải lại
-          </button>
-          <button type="button" className="qt-btn ghost" onClick={logout} title={session.user.email}>
-            <AdminIcon name="logout" /> Đăng xuất
           </button>
         </div>
       </div>
@@ -344,7 +367,7 @@ export default function OrdersTab({ products, onNotify }) {
           ))}
         </div>
       ) : (
-        <div className="qt-empty">Không có đơn nào ở mục này.</div>
+        <div className="qt-empty">{keyword ? `Không tìm thấy đơn nào khớp "${q.trim()}".` : 'Không có đơn nào ở mục này.'}</div>
       )}
     </div>
   )

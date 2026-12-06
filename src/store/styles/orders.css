@@ -83,8 +83,6 @@
 .lookup-total { text-align: right; color: var(--muted); }
 .lookup-total strong { color: var(--forest); font-size: 1.15rem; }
 
-.footer-links { margin-bottom: 10px; font-size: .9rem; }
-.footer-links a { color: var(--footer-text, #cfe6da); text-decoration: underline; }
 
 @media (max-width: 700px) {
   .order-form, .lookup-result { padding: 18px; }
@@ -166,7 +164,6 @@
   padding: 3px 12px; border-radius: 999px; white-space: nowrap; font-size: .78rem; font-weight: 700;
   background: var(--mint); color: var(--green);
 }
-.order-badge.status-da_huy { background: var(--danger-soft, #fef3f2); color: var(--danger, #b42318); }
 .lookup-meta { display: grid; gap: 8px; margin: 0; }
 .lookup-meta div { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .92rem; }
 .lookup-meta dt { min-width: 84px; color: var(--muted); }
@@ -183,13 +180,26 @@
 }
 
 /* ---------- Xin hủy đơn ---------- */
-.lookup-cancelled.pending { display: grid; gap: 4px; background: #fff4e0; color: #9a5b00; }
+.lookup-cancelled.pending { display: grid; gap: 4px; background: #ffe8db; color: #d1500a; }
 .lookup-cancelled.pending p { font-weight: 500; }
-.order-cancel { display: flex; justify-content: flex-end; }
-.order-cancel.open { display: grid; gap: 10px; padding: 16px; border: 1px dashed var(--danger, #b42318); border-radius: 14px; }
-.danger-link { padding: 4px 0; border: 0; background: none; color: var(--danger, #b42318); font-weight: 600; cursor: pointer; text-decoration: underline; }
-.btn-danger { background: var(--danger, #b42318); border-color: var(--danger, #b42318); }
+.order-cancel { display: flex; justify-content: flex-end; padding-top: 14px; border-top: 1px dashed var(--line); }
+.cancel-btn { border-color: var(--danger, #b42318); color: var(--danger, #b42318); gap: 6px; }
+.cancel-btn:hover { background: var(--danger-soft, #fef3f2); color: var(--danger, #b42318); }
+.order-cancel.open {
+  display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 12px; width: 100%; padding: 18px 20px;
+  border: 1px solid color-mix(in srgb, var(--danger, #b42318) 35%, transparent); border-radius: 16px;
+  background: color-mix(in srgb, var(--danger-soft, #fef3f2) 60%, white);
+}
+.order-cancel.open h3 { font-size: 1.05rem; color: var(--danger, #b42318); }
+.order-cancel.open textarea { width: 100%; min-height: 96px; resize: vertical; }
+.btn-danger { background: var(--danger, #b42318); border-color: var(--danger, #b42318); color: #fff; }
 .btn-danger:hover:not(:disabled) { background: var(--danger, #b42318); filter: brightness(.92); }
-.order-badge.status-cho_xac_nhan { background: #fff4e0; color: #9a5b00; }
-.order-badge.status-da_gui { background: var(--green); color: var(--on-primary, #fff); }
-.order-badge.status-cho_duyet_huy { background: #fff4e0; color: #b42318; }
+.cancel-sent { justify-items: center; text-align: center; }
+.cancel-sent p { color: var(--text); }
+.cancel-sent .account-actions { justify-content: center; }
+/* Màu trạng thái (giống trang quản trị) */
+.order-badge.status-cho_xac_nhan { background: #fff3d6; color: #a86a00; }
+.order-badge.status-da_xac_nhan { background: #e3edff; color: #2f6fdf; }
+.order-badge.status-da_gui { background: #e1f5e9; color: #1a8549; }
+.order-badge.status-cho_duyet_huy { background: #ffe8db; color: #d1500a; }
+.order-badge.status-da_huy { background: #eeeeee; color: #6b6b6b; }

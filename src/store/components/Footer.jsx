@@ -46,7 +46,9 @@ export default function Footer() {
         )}
         {ordersEnabled && (
           <p className="footer-links">
-            <a href="#/order">Tra cứu đơn hàng</a>
+            <a href="#/order" className="footer-lookup">
+              <Icon name="search" size={18} /> Tra cứu đơn hàng
+            </a>
           </p>
         )}
         {site.footer && <p className="copyright">{site.footer}</p>}

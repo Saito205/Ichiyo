@@ -9,25 +9,67 @@ import {
   statusLabel,
 } from '../../shared/orders.js'
 import { paragraphs } from '../../shared/text.js'
+import useModalDialog from '../../shared/useModalDialog.js'
 import Icon from './Icon.jsx'
-import { SendCodeNotice } from './PaymentModal.jsx'
+import { SendCodeNotice, ShopChannelLinks } from './PaymentModal.jsx'
 
 const steps = ORDER_STATUSES.filter(([key]) => ORDER_STEPS.includes(key))
 
 export const StatusBadge = ({ status }) => <span className={`order-badge status-${status}`}>{statusLabel(status)}</span>
 
-// Khách xin hủy đơn: cần lý do (không bắt buộc) → đơn chuyển sang "Chờ duyệt hủy".
+// Báo sau khi gửi yêu cầu hủy: nhắn tiệm để tiệm biết (và hoàn tiền nếu đã chuyển khoản).
+function CancelSentModal({ order, onClose }) {
+  const dialogRef = useModalDialog()
+  const paid = order.payment_method === 'qr'
+  return (
+    <dialog
+      ref={dialogRef}
+      className="modal pay-modal"
+      aria-labelledby="cancel-sent-title"
+      onCancel={(e) => {
+        e.preventDefault()
+        onClose()
+      }}
+      onClick={(e) => e.target === dialogRef.current && onClose()}
+    >
+      <div className="pay-body cancel-sent">
+        <span className="order-placed-icon" aria-hidden="true">
+          <Icon name="check" size={26} />
+        </span>
+        <h2 id="cancel-sent-title">Đã gửi yêu cầu hủy đơn {order.code}</h2>
+        <p>
+          Bạn nhắn cho tiệm qua Zalo hoặc Facebook (kèm mã đơn <strong>{order.code}</strong>) để tiệm biết và duyệt
+          nhanh hơn{paid ? ', đồng thời gửi số tài khoản để tiệm hoàn lại tiền bạn đã chuyển khoản' : ''}.
+        </p>
+        {paid && <p className="pay-cod-warn">Đơn này đã thanh toán chuyển khoản: tiệm sẽ hoàn tiền sau khi duyệt hủy.</p>}
+        <ShopChannelLinks />
+        <div className="account-actions">
+          <button type="button" className="btn" onClick={onClose}>
+            Đã hiểu
+          </button>
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
+// Khách xin hủy đơn: lý do (không bắt buộc) → đơn chuyển sang "Chờ duyệt hủy".
+// Chỉ hiện khi tiệm chưa gửi hàng (database cũng chặn hủy đơn đã gửi).
 function CancelRequest({ order, phone, onChanged }) {
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [sent, setSent] = useState(null) // đơn sau khi xin hủy (đang hiện thông báo)
 
+  if (sent) {
+    return <CancelSentModal order={sent} onClose={() => onChanged(sent)} />
+  }
   if (!open) {
     return (
       <div className="order-cancel">
-        <button type="button" className="text-link danger-link" onClick={() => setOpen(true)}>
-          Xin hủy đơn này
+        <button type="button" className="btn btn-outline btn-small cancel-btn" onClick={() => setOpen(true)}>
+          <Icon name="close" size={16} /> Xin hủy đơn
         </button>
       </div>
     )
@@ -38,7 +80,7 @@ function CancelRequest({ order, phone, onChanged }) {
     setError('')
     try {
       await requestCancel(order.code, phone, reason.trim())
-      onChanged({ ...order, status: 'cho_duyet_huy', cancel_reason: reason.trim() })
+      setSent({ ...order, status: 'cho_duyet_huy', cancel_reason: reason.trim() })
     } catch (err) {
       setError(err.message)
       setBusy(false)
@@ -46,9 +88,16 @@ function CancelRequest({ order, phone, onChanged }) {
   }
   return (
     <form className="order-cancel open" onSubmit={send}>
+      <h3>Xin hủy đơn {order.code}</h3>
       <label className="order-field">
         <span>Lý do hủy (không bắt buộc)</span>
-        <textarea rows={2} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
+        <textarea
+          rows={3}
+          maxLength={300}
+          value={reason}
+          placeholder="Ví dụ: đặt nhầm món, muốn đổi địa chỉ…"
+          onChange={(e) => setReason(e.target.value)}
+        />
       </label>
       <p className="account-muted">Tiệm sẽ xem và duyệt yêu cầu hủy của bạn.</p>
       {error && (

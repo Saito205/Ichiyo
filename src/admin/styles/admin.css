@@ -359,10 +359,6 @@ label:focus-within > .qt-file + * , .qt-btn:focus-within, .qt-add-img:focus-with
 .qt-orders-tools { display: flex; gap: 8px; }
 .qt-order-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 18px; }
 .qt-order { padding: 20px 22px; border-left: 5px solid var(--leaf); }
-.qt-order.status-cho_xac_nhan { border-left-color: #e8a317; }
-.qt-order.status-da_gui { border-left-color: var(--green); }
-.qt-order.status-da_huy { border-left-color: #b9b9b9; opacity: .75; }
-.qt-order.status-cho_duyet_huy { border-left-color: var(--danger, #b42318); }
 .qt-order-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .qt-order-code { font-size: 1.1rem; letter-spacing: .05em; color: var(--forest); }
 .qt-order-status { width: auto; min-width: 150px; padding-top: 8px; padding-bottom: 8px; }
@@ -395,3 +391,31 @@ label:focus-within > .qt-file + * , .qt-btn:focus-within, .qt-add-img:focus-with
 .qt-order-cancel { display: grid; gap: 6px; padding: 12px 14px; border-radius: 12px; background: var(--danger-soft, #fdecea); color: var(--danger, #b42318); }
 .qt-order-cancel p { color: var(--text); font-size: .9rem; }
 .qt-order-cancel-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+/* ---------- Màu trạng thái đơn ---------- */
+.qt-orders { --st-cho_xac_nhan: #d98a00; --st-da_xac_nhan: #2f6fdf; --st-da_gui: #1f9d55; --st-cho_duyet_huy: #e8590c; --st-da_huy: #8a8a8a; }
+.qt-orders .status-cho_xac_nhan { --st: var(--st-cho_xac_nhan); }
+.qt-orders .status-da_xac_nhan { --st: var(--st-da_xac_nhan); }
+.qt-orders .status-da_gui { --st: var(--st-da_gui); }
+.qt-orders .status-cho_duyet_huy { --st: var(--st-cho_duyet_huy); }
+.qt-orders .status-da_huy { --st: var(--st-da_huy); }
+/* Nút lọc: chấm màu + số đếm cùng màu; đang chọn thì tô cả nút */
+.qt-orders-filters button[class*="status-"]::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--st); }
+.qt-orders-filters button[class*="status-"] span { background: color-mix(in srgb, var(--st) 14%, white); color: var(--st); }
+.qt-orders-filters button[class*="status-"].on { background: var(--st); border-color: var(--st); color: #fff; }
+.qt-orders-filters button[class*="status-"].on::before { background: #fff; }
+.qt-orders-filters button[class*="status-"].on span { background: rgba(255, 255, 255, .25); color: #fff; }
+/* Thẻ đơn: viền trái + ô chọn trạng thái cùng màu */
+.qt-order[class*="status-"] { border-left-color: var(--st); }
+.qt-order.status-da_huy { opacity: .78; }
+.qt-order-status[class*="status-"] {
+  border-color: var(--st); background-color: color-mix(in srgb, var(--st) 10%, white);
+  color: var(--st); font-weight: 700;
+}
+.qt-order-status option { color: var(--text); font-weight: 500; background: #fff; }
+.qt-orders-tools { flex-wrap: wrap; align-items: center; }
+.qt-orders-tools .qt-search { min-width: 240px; }
+@media (max-width: 700px) {
+  .qt-orders-tools { width: 100%; }
+  .qt-orders-tools .qt-search { flex: 1; min-width: 0; }
+}

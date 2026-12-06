@@ -21,9 +21,23 @@ function shopChannels() {
     .filter((c) => c.href)
 }
 
+// Nút mở Zalo / Facebook của tiệm (không hiện gì nếu tiệm chưa điền link).
+export function ShopChannelLinks() {
+  const channels = shopChannels()
+  if (channels.length === 0) return null
+  return (
+    <div className="pay-notice-links">
+      {channels.map((c) => (
+        <a key={c.key} href={c.href} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-small">
+          <Icon name={c.icon} size={16} /> Nhắn {c.label}
+        </a>
+      ))}
+    </div>
+  )
+}
+
 // Lời nhắc gửi mã đơn cho tiệm (đơn COD cần tiệm duyệt).
 export function SendCodeNotice({ code }) {
-  const channels = shopChannels()
   return (
     <div className="pay-notice" role="note">
       <p>
@@ -39,15 +53,7 @@ export function SendCodeNotice({ code }) {
           qua Zalo hoặc Facebook để tiệm xác nhận đơn.
         </span>
       </p>
-      {code && channels.length > 0 && (
-        <div className="pay-notice-links">
-          {channels.map((c) => (
-            <a key={c.key} href={c.href} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-small">
-              <Icon name={c.icon} size={16} /> Nhắn {c.label}
-            </a>
-          ))}
-        </div>
-      )}
+      {code && <ShopChannelLinks />}
     </div>
   )
 }
