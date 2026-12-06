@@ -55,7 +55,7 @@ export default function CategoriesTab({ catalog, products, onSave, onDirtyChange
             <h2>Danh mục</h2>
             <p>Khách chọn danh mục trên trang Sản phẩm để xem nhanh các món cùng loại.</p>
           </div>
-          <button type="button" className="ad-btn" onClick={addCategory}>
+          <button type="button" className="qt-btn" onClick={addCategory}>
             <AdminIcon name="plus" />
             Thêm danh mục
           </button>
@@ -76,16 +76,16 @@ export default function CategoriesTab({ catalog, products, onSave, onDirtyChange
                 </button>
               ))
             ) : (
-              <p className="ad-hint">Chưa có danh mục.</p>
+              <p className="qt-hint">Chưa có danh mục.</p>
             )}
           </aside>
           {current ? (
-            <div className="ad-card admin-category-editor">
+            <div className="qt-card admin-category-editor">
               <div className="admin-editor-heading">
                 <h3>Thiết lập danh mục</h3>
                 <button
                   type="button"
-                  className="ad-icon-btn"
+                  className="qt-icon-btn"
                   aria-label="Xóa danh mục"
                   onClick={removeCategory}
                   disabled={usage(current.id) > 0}
@@ -94,32 +94,32 @@ export default function CategoriesTab({ catalog, products, onSave, onDirtyChange
                   <AdminIcon name="trash" />
                 </button>
               </div>
-              <label className="ad-field">
-                <span className="ad-label">Tên danh mục</span>
+              <label className="qt-field">
+                <span className="qt-label">Tên danh mục</span>
                 <input
-                  className="ad-input"
+                  className="qt-input"
                   value={current.name}
                   onChange={(e) => update({ name: e.target.value })}
                   placeholder="Ví dụ: Đồ đóng gói"
                 />
               </label>
-              <p className="ad-hint">
+              <p className="qt-hint">
                 Đổi tên danh mục vẫn giữ các sản phẩm bên trong. Danh mục đang có sản phẩm cần được
                 chuyển hết sản phẩm trước khi xóa.
               </p>
             </div>
           ) : (
-            <div className="ad-empty">Bấm “Thêm danh mục” để bắt đầu.</div>
+            <div className="qt-empty">Bấm “Thêm danh mục” để bắt đầu.</div>
           )}
         </div>
         {error && (
-          <p className="ad-error admin-form-error" role="alert">
+          <p className="qt-error admin-form-error" role="alert">
             {error}
           </p>
         )}
         <div className="admin-save-bar">
-          <span className="ad-hint">Lưu để áp dụng toàn bộ thay đổi danh mục.</span>
-          <button type="submit" className="ad-btn">
+          <span className="qt-hint">Lưu để áp dụng toàn bộ thay đổi danh mục.</span>
+          <button type="submit" className="qt-btn">
             {busy ? 'Đang lưu…' : 'Lưu danh mục'}
           </button>
         </div>

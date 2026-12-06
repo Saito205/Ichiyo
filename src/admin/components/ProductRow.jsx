@@ -13,20 +13,20 @@ export default function ProductRow({ product, className, onClick, children }) {
   const price = priceText(data)
   return (
     <button type="button" className={className} onClick={onClick}>
-      <span className="ad-item-img">
+      <span className="qt-item-img">
         {data.cover ? <img src={previewSrc(data.cover)} alt="" loading="lazy" /> : <span aria-hidden="true">一</span>}
       </span>
-      <span className="ad-item-info">
+      <span className="qt-item-info">
         <strong>{data.title}</strong>
         <small>
           {data.category || 'Chưa có danh mục'}
           {price ? ` · ${price}` : ''}
         </small>
       </span>
-      {data.variants?.length > 0 && <span className="ad-tag soft">{data.variants.length} phân loại</span>}
-      {data.featured && <span className="ad-tag">Nổi bật</span>}
+      {data.variants?.length > 0 && <span className="qt-tag soft">{data.variants.length} phân loại</span>}
+      {data.featured && <span className="qt-tag">Nổi bật</span>}
       {(data.soldOut || (data.variants?.length > 0 && data.variants.every((v) => v.soldOut))) && (
-        <span className="ad-tag sold-out">Hết hàng</span>
+        <span className="qt-tag sold-out">Hết hàng</span>
       )}
       {children}
     </button>

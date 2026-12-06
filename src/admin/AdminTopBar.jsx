@@ -7,16 +7,16 @@ export default function AdminTopBar({ tabs, tab, onTab, user, saving, canLeave, 
     if (!canLeave()) e.preventDefault()
   }
   return (
-    <header className="ad-top">
-      <div className="ad-top-inner">
-        <div className="ad-brand">
-          <a href="#/" className="ad-back" onClick={leave} title="Quay lại cửa hàng">
-            <AdminIcon name="left" size={16} /> <span className="ad-link-text">Quay lại</span>
+    <header className="qt-top">
+      <div className="qt-top-inner">
+        <div className="qt-brand">
+          <a href="#/" className="qt-back" onClick={leave} title="Quay lại cửa hàng">
+            <AdminIcon name="left" size={16} /> <span className="qt-link-text">Quay lại</span>
           </a>
           <AdminBrand logo={logo} />
-          <span className="ad-brand-name">Quản trị</span>
+          <span className="qt-brand-name">Quản trị</span>
         </div>
-        <nav className="ad-tabs" aria-label="Mục quản trị">
+        <nav className="qt-tabs" aria-label="Mục quản trị">
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -33,11 +33,11 @@ export default function AdminTopBar({ tabs, tab, onTab, user, saving, canLeave, 
             </button>
           ))}
         </nav>
-        <div className="ad-user">
+        <div className="qt-user">
           {user && <img src={user.avatar_url} alt={user.login} title={user.login} />}
           <button
             type="button"
-            className="ad-icon-btn"
+            className="qt-icon-btn"
             disabled={saving}
             aria-label="Đăng xuất"
             title="Đăng xuất"

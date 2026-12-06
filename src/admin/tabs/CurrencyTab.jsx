@@ -32,10 +32,10 @@ function DirectionFields({ currency, direction, sample, onSample, onFormula }) {
   const fromVnd = direction === 'fromVnd'
   return (
     <div className="fx-admin-direction">
-      <label className="ad-field">
-        <span className="ad-label">Công thức {fromVnd ? `VND → ${code}` : `${code} → VND`}</span>
+      <label className="qt-field">
+        <span className="qt-label">Công thức {fromVnd ? `VND → ${code}` : `${code} → VND`}</span>
         <input
-          className="ad-input fx-formula-input"
+          className="qt-input fx-formula-input"
           required
           maxLength={300}
           placeholder={fromVnd ? 'x / 25000' : 'x * 25000'}
@@ -44,10 +44,10 @@ function DirectionFields({ currency, direction, sample, onSample, onFormula }) {
           onChange={(e) => onFormula(e.target.value)}
         />
       </label>
-      <label className="ad-field">
-        <span className="ad-label">Số tiền thử ({fromVnd ? 'VND' : code})</span>
+      <label className="qt-field">
+        <span className="qt-label">Số tiền thử ({fromVnd ? 'VND' : code})</span>
         <input
-          className="ad-input"
+          className="qt-input"
           inputMode="decimal"
           maxLength={40}
           value={sample}
@@ -61,7 +61,7 @@ function DirectionFields({ currency, direction, sample, onSample, onFormula }) {
 
 function CurrencyCard({ currency: c, index, samples, setSample, update, onRemove }) {
   return (
-    <section className="ad-card fx-admin-card" aria-label={`Loại tiền ${index + 1}`}>
+    <section className="qt-card fx-admin-card" aria-label={`Loại tiền ${index + 1}`}>
       <div className="fx-admin-row">
         <h3>{c.code || `Loại tiền ${index + 1}`}</h3>
         <div className="fx-admin-actions">
@@ -69,16 +69,16 @@ function CurrencyCard({ currency: c, index, samples, setSample, update, onRemove
             <input type="checkbox" checked={c.enabled} onChange={(e) => update('enabled', e.target.checked)} />{' '}
             Hiển thị trên website
           </label>
-          <button type="button" className="ad-btn ghost" onClick={onRemove}>
+          <button type="button" className="qt-btn ghost" onClick={onRemove}>
             Xóa loại tiền
           </button>
         </div>
       </div>
       <div className="fx-admin-meta">
-        <label className="ad-field">
-          <span className="ad-label">Mã tiền</span>
+        <label className="qt-field">
+          <span className="qt-label">Mã tiền</span>
           <input
-            className="ad-input"
+            className="qt-input"
             required
             maxLength={12}
             placeholder="USD, CNY, XU…"
@@ -86,10 +86,10 @@ function CurrencyCard({ currency: c, index, samples, setSample, update, onRemove
             onChange={(e) => update('code', e.target.value.toUpperCase())}
           />
         </label>
-        <label className="ad-field">
-          <span className="ad-label">Tên loại tiền</span>
+        <label className="qt-field">
+          <span className="qt-label">Tên loại tiền</span>
           <input
-            className="ad-input"
+            className="qt-input"
             required
             maxLength={80}
             placeholder="Ví dụ: Đô la Mỹ"
@@ -97,9 +97,9 @@ function CurrencyCard({ currency: c, index, samples, setSample, update, onRemove
             onChange={(e) => update('name', e.target.value)}
           />
         </label>
-        <label className="ad-field">
-          <span className="ad-label">Chữ số thập phân</span>
-          <select className="ad-input" value={c.decimals} onChange={(e) => update('decimals', Number(e.target.value))}>
+        <label className="qt-field">
+          <span className="qt-label">Chữ số thập phân</span>
+          <select className="qt-input" value={c.decimals} onChange={(e) => update('decimals', Number(e.target.value))}>
             {Array.from({ length: 9 }, (_, n) => (
               <option key={n} value={n}>
                 {n} chữ số
@@ -188,18 +188,18 @@ export default function CurrencyTab({ config, onSave, onDirtyChange }) {
             <h2>Tiền tệ & công thức</h2>
             <p>Tự đặt cách quy đổi giữa VND và từng loại tiền.</p>
           </div>
-          <button type="button" className="ad-btn" onClick={add}>
+          <button type="button" className="qt-btn" onClick={add}>
             + Thêm loại tiền
           </button>
         </div>
-        <div className="ad-card fx-admin-settings">
-          <label className="ad-field">
-            <span className="ad-label">Tiêu đề trang</span>
-            <input className="ad-input" required maxLength={120} {...field('title')} />
+        <div className="qt-card fx-admin-settings">
+          <label className="qt-field">
+            <span className="qt-label">Tiêu đề trang</span>
+            <input className="qt-input" required maxLength={120} {...field('title')} />
           </label>
-          <label className="ad-field">
-            <span className="ad-label">Lưu ý hiển thị cho người dùng</span>
-            <textarea className="ad-input" rows={2} maxLength={1000} {...field('note')} />
+          <label className="qt-field">
+            <span className="qt-label">Lưu ý hiển thị cho người dùng</span>
+            <textarea className="qt-input" rows={2} maxLength={1000} {...field('note')} />
           </label>
           <details className="fx-formula-help" open>
             <summary>Cách viết công thức</summary>
@@ -226,7 +226,7 @@ export default function CurrencyTab({ config, onSave, onDirtyChange }) {
           </details>
         </div>
         {!draft.currencies.length && (
-          <div className="ad-empty">Chưa có loại tiền nào. Bấm “Thêm loại tiền” để bắt đầu.</div>
+          <div className="qt-empty">Chưa có loại tiền nào. Bấm “Thêm loại tiền” để bắt đầu.</div>
         )}
         {draft.currencies.map((c, i) => (
           <CurrencyCard
@@ -240,16 +240,16 @@ export default function CurrencyTab({ config, onSave, onDirtyChange }) {
           />
         ))}
         {error && (
-          <p className="ad-error admin-form-error" role="alert">
+          <p className="qt-error admin-form-error" role="alert">
             {error}
           </p>
         )}
         <div className="admin-save-bar">
-          <span className="ad-hint">
+          <span className="qt-hint">
             {dirty ? 'Có thay đổi chưa lưu. ' : ''}Sau khi lưu, chờ website triển khai xong để khách
             thấy thay đổi.
           </span>
-          <button className="ad-btn" type="submit" disabled={!dirty || busy}>
+          <button className="qt-btn" type="submit" disabled={!dirty || busy}>
             {busy ? 'Đang lưu…' : 'Lưu tiền tệ'}
           </button>
         </div>

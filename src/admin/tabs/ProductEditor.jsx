@@ -50,7 +50,7 @@ function VariantsEditor({ variants, onChange }) {
     <section className="admin-product-variants">
       <h3>Phân loại sản phẩm (không bắt buộc)</h3>
       {variants.length === 0 ? (
-        <p className="ad-hint">
+        <p className="qt-hint">
           Không phân loại: sản phẩm chỉ có 1 loại và 1 giá ở ô “Giá tiền”. Bấm “Thêm phân loại” nếu
           muốn bán nhiều loại với giá khác nhau (ví dụ: 1 cặp – 25000, 2 cặp – 50000).
         </p>
@@ -58,26 +58,26 @@ function VariantsEditor({ variants, onChange }) {
         <ul className="variant-rows">
           {variants.map((v, i) => (
             <li key={v.id} className="variant-row">
-              <label className="ad-field">
-                <span className="ad-label">Tên phân loại {i + 1}</span>
+              <label className="qt-field">
+                <span className="qt-label">Tên phân loại {i + 1}</span>
                 <input
-                  className="ad-input"
+                  className="qt-input"
                   placeholder="Ví dụ: 1 cặp"
                   value={v.label}
                   onChange={(e) => setVariant(v.id, { label: e.target.value })}
                 />
               </label>
-              <label className="ad-field">
-                <span className="ad-label">Giá (VNĐ)</span>
+              <label className="qt-field">
+                <span className="qt-label">Giá (VNĐ)</span>
                 <input
-                  className="ad-input"
+                  className="qt-input"
                   inputMode="numeric"
                   placeholder="Ví dụ: 25000"
                   value={v.price}
                   onChange={(e) => setVariant(v.id, { price: e.target.value })}
                 />
               </label>
-              <label className="ad-check variant-sold-out" title="Phân loại này tạm hết hàng">
+              <label className="qt-check variant-sold-out" title="Phân loại này tạm hết hàng">
                 <input
                   type="checkbox"
                   checked={!!v.soldOut}
@@ -87,7 +87,7 @@ function VariantsEditor({ variants, onChange }) {
               </label>
               <button
                 type="button"
-                className="ad-icon-btn variant-remove"
+                className="qt-icon-btn variant-remove"
                 aria-label={`Xóa phân loại ${v.label || i + 1}`}
                 title="Xóa phân loại"
                 onClick={() => onChange(variants.filter((x) => x.id !== v.id))}
@@ -100,7 +100,7 @@ function VariantsEditor({ variants, onChange }) {
       )}
       <button
         type="button"
-        className="ad-btn ghost"
+        className="qt-btn ghost"
         onClick={() => onChange([...variants, { id: newVariantId(), label: '', price: '', soldOut: false }])}
       >
         <AdminIcon name="plus" /> Thêm phân loại
@@ -179,7 +179,7 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
   return (
     <dialog
       ref={ref}
-      className="ad-dialog"
+      className="qt-dialog"
       aria-label="Sản phẩm"
       onClose={onClose}
       onCancel={(e) => {
@@ -189,23 +189,23 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
     >
       <form onSubmit={submit}>
         <fieldset disabled={busy} className="admin-fieldset admin-dialog-fields">
-          <div className="ad-dialog-head">
+          <div className="qt-dialog-head">
             <h2>{isNew ? 'Thêm sản phẩm' : 'Sửa sản phẩm'}</h2>
-            <button type="button" className="ad-icon-btn" aria-label="Đóng" onClick={tryClose}>
+            <button type="button" className="qt-icon-btn" aria-label="Đóng" onClick={tryClose}>
               <AdminIcon name="close" />
             </button>
           </div>
 
-          <div className="ad-dialog-body">
-            <div className="ad-row">
-              <label className="ad-field">
-                <span className="ad-label">Tên sản phẩm</span>
-                <input className="ad-input" required {...text('title')} />
+          <div className="qt-dialog-body">
+            <div className="qt-row">
+              <label className="qt-field">
+                <span className="qt-label">Tên sản phẩm</span>
+                <input className="qt-input" required {...text('title')} />
               </label>
-              <label className="ad-field">
-                <span className="ad-label">Giá tiền (VNĐ)</span>
+              <label className="qt-field">
+                <span className="qt-label">Giá tiền (VNĐ)</span>
                 <input
-                  className="ad-input"
+                  className="qt-input"
                   placeholder={
                     variants.length
                       ? 'Giá được đặt theo từng phân loại bên dưới'
@@ -219,11 +219,11 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
 
             <VariantsEditor variants={variants} onChange={set('variants')} />
 
-            <div className="ad-row">
-              <label className="ad-field">
-                <span className="ad-label">Danh mục</span>
+            <div className="qt-row">
+              <label className="qt-field">
+                <span className="qt-label">Danh mục</span>
                 <select
-                  className="ad-input"
+                  className="qt-input"
                   value={form.categoryId}
                   onChange={(e) => {
                     const c = categories.find((item) => item.id === e.target.value)
@@ -238,25 +238,25 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
                   ))}
                 </select>
               </label>
-              <label className="ad-field">
-                <span className="ad-label">Thứ tự phụ (số nhỏ trước)</span>
-                <input className="ad-input" type="number" min="0" {...text('order')} />
+              <label className="qt-field">
+                <span className="qt-label">Thứ tự phụ (số nhỏ trước)</span>
+                <input className="qt-input" type="number" min="0" {...text('order')} />
               </label>
             </div>
 
             {!categories.length && (
-              <p className="ad-hint">
+              <p className="qt-hint">
                 Tạo danh mục trong tab “Danh mục” trước khi phân loại sản phẩm.
               </p>
             )}
-            <label className="ad-field">
-              <span className="ad-label">Mô tả ngắn</span>
-              <textarea className="ad-input" rows={2} {...text('summary')} />
+            <label className="qt-field">
+              <span className="qt-label">Mô tả ngắn</span>
+              <textarea className="qt-input" rows={2} {...text('summary')} />
             </label>
-            <label className="ad-field">
-              <span className="ad-label">Mô tả chi tiết</span>
-              <textarea className="ad-input" rows={5} {...text('description')} />
-              <span className="ad-hint">Để trống một dòng để xuống đoạn mới.</span>
+            <label className="qt-field">
+              <span className="qt-label">Mô tả chi tiết</span>
+              <textarea className="qt-input" rows={5} {...text('description')} />
+              <span className="qt-hint">Để trống một dòng để xuống đoạn mới.</span>
             </label>
 
             <ImageField label="Ảnh đại diện" value={form.cover} onChange={set('cover')} onError={setError} />
@@ -267,11 +267,11 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
               onError={setError}
             />
 
-            <label className="ad-field">
-              <span className="ad-label">Liên kết ngoài (không bắt buộc)</span>
-              <input className="ad-input" type="url" placeholder="https://" {...text('link')} />
+            <label className="qt-field">
+              <span className="qt-label">Liên kết ngoài (không bắt buộc)</span>
+              <input className="qt-input" type="url" placeholder="https://" {...text('link')} />
             </label>
-            <label className="ad-check">
+            <label className="qt-check">
               <input
                 type="checkbox"
                 checked={!!form.featured}
@@ -279,7 +279,7 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
               />
               Đánh dấu nổi bật
             </label>
-            <label className="ad-check">
+            <label className="qt-check">
               <input
                 type="checkbox"
                 checked={!!form.soldOut}
@@ -289,22 +289,22 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
             </label>
           </div>
 
-          <div className="ad-dialog-foot">
+          <div className="qt-dialog-foot">
             {error && (
-              <p className="ad-error" role="alert">
+              <p className="qt-error" role="alert">
                 {error}
               </p>
             )}
             {!isNew && (
-              <button type="button" className="ad-btn danger" disabled={busy} onClick={remove}>
+              <button type="button" className="qt-btn danger" disabled={busy} onClick={remove}>
                 <AdminIcon name="trash" /> Xóa
               </button>
             )}
-            <span className="ad-spacer" />
-            <button type="button" className="ad-btn ghost" disabled={busy} onClick={tryClose}>
+            <span className="qt-spacer" />
+            <button type="button" className="qt-btn ghost" disabled={busy} onClick={tryClose}>
               Hủy
             </button>
-            <button type="submit" className="ad-btn" disabled={busy}>
+            <button type="submit" className="qt-btn" disabled={busy}>
               {busy ? 'Đang lưu…' : 'Lưu sản phẩm'}
             </button>
           </div>

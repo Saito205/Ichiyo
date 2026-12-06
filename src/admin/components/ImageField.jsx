@@ -26,15 +26,15 @@ function useImagePicker(onError) {
 export function ImageField({ label, value, onChange, onError }) {
   const [busy, pick] = useImagePicker(onError)
   return (
-    <div className="ad-field">
-      <span className="ad-label">{label}</span>
-      <div className="ad-img-row">
-        <div className="ad-img-box">
+    <div className="qt-field">
+      <span className="qt-label">{label}</span>
+      <div className="qt-img-row">
+        <div className="qt-img-box">
           {value ? <img src={previewSrc(value)} alt="" /> : <AdminIcon name="image" size={28} />}
         </div>
-        <label className="ad-btn ghost">
+        <label className="qt-btn ghost">
           <input
-            className="ad-file"
+            className="qt-file"
             type="file"
             accept="image/*"
             onChange={(e) => pick(e, ([path]) => onChange(path))}
@@ -42,7 +42,7 @@ export function ImageField({ label, value, onChange, onError }) {
           {busy ? 'Đang xử lý…' : value ? 'Đổi ảnh' : 'Chọn ảnh'}
         </label>
         {value && (
-          <button type="button" className="ad-btn ghost" onClick={() => onChange('')}>
+          <button type="button" className="qt-btn ghost" onClick={() => onChange('')}>
             Xóa ảnh
           </button>
         )}
@@ -61,13 +61,13 @@ export function GalleryField({ label, value, onChange, onError }) {
   }
 
   return (
-    <div className="ad-field">
-      <span className="ad-label">{label}</span>
-      <div className="ad-gallery">
+    <div className="qt-field">
+      <span className="qt-label">{label}</span>
+      <div className="qt-gallery">
         {value.map((p, i) => (
-          <div className="ad-thumb" key={p + i}>
+          <div className="qt-thumb" key={p + i}>
             <img src={previewSrc(p)} alt="" />
-            <div className="ad-thumb-bar">
+            <div className="qt-thumb-bar">
               <button type="button" aria-label="Chuyển trái" disabled={i === 0} onClick={() => move(i, -1)}>
                 <AdminIcon name="left" size={14} />
               </button>
@@ -89,9 +89,9 @@ export function GalleryField({ label, value, onChange, onError }) {
             </div>
           </div>
         ))}
-        <label className="ad-add-img">
+        <label className="qt-add-img">
           <input
-            className="ad-file"
+            className="qt-file"
             type="file"
             accept="image/*"
             multiple

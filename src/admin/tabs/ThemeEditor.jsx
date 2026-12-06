@@ -117,7 +117,7 @@ export default function ThemeEditor({ value, onChange, siteName }) {
           <h2 id="theme-editor-title">Màu sắc website</h2>
           <p>Chọn màu bằng bảng màu hoặc nhập mã HEX. Bấm “Lưu cài đặt” bên dưới để áp dụng.</p>
         </div>
-        <button type="button" className="ad-btn ghost" onClick={resetColors}>
+        <button type="button" className="qt-btn ghost" onClick={resetColors}>
           Khôi phục màu mặc định
         </button>
       </div>
@@ -161,7 +161,7 @@ export default function ThemeEditor({ value, onChange, siteName }) {
                         />
                         <input
                           id={`theme-${f.key}`}
-                          className="ad-input theme-hex"
+                          className="qt-input theme-hex"
                           value={value?.[f.key] ?? ''}
                           maxLength={7}
                           spellCheck={false}
@@ -186,11 +186,11 @@ export default function ThemeEditor({ value, onChange, siteName }) {
               biệt giữa màu chữ và nền.
             </p>
           )}
-          <p className="ad-hint">
+          <p className="qt-hint">
             Áp dụng cho các trang khách hàng, gồm cả Đổi tiền. Màu ảnh/logo gốc giữ nguyên; giao diện
             admin giữ màu riêng để luôn dễ thao tác.
           </p>
-          <button type="button" className="ad-btn ghost" onClick={() => setFullPreview((v) => !v)}>
+          <button type="button" className="qt-btn ghost" onClick={() => setFullPreview((v) => !v)}>
             {fullPreview ? 'Đóng xem thử toàn trang' : 'Xem thử toàn trang'}
           </button>
         </div>

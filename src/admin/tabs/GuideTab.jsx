@@ -11,7 +11,7 @@ function StepEditor({ step, index, isFirst, isLast, onEdit, onMove, onRemove }) 
         <h3>Bước {n}</h3>
         <div className="admin-inline-actions">
           <button
-            className="ad-icon-btn"
+            className="qt-icon-btn"
             type="button"
             disabled={isFirst}
             onClick={() => onMove(-1)}
@@ -20,7 +20,7 @@ function StepEditor({ step, index, isFirst, isLast, onEdit, onMove, onRemove }) 
             ↑
           </button>
           <button
-            className="ad-icon-btn"
+            className="qt-icon-btn"
             type="button"
             disabled={isLast}
             onClick={() => onMove(1)}
@@ -28,19 +28,19 @@ function StepEditor({ step, index, isFirst, isLast, onEdit, onMove, onRemove }) 
           >
             ↓
           </button>
-          <button className="ad-icon-btn" type="button" onClick={onRemove} aria-label={`Xóa bước ${n}`}>
+          <button className="qt-icon-btn" type="button" onClick={onRemove} aria-label={`Xóa bước ${n}`}>
             <AdminIcon name="trash" />
           </button>
         </div>
       </div>
-      <label className="ad-field">
-        <span className="ad-label">Tiêu đề bước {n}</span>
-        <input className="ad-input" required value={step.title} onChange={(e) => onEdit('title', e.target.value)} />
+      <label className="qt-field">
+        <span className="qt-label">Tiêu đề bước {n}</span>
+        <input className="qt-input" required value={step.title} onChange={(e) => onEdit('title', e.target.value)} />
       </label>
-      <label className="ad-field">
-        <span className="ad-label">Nội dung bước {n}</span>
+      <label className="qt-field">
+        <span className="qt-label">Nội dung bước {n}</span>
         <textarea
-          className="ad-input"
+          className="qt-input"
           required
           rows={4}
           value={step.body}
@@ -97,23 +97,23 @@ export default function GuideTab({ guide, onSave, onDirtyChange }) {
             <h2>Hướng dẫn mua hàng</h2>
             <p>Nội dung này xuất hiện tại trang Hướng dẫn của website.</p>
           </div>
-          <button className="ad-btn ghost" type="button" onClick={() => setPreview((p) => !p)}>
+          <button className="qt-btn ghost" type="button" onClick={() => setPreview((p) => !p)}>
             {preview ? 'Tiếp tục chỉnh sửa' : 'Xem trước'}
           </button>
         </div>
         {preview ? (
-          <div className="ad-card admin-guide-preview">
+          <div className="qt-card admin-guide-preview">
             <GuideContent guide={draft} />
           </div>
         ) : (
-          <div className="ad-card ad-settings">
-            <label className="ad-field">
-              <span className="ad-label">Tiêu đề trang</span>
-              <input className="ad-input" required {...field('title')} />
+          <div className="qt-card qt-settings">
+            <label className="qt-field">
+              <span className="qt-label">Tiêu đề trang</span>
+              <input className="qt-input" required {...field('title')} />
             </label>
-            <label className="ad-field">
-              <span className="ad-label">Lời giới thiệu</span>
-              <textarea className="ad-input" rows={3} {...field('intro')} />
+            <label className="qt-field">
+              <span className="qt-label">Lời giới thiệu</span>
+              <textarea className="qt-input" rows={3} {...field('intro')} />
             </label>
             {draft.steps.map((step, i) => (
               <StepEditor
@@ -127,28 +127,28 @@ export default function GuideTab({ guide, onSave, onDirtyChange }) {
                 onRemove={() => removeStep(step)}
               />
             ))}
-            <button type="button" className="ad-btn ghost" onClick={addStep}>
+            <button type="button" className="qt-btn ghost" onClick={addStep}>
               <AdminIcon name="plus" />
               Thêm bước
             </button>
-            <label className="ad-field admin-note-field">
-              <span className="ad-label">Lưu ý cuối trang</span>
-              <textarea className="ad-input" rows={3} {...field('note')} />
+            <label className="qt-field admin-note-field">
+              <span className="qt-label">Lưu ý cuối trang</span>
+              <textarea className="qt-input" rows={3} {...field('note')} />
             </label>
-            <p className="ad-hint">
+            <p className="qt-hint">
               Nội dung được hiển thị dưới dạng văn bản. Xuống dòng trong ô nhập sẽ được giữ trên
               trang Hướng dẫn.
             </p>
           </div>
         )}
         {error && (
-          <p className="ad-error admin-form-error" role="alert">
+          <p className="qt-error admin-form-error" role="alert">
             {error}
           </p>
         )}
         <div className="admin-save-bar">
-          <span className="ad-hint">Kiểm tra thông tin mua hàng trước khi lưu.</span>
-          <button className="ad-btn" type="submit">
+          <span className="qt-hint">Kiểm tra thông tin mua hàng trước khi lưu.</span>
+          <button className="qt-btn" type="submit">
             {busy ? 'Đang lưu…' : 'Lưu hướng dẫn'}
           </button>
         </div>

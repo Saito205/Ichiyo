@@ -34,8 +34,8 @@ export default function ProductsTab({ products, categories, onSave, onDelete, on
 
   return (
     <>
-      <div className="ad-toolbar">
-        <label className="ad-search">
+      <div className="qt-toolbar">
+        <label className="qt-search">
           <AdminIcon name="search" />
           <input
             type="search"
@@ -45,32 +45,32 @@ export default function ProductsTab({ products, categories, onSave, onDelete, on
             aria-label="Tìm sản phẩm"
           />
         </label>
-        <button type="button" className="ad-icon-btn" aria-label="Tải lại danh sách" onClick={onReload}>
+        <button type="button" className="qt-icon-btn" aria-label="Tải lại danh sách" onClick={onReload}>
           <AdminIcon name="refresh" />
         </button>
-        <button type="button" className="ad-btn" onClick={create}>
+        <button type="button" className="qt-btn" onClick={create}>
           <AdminIcon name="plus" /> Thêm sản phẩm
         </button>
       </div>
 
-      <p className="ad-count" role="status">
+      <p className="qt-count" role="status">
         {shown.length === products.length
           ? `${products.length} sản phẩm`
           : `${shown.length} / ${products.length} sản phẩm`}
       </p>
 
       {shown.length === 0 ? (
-        <p className="ad-empty">
+        <p className="qt-empty">
           {products.length
             ? 'Không có sản phẩm khớp.'
             : 'Chưa có sản phẩm. Bấm “Thêm sản phẩm” để tạo cái đầu tiên.'}
         </p>
       ) : (
-        <ul className="ad-list ad-stagger">
+        <ul className="qt-list qt-stagger">
           {shown.map((p) => (
             <li key={p.slug}>
-              <ProductRow product={p} className="ad-item" onClick={() => setEditing(p)}>
-                <span className="ad-item-edit">
+              <ProductRow product={p} className="qt-item" onClick={() => setEditing(p)}>
+                <span className="qt-item-edit">
                   <AdminIcon name="edit" /> Sửa
                 </span>
               </ProductRow>

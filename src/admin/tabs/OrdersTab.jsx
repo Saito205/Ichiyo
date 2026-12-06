@@ -26,19 +26,19 @@ function LoginBox({ onLogin }) {
     }
   }
   return (
-    <form className="ad-card ad-orders-login" onSubmit={submit}>
+    <form className="qt-card qt-orders-login" onSubmit={submit}>
       <h3>Đăng nhập quản lý đơn hàng</h3>
-      <p className="ad-hint">Dùng tài khoản đã tạo trong Supabase → Authentication → Users.</p>
-      <label className="ad-field">
-        <span className="ad-label">Email</span>
-        <input className="ad-input" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
+      <p className="qt-hint">Dùng tài khoản đã tạo trong Supabase → Authentication → Users.</p>
+      <label className="qt-field">
+        <span className="qt-label">Email</span>
+        <input className="qt-input" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
       </label>
-      <label className="ad-field">
-        <span className="ad-label">Mật khẩu</span>
-        <input className="ad-input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+      <label className="qt-field">
+        <span className="qt-label">Mật khẩu</span>
+        <input className="qt-input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
       </label>
-      {error && <p className="ad-error">{error}</p>}
-      <button type="submit" className="ad-btn" disabled={busy}>
+      {error && <p className="qt-error">{error}</p>}
+      <button type="submit" className="qt-btn" disabled={busy}>
         {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
       </button>
     </form>
@@ -62,14 +62,14 @@ function OrderCard({ order, priceOf, onStatus, onNote, onDelete }) {
   const missing = checked.some((item) => item.current === null)
 
   return (
-    <article className={`ad-card ad-order status-${order.status}`}>
-      <header className="ad-order-head">
+    <article className={`qt-card qt-order status-${order.status}`}>
+      <header className="qt-order-head">
         <div>
-          <strong className="ad-order-code">{order.code}</strong>
-          <span className="ad-hint"> · {dateTime(order.created_at)}</span>
+          <strong className="qt-order-code">{order.code}</strong>
+          <span className="qt-hint"> · {dateTime(order.created_at)}</span>
         </div>
         <select
-          className="ad-input ad-order-status"
+          className="qt-input qt-order-status"
           value={order.status}
           disabled={busy}
           aria-label={`Trạng thái đơn ${order.code}`}
@@ -83,8 +83,8 @@ function OrderCard({ order, priceOf, onStatus, onNote, onDelete }) {
         </select>
       </header>
 
-      <div className="ad-order-body">
-        <dl className="ad-order-customer">
+      <div className="qt-order-body">
+        <dl className="qt-order-customer">
           <div>
             <dt>Người nhận</dt>
             <dd>{order.customer_name}</dd>
@@ -107,40 +107,40 @@ function OrderCard({ order, priceOf, onStatus, onNote, onDelete }) {
           )}
         </dl>
 
-        <ul className="ad-order-items">
+        <ul className="qt-order-items">
           {checked.map((item, i) => (
             <li key={i}>
               <span>
                 {item.title}
                 {item.variant && <em> ({item.variant})</em>} × {item.quantity}
-                {item.current === null && <span className="ad-tag sold-out">Không còn trên web</span>}
+                {item.current === null && <span className="qt-tag sold-out">Không còn trên web</span>}
                 {item.current !== null && item.current !== item.price && (
-                  <span className="ad-tag warn">Giá hiện tại {formatPrice(item.current) || 'Liên hệ'}</span>
+                  <span className="qt-tag warn">Giá hiện tại {formatPrice(item.current) || 'Liên hệ'}</span>
                 )}
               </span>
               <strong>{item.price > 0 ? formatPrice(item.price * item.quantity) : 'Liên hệ'}</strong>
             </li>
           ))}
         </ul>
-        <p className="ad-order-total">
+        <p className="qt-order-total">
           {shippingOf(order) > 0 && <>Phí ship: {formatPrice(shippingOf(order))} · </>}
           Tổng cộng: <strong>{formatPrice(order.total) || '0 ₫'}</strong>
         </p>
         {(mismatch || missing) && (
-          <p className="ad-order-warn">Giá trong đơn khác giá hiện tại trên web. Kiểm tra lại trước khi báo giá cho khách.</p>
+          <p className="qt-order-warn">Giá trong đơn khác giá hiện tại trên web. Kiểm tra lại trước khi báo giá cho khách.</p>
         )}
 
-        <label className="ad-field ad-order-note">
-          <span className="ad-label">Lời nhắn cho khách (khách thấy khi tra cứu đơn, ví dụ mã vận đơn)</span>
-          <textarea className="ad-input" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
+        <label className="qt-field qt-order-note">
+          <span className="qt-label">Lời nhắn cho khách (khách thấy khi tra cứu đơn, ví dụ mã vận đơn)</span>
+          <textarea className="qt-input" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
-        <div className="ad-order-actions">
-          <button type="button" className="ad-btn danger" disabled={busy} onClick={() => run(() => onDelete(order))}>
+        <div className="qt-order-actions">
+          <button type="button" className="qt-btn danger" disabled={busy} onClick={() => run(() => onDelete(order))}>
             <AdminIcon name="trash" /> Xóa đơn
           </button>
           <button
             type="button"
-            className="ad-btn ghost"
+            className="qt-btn ghost"
             disabled={busy || note === order.shop_note}
             onClick={() => run(() => onNote(order, note))}
           >
@@ -221,18 +221,18 @@ export default function OrdersTab({ products, onNotify }) {
     }
   }, [supabase, userId, load])
 
-  if (!ordersEnabled) return <div className="ad-empty">Chưa cấu hình Supabase (file .env).</div>
+  if (!ordersEnabled) return <div className="qt-empty">Chưa cấu hình Supabase (file .env).</div>
   if (error && !orders) {
     return (
-      <div className="ad-empty ad-error-box" role="alert">
+      <div className="qt-empty qt-error-box" role="alert">
         <p>{error}</p>
-        <button type="button" className="ad-btn" onClick={load}>
+        <button type="button" className="qt-btn" onClick={load}>
           Thử lại
         </button>
       </div>
     )
   }
-  if (session === undefined) return <div className="ad-empty">Đang kiểm tra đăng nhập…</div>
+  if (session === undefined) return <div className="qt-empty">Đang kiểm tra đăng nhập…</div>
   if (!session) {
     return (
       <LoginBox
@@ -251,19 +251,19 @@ export default function OrdersTab({ products, onNotify }) {
   }
   if (isAdmin === false) {
     return (
-      <div className="ad-card ad-orders-login">
+      <div className="qt-card qt-orders-login">
         <h3>Tài khoản này chưa có quyền quản lý đơn</h3>
-        <p className="ad-hint">
+        <p className="qt-hint">
           Vào Supabase → SQL Editor và chạy câu lệnh sau để cấp quyền cho tài khoản {session.user.email}:
         </p>
-        <pre className="ad-code">{`insert into public.admins (user_id) values ('${session.user.id}');`}</pre>
-        <button type="button" className="ad-btn ghost" onClick={logout}>
+        <pre className="qt-code">{`insert into public.admins (user_id) values ('${session.user.id}');`}</pre>
+        <button type="button" className="qt-btn ghost" onClick={logout}>
           <AdminIcon name="logout" /> Đăng xuất
         </button>
       </div>
     )
   }
-  if (!orders) return <div className="ad-empty">Đang tải đơn hàng…</div>
+  if (!orders) return <div className="qt-empty">Đang tải đơn hàng…</div>
 
   const update = async (order, change, message) => {
     const { error: err } = await supabase.from('orders').update(change).eq('id', order.id)
@@ -289,27 +289,27 @@ export default function OrdersTab({ products, onNotify }) {
   ]
 
   return (
-    <div className="ad-orders">
-      <div className="ad-orders-bar">
-        <div className="ad-orders-filters" role="group" aria-label="Lọc đơn theo trạng thái">
+    <div className="qt-orders">
+      <div className="qt-orders-bar">
+        <div className="qt-orders-filters" role="group" aria-label="Lọc đơn theo trạng thái">
           {filters.map(([key, label, n]) => (
             <button key={key} type="button" className={filter === key ? 'on' : ''} aria-pressed={filter === key} onClick={() => setFilter(key)}>
               {label} <span>{n}</span>
             </button>
           ))}
         </div>
-        <div className="ad-orders-tools">
-          <button type="button" className="ad-btn ghost" onClick={load}>
+        <div className="qt-orders-tools">
+          <button type="button" className="qt-btn ghost" onClick={load}>
             <AdminIcon name="refresh" /> Tải lại
           </button>
-          <button type="button" className="ad-btn ghost" onClick={logout} title={session.user.email}>
+          <button type="button" className="qt-btn ghost" onClick={logout} title={session.user.email}>
             <AdminIcon name="logout" /> Đăng xuất
           </button>
         </div>
       </div>
-      {error && <p className="ad-error">{error}</p>}
+      {error && <p className="qt-error">{error}</p>}
       {shown.length ? (
-        <div className="ad-order-list">
+        <div className="qt-order-list">
           {shown.map((o) => (
             <OrderCard
               key={o.id}
@@ -322,7 +322,7 @@ export default function OrdersTab({ products, onNotify }) {
           ))}
         </div>
       ) : (
-        <div className="ad-empty">Không có đơn nào ở mục này.</div>
+        <div className="qt-empty">Không có đơn nào ở mục này.</div>
       )}
     </div>
   )

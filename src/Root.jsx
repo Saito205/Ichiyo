@@ -12,7 +12,7 @@ export default function Root() {
   return (
     <ErrorBoundary key={isAdmin ? 'admin' : 'store'}>
       {isAdmin ? (
-        <Suspense fallback={<div className="ad-loading">Đang tải…</div>}>
+        <Suspense fallback={<div className="qt-loading">Đang tải…</div>}>
           <Admin />
         </Suspense>
       ) : (

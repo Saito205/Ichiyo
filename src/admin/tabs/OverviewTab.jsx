@@ -60,9 +60,9 @@ export default function OverviewTab({ products, categories, onGo }) {
 
   return (
     <>
-      <div className="ov-stats ad-stagger">
+      <div className="ov-stats qt-stagger">
         {stats.map((s) => (
-          <div className="ad-card ov-stat" key={s.label}>
+          <div className="qt-card ov-stat" key={s.label}>
             <span className="ov-stat-icon">
               <AdminIcon name={s.icon} size={18} />
             </span>
@@ -76,7 +76,7 @@ export default function OverviewTab({ products, categories, onGo }) {
       </div>
 
       <div className="ov-grid">
-        <section className="ad-card ov-panel">
+        <section className="qt-card ov-panel">
           <header className="ov-panel-head">
             <div>
               <h2>Sản phẩm theo danh mục</h2>
@@ -105,7 +105,7 @@ export default function OverviewTab({ products, categories, onGo }) {
           )}
         </section>
 
-        <section className="ad-card ov-panel">
+        <section className="qt-card ov-panel">
           <header className="ov-panel-head">
             <div>
               <h2>Tỉ lệ nổi bật</h2>
@@ -155,20 +155,20 @@ export default function OverviewTab({ products, categories, onGo }) {
         </section>
       </div>
 
-      <section className="ad-card ov-panel ov-recent">
+      <section className="qt-card ov-panel ov-recent">
         <header className="ov-panel-head">
           <div>
             <h2>Cập nhật gần đây</h2>
             <p>5 sản phẩm được thêm hoặc sửa mới nhất.</p>
           </div>
-          <button type="button" className="ad-btn ghost" onClick={() => onGo('products')}>
+          <button type="button" className="qt-btn ghost" onClick={() => onGo('products')}>
             Xem tất cả <AdminIcon name="arrow" size={16} />
           </button>
         </header>
         {recent.length === 0 ? (
           <p className="ov-empty">Chưa có sản phẩm. Vào tab “Sản phẩm” để thêm sản phẩm đầu tiên.</p>
         ) : (
-          <ul className="ov-rows ad-stagger">
+          <ul className="ov-rows qt-stagger">
             {recent.map((p) => (
               <li key={p.slug}>
                 <ProductRow product={p} className="ov-row" onClick={() => onGo('products')} />

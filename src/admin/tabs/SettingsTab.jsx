@@ -42,37 +42,37 @@ export default function SettingsTab({ site, onSave, onError, onDirtyChange }) {
   }
 
   return (
-    <form className="ad-card ad-settings" onSubmit={submit}>
+    <form className="qt-card qt-settings" onSubmit={submit}>
       <fieldset disabled={busy} className="admin-fieldset">
         <h2>Thông tin chung</h2>
         <ImageField label="Logo (nên dùng ảnh nền trong suốt: PNG, WebP hoặc SVG)" {...image('logo')} />
-        <div className="ad-row">
-          <label className="ad-field">
-            <span className="ad-label">Tên thương hiệu</span>
-            <input className="ad-input" required {...field('name')} />
+        <div className="qt-row">
+          <label className="qt-field">
+            <span className="qt-label">Tên thương hiệu</span>
+            <input className="qt-input" required {...field('name')} />
           </label>
-          <label className="ad-field">
-            <span className="ad-label">Khẩu hiệu</span>
-            <input className="ad-input" {...field('tagline')} />
+          <label className="qt-field">
+            <span className="qt-label">Khẩu hiệu</span>
+            <input className="qt-input" {...field('tagline')} />
           </label>
         </div>
-        <label className="ad-field">
-          <span className="ad-label">Tiêu đề trang chủ</span>
-          <input className="ad-input" {...field('heroTitle')} />
+        <label className="qt-field">
+          <span className="qt-label">Tiêu đề trang chủ</span>
+          <input className="qt-input" {...field('heroTitle')} />
         </label>
-        <label className="ad-field">
-          <span className="ad-label">Mô tả trang chủ</span>
-          <textarea className="ad-input" rows={3} {...field('heroText')} />
+        <label className="qt-field">
+          <span className="qt-label">Mô tả trang chủ</span>
+          <textarea className="qt-input" rows={3} {...field('heroText')} />
         </label>
         <ImageField label="Ảnh trang chủ" {...image('heroImage')} />
 
-        <label className="ad-field">
-          <span className="ad-label">Tiêu đề giới thiệu thêm trên Trang chủ</span>
-          <input className="ad-input" {...field('aboutTitle')} />
+        <label className="qt-field">
+          <span className="qt-label">Tiêu đề giới thiệu thêm trên Trang chủ</span>
+          <input className="qt-input" {...field('aboutTitle')} />
         </label>
-        <label className="ad-field">
-          <span className="ad-label">Nội dung giới thiệu thêm</span>
-          <textarea className="ad-input" rows={4} {...field('aboutText')} />
+        <label className="qt-field">
+          <span className="qt-label">Nội dung giới thiệu thêm</span>
+          <textarea className="qt-input" rows={4} {...field('aboutText')} />
         </label>
         <ThemeEditor
           value={draft.theme}
@@ -80,21 +80,21 @@ export default function SettingsTab({ site, onSave, onError, onDirtyChange }) {
           onChange={(theme) => setDraft((f) => ({ ...f, theme }))}
         />
         <h2>Liên hệ</h2>
-        <div className="ad-row">
+        <div className="qt-row">
           {contactFields.map(([key, label]) => (
-            <label className="ad-field" key={key}>
-              <span className="ad-label">{label}</span>
-              <input className="ad-input" {...contact(key)} />
+            <label className="qt-field" key={key}>
+              <span className="qt-label">{label}</span>
+              <input className="qt-input" {...contact(key)} />
             </label>
           ))}
         </div>
-        <label className="ad-field">
-          <span className="ad-label">Chữ cuối trang</span>
-          <input className="ad-input" {...field('footer')} />
+        <label className="qt-field">
+          <span className="qt-label">Chữ cuối trang</span>
+          <input className="qt-input" {...field('footer')} />
         </label>
 
-        <div className="ad-actions">
-          <button type="submit" className="ad-btn" disabled={busy}>
+        <div className="qt-actions">
+          <button type="submit" className="qt-btn" disabled={busy}>
             {busy ? 'Đang lưu…' : 'Lưu cài đặt'}
           </button>
         </div>

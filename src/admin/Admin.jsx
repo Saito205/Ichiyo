@@ -28,11 +28,11 @@ const tabs = [
 
 function Skeletons() {
   return (
-    <div className="ad-skeletons" role="status" aria-label="Đang tải dữ liệu">
-      <div className="ad-skeleton wide" />
-      <div className="ad-skeleton" />
-      <div className="ad-skeleton" />
-      <div className="ad-skeleton" />
+    <div className="qt-skeletons" role="status" aria-label="Đang tải dữ liệu">
+      <div className="qt-skeleton wide" />
+      <div className="qt-skeleton" />
+      <div className="qt-skeleton" />
+      <div className="qt-skeleton" />
     </div>
   )
 }
@@ -166,7 +166,7 @@ export default function Admin() {
   }
 
   return (
-    <div className="ad-shell" style={themeStyle}>
+    <div className="qt-shell" style={themeStyle}>
       <AdminTopBar
         tabs={tabs}
         tab={tab}
@@ -177,10 +177,10 @@ export default function Admin() {
         canLeave={canLeave}
         onLogout={logout}
       />
-      <main className="ad-main">
-        <div key={tab} className="ad-page">
+      <main className="qt-main">
+        <div key={tab} className="qt-page">
           {data && heading && (
-            <div className="ad-heading">
+            <div className="qt-heading">
               <h1>{heading[0]}</h1>
               <p>
                 {tab === 'overview' && data.me
@@ -190,9 +190,9 @@ export default function Admin() {
             </div>
           )}
           {fatal ? (
-            <div className="ad-empty ad-error-box" role="alert">
+            <div className="qt-empty qt-error-box" role="alert">
               <p>{fatal}</p>
-              <button type="button" className="ad-btn" onClick={reload}>
+              <button type="button" className="qt-btn" onClick={reload}>
                 Thử tải lại
               </button>
             </div>
@@ -204,7 +204,7 @@ export default function Admin() {
         </div>
       </main>
       {toast && (
-        <div className={`ad-toast ${toast.kind}`} role="status">
+        <div className={`qt-toast ${toast.kind}`} role="status">
           {toast.text}
         </div>
       )}
