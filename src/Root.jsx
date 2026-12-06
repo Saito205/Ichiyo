@@ -1,4 +1,5 @@
 import { Suspense, lazy } from 'react'
+import ErrorBoundary from './shared/ErrorBoundary.jsx'
 import StoreApp from './store/StoreApp.jsx'
 import useHash from './shared/useHash.js'
 
@@ -7,11 +8,16 @@ const Admin = lazy(() => import('./admin/Admin.jsx'))
 
 export default function Root() {
   const isAdmin = useHash().startsWith('#/admin')
-  return isAdmin ? (
-    <Suspense fallback={<div className="ad-loading">Đang tải…</div>}>
-      <Admin />
-    </Suspense>
-  ) : (
-    <StoreApp />
+  // key: đổi giữa cửa hàng và quản trị thì xóa lỗi cũ (nếu có).
+  return (
+    <ErrorBoundary key={isAdmin ? 'admin' : 'store'}>
+      {isAdmin ? (
+        <Suspense fallback={<div className="ad-loading">Đang tải…</div>}>
+          <Admin />
+        </Suspense>
+      ) : (
+        <StoreApp />
+      )}
+    </ErrorBoundary>
   )
 }
