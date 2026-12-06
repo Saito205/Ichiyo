@@ -4,22 +4,28 @@ import Icon from './Icon.jsx'
 import ProductImage, { FeaturedBadge, SoldOutBadge } from './ProductImage.jsx'
 import QtyStepper from './QtyStepper.jsx'
 
-// Nút giỏ hàng ở góc thẻ:
-// - Sản phẩm có phân loại: mở cửa sổ chi tiết để khách chọn loại trước khi thêm.
+// Nút giỏ hàng ở góc thẻ: bấm là thêm thẳng vào giỏ (không mở cửa sổ chi tiết).
+// - Sản phẩm có phân loại: thêm 1 phân loại đầu tiên còn hàng; muốn loại khác thì mở chi tiết để chọn.
 // - Không phân loại: thêm ngay, sau đó đổi thành bộ chọn số lượng.
-function CardCartButton({ product, onOpen }) {
+function CardCartButton({ product }) {
   const { getQuantity, getProductQuantity, add, increment, decrement } = useCart()
   const { slug, title } = product
 
   if (hasVariants(product)) {
     const qty = getProductQuantity(slug)
+    const variant = product.variants.find((v) => !v.soldOut)
     return (
       <button
         type="button"
         className={`card-cart ${qty > 0 ? 'on' : ''}`}
-        aria-label={`Chọn phân loại ${title}${qty > 0 ? ` (đã có ${qty} trong giỏ)` : ''}`}
-        title="Chọn phân loại"
-        onClick={onOpen}
+        aria-label={
+          variant
+            ? `Thêm ${title} (${variant.label}) vào giỏ${qty > 0 ? `, đã có ${qty} trong giỏ` : ''}`
+            : `${title} đã hết hàng`
+        }
+        title={variant ? `Thêm vào giỏ: ${variant.label}` : 'Hết hàng'}
+        disabled={!variant}
+        onClick={() => add(slug, 1, variant.id)}
       >
         {qty > 0 ? <span className="card-cart-count">{qty}</span> : <Icon name="cart" size={20} />}
       </button>
@@ -80,7 +86,7 @@ export default function ProductCard({ product, onOpen }) {
           {product.summary && <p>{product.summary}</p>}
         </div>
       </button>
-      <CardCartButton product={product} onOpen={onOpen} />
+      <CardCartButton product={product} />
     </article>
   )
 }

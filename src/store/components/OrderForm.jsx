@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatPrice } from '../../shared/price.js'
+import { formatPrice, SHIPPING_FEE } from '../../shared/price.js'
 import { accountsEnabled, fullAddress, useAuth } from '../../shared/auth.js'
 import { isValidPhone, placeOrder, rememberOrder } from '../../shared/orders.js'
 import Icon from './Icon.jsx'
@@ -57,10 +57,10 @@ export default function OrderForm({ items, totalPrice, onPlaced }) {
           quantity: p.quantity,
           price: p.unitPrice || 0,
         })),
-        total: totalPrice,
+        total: totalPrice + SHIPPING_FEE, // tiền hàng + phí ship
       })
       rememberOrder(code, form.phone)
-      onPlaced({ code, total: totalPrice })
+      onPlaced({ code, total: totalPrice + SHIPPING_FEE })
     } catch (e) {
       setError(e.message)
       setBusy(false)
@@ -71,7 +71,7 @@ export default function OrderForm({ items, totalPrice, onPlaced }) {
     <form className="order-form" onSubmit={submit} noValidate>
       <div className="order-form-head">
         <h2>Đặt hàng</h2>
-        <p>Điền thông tin nhận hàng. Tiệm sẽ liên hệ xác nhận phí ship và cách thanh toán.</p>
+        <p>Điền thông tin nhận hàng. Phí ship cố định {formatPrice(SHIPPING_FEE)} mỗi đơn. Tiệm sẽ liên hệ xác nhận cách thanh toán.</p>
         {accountsEnabled && status === 'guest' && (
           <p className="order-account-hint">
             <Icon name="user" size={16} />
@@ -111,11 +111,9 @@ export default function OrderForm({ items, totalPrice, onPlaced }) {
         </p>
       )}
       <div className="order-submit">
-        {totalPrice > 0 && (
-          <span>
-            Tạm tính: <strong>{formatPrice(totalPrice)}</strong>
-          </span>
-        )}
+        <span>
+          Tổng cộng (gồm ship): <strong>{formatPrice(totalPrice + SHIPPING_FEE)}</strong>
+        </span>
         <button type="submit" className="btn" disabled={busy}>
           {busy ? 'Đang gửi đơn…' : 'Đặt hàng'} {!busy && <Icon name="arrow" size={18} />}
         </button>
@@ -136,7 +134,7 @@ export function OrderPlaced({ code, total }) {
       <p>
         Mã đơn của bạn: <strong className="order-code">{code}</strong>
       </p>
-      {total > 0 && <p>Tạm tính: {formatPrice(total)} (chưa gồm phí ship)</p>}
+      {total > 0 && <p>Tổng cộng: {formatPrice(total)} (đã gồm phí ship {formatPrice(SHIPPING_FEE)})</p>}
       <p>Tiệm sẽ liên hệ với bạn để xác nhận đơn. Bạn lưu lại mã đơn để tra cứu khi cần nhé.</p>
       <div className="order-placed-actions">
         <a href="#/order" className="btn">

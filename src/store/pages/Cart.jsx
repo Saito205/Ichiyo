@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { products } from '../../shared/content.js'
 import { accountsEnabled, useAuth } from '../../shared/auth.js'
 import { ordersEnabled } from '../../shared/orders.js'
-import { findVariant, formatPrice, isSoldOut, unitPriceOf } from '../../shared/price.js'
+import { findVariant, formatPrice, isSoldOut, SHIPPING_FEE, unitPriceOf } from '../../shared/price.js'
 import { useCart } from '../cart.js'
 import Icon from '../components/Icon.jsx'
 import OrderForm, { OrderPlaced } from '../components/OrderForm.jsx'
@@ -171,12 +171,20 @@ export default function Cart({ onOpen }) {
             <a href="#/products" className="text-link cart-more">
               <Icon name="plus" size={16} /> Thêm sản phẩm khác
             </a>
-            {totalPrice > 0 && (
-              <div className="cart-total" role="status">
-                <span>Tạm tính ({count} món):</span>
-                <strong>{formatPrice(totalPrice)}</strong>
+            <dl className="cart-total" role="status">
+              <div>
+                <dt>Tạm tính ({count} món)</dt>
+                <dd>{totalPrice > 0 ? formatPrice(totalPrice) : 'Liên hệ'}</dd>
               </div>
-            )}
+              <div>
+                <dt>Phí ship</dt>
+                <dd>{formatPrice(SHIPPING_FEE)}</dd>
+              </div>
+              <div className="cart-grand">
+                <dt>Tổng cộng</dt>
+                <dd>{formatPrice(totalPrice + SHIPPING_FEE)}</dd>
+              </div>
+            </dl>
           </div>
           {ordersEnabled && (
             <OrderForm

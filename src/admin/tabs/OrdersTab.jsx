@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ORDER_STATUSES, getSupabase, ordersEnabled, statusLabel } from '../../shared/orders.js'
-import { formatPrice, normalizeVariants, unitPriceOf } from '../../shared/price.js'
+import { formatPrice, normalizeVariants, shippingOf, unitPriceOf } from '../../shared/price.js'
 import AdminIcon from '../components/AdminIcon.jsx'
 
 // Tab Đơn hàng: đăng nhập bằng tài khoản Supabase của tiệm (khác với đăng nhập GitHub để sửa nội dung).
@@ -123,7 +123,8 @@ function OrderCard({ order, priceOf, onStatus, onNote, onDelete }) {
           ))}
         </ul>
         <p className="ad-order-total">
-          Tạm tính: <strong>{formatPrice(order.total) || '0 ₫'}</strong>
+          {shippingOf(order) > 0 && <>Phí ship: {formatPrice(shippingOf(order))} · </>}
+          Tổng cộng: <strong>{formatPrice(order.total) || '0 ₫'}</strong>
         </p>
         {(mismatch || missing) && (
           <p className="ad-order-warn">Giá trong đơn khác giá hiện tại trên web. Kiểm tra lại trước khi báo giá cho khách.</p>

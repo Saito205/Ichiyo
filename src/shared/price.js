@@ -11,6 +11,13 @@ export function parsePrice(value) {
 }
 
 // "45000" -> "45.000 ₫". Chuỗi chữ (ví dụ "Liên hệ") được giữ nguyên.
+// Phí ship cố định cho mỗi đơn hàng (đồng). Muốn đổi thì sửa số này.
+export const SHIPPING_FEE = 14000
+
+// Đơn đã lưu: phí ship = tổng đơn - tiền hàng (đơn cũ trước khi có phí ship sẽ ra 0).
+export const shippingOf = (order) =>
+  Math.max(0, (order?.total || 0) - (order?.items || []).reduce((sum, i) => sum + (i.price || 0) * (i.quantity || 0), 0))
+
 export function formatPrice(value) {
   const num = parsePrice(value)
   if (num > 0) return `${num.toLocaleString('vi-VN')} ₫`

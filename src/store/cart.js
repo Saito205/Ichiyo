@@ -109,7 +109,10 @@ export function setCartQuantity(slug, qty, variantId = '') {
   } else if (existing.quantity !== amount) {
     write(items.map((i) => (i === existing ? { ...i, quantity: amount } : i)))
   }
+  // Báo cho nút giỏ hàng trên đầu trang rung nhẹ khi có thêm sản phẩm.
+  if (amount > (existing?.quantity || 0)) window.dispatchEvent(new Event(CART_ADDED))
 }
+export const CART_ADDED = 'ichiyo:cart-added'
 
 export const incrementCart = (slug, delta = 1, variantId = '') =>
   setCartQuantity(slug, quantityOf(slug, variantId) + delta, variantId)

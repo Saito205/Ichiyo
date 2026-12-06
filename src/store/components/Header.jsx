@@ -1,6 +1,6 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { currency, site } from '../../shared/content.js'
-import { useCart } from '../cart.js'
+import { CART_ADDED, useCart } from '../cart.js'
 import { routes } from '../routes.js'
 import AccountMenu from './AccountMenu.jsx'
 import Icon from './Icon.jsx'
@@ -76,6 +76,23 @@ function useNavBubble(activeIndex) {
   return { navRef, bubbleRef }
 }
 
+// Nút giỏ hàng rung nhẹ mỗi khi có sản phẩm được thêm vào giỏ.
+function useCartShake() {
+  const ref = useRef(null)
+  useEffect(() => {
+    const shake = () => {
+      const icon = ref.current?.querySelector('.nav-icon')
+      if (!icon) return
+      icon.classList.remove('shake')
+      void icon.offsetWidth // khởi động lại hiệu ứng nếu bấm liên tục
+      icon.classList.add('shake')
+    }
+    window.addEventListener(CART_ADDED, shake)
+    return () => window.removeEventListener(CART_ADDED, shake)
+  }, [])
+  return ref
+}
+
 function NavLink({ route, page, count = 0, showLabel = true }) {
   const active = page === route.key
   return (
@@ -106,6 +123,7 @@ function NavLink({ route, page, count = 0, showLabel = true }) {
 export default function Header({ page = 'home' }) {
   const name = site.name || 'Ichiyo'
   const { count } = useCart()
+  const cartRef = useCartShake()
   const { navRef, bubbleRef } = useNavBubble(navRoutes.findIndex((r) => r.key === page))
 
   return (
@@ -129,7 +147,7 @@ export default function Header({ page = 'home' }) {
             <NavLink key={r.key} route={r} page={page} />
           ))}
         </nav>
-        <div className="header-cart">
+        <div className="header-cart" ref={cartRef}>
           <NavLink route={cartRoute} page={page} count={count} showLabel={false} />
           <AccountMenu page={page} />
         </div>

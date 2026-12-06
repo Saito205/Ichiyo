@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatPrice } from '../../shared/price.js'
+import { formatPrice, shippingOf } from '../../shared/price.js'
 import { ORDER_STATUSES, getOrder, isValidPhone, ordersEnabled, recentOrders, statusLabel } from '../../shared/orders.js'
 import { paragraphs } from '../../shared/text.js'
 import Icon from '../components/Icon.jsx'
@@ -57,9 +57,10 @@ function OrderResult({ order }) {
           </li>
         ))}
       </ul>
+      {shippingOf(order) > 0 && <p className="lookup-total">Phí ship: {formatPrice(shippingOf(order))}</p>}
       {order.total > 0 && (
         <p className="lookup-total">
-          Tạm tính: <strong>{formatPrice(order.total)}</strong>
+          Tổng cộng: <strong>{formatPrice(order.total)}</strong>
         </p>
       )}
     </div>

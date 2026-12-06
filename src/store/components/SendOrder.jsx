@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { copyText } from '../../shared/clipboard.js'
 import { site } from '../../shared/content.js'
-import { formatPrice } from '../../shared/price.js'
+import { formatPrice, SHIPPING_FEE } from '../../shared/price.js'
 import { safeUrl } from '../../shared/url.js'
 import Icon from './Icon.jsx'
 
@@ -20,8 +20,13 @@ function orderText(items, count, totalPrice) {
     const price = p.unitPrice > 0 ? ` = ${formatPrice(p.unitPrice * p.quantity)}` : ''
     return `${i + 1}. ${name} × ${p.quantity}${price}${p.soldOut ? ' (đang hết hàng)' : ''}`
   })
-  const total = totalPrice > 0 ? ` · Tạm tính: ${formatPrice(totalPrice)}` : ''
-  return [`Đơn hàng gửi ${site.name || 'Ichiyo'}:`, ...lines, `Tổng: ${count} món${total}`].join('\n')
+  const subtotal = totalPrice > 0 ? ` · Tạm tính: ${formatPrice(totalPrice)}` : ''
+  return [
+    `Đơn hàng gửi ${site.name || 'Ichiyo'}:`,
+    ...lines,
+    `Tổng: ${count} món${subtotal}`,
+    `Phí ship: ${formatPrice(SHIPPING_FEE)} · Tổng cộng: ${formatPrice(totalPrice + SHIPPING_FEE)}`,
+  ].join('\n')
 }
 
 // Khối "gửi đơn": nút sao chép đơn + nút chép rồi mở khung chat của tiệm.
@@ -50,7 +55,7 @@ export default function SendOrder({ items, count, totalPrice, alternative = fals
     <div className="send-order">
       <div className="send-order-text">
         <h2>{alternative ? 'Hoặc nhắn tin cho tiệm' : 'Gửi đơn cho tiệm'}</h2>
-        <p>Bấm sao chép rồi dán vào tin nhắn gửi tiệm. Tiệm sẽ xác nhận giá, phí ship và cách thanh toán.</p>
+        <p>Bấm sao chép rồi dán vào tin nhắn gửi tiệm. Tiệm sẽ xác nhận giá và cách thanh toán.</p>
       </div>
       <div className="send-order-actions">
         <button type="button" className={alternative ? 'btn btn-outline' : 'btn'} onClick={copy}>
