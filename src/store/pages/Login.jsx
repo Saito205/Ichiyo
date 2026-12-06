@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { accountsEnabled, signIn, useAuth } from '../../shared/auth.js'
+import { accountsEnabled, isValidEmail, signIn, useAuth } from '../../shared/auth.js'
 import PasswordInput from '../components/PasswordInput.jsx'
 import { goHome } from '../routes.js'
 import { AuthShell, SignedInNotice } from './authShared.jsx'
 
-// Đăng nhập bằng email hoặc số điện thoại + mật khẩu.
+// Đăng nhập bằng email + mật khẩu.
 export default function Login() {
   const { status } = useAuth()
   const [identifier, setIdentifier] = useState('')
@@ -17,7 +17,7 @@ export default function Login() {
 
   const submit = async (e) => {
     e.preventDefault()
-    if (!identifier.trim() || !password) return setError('Hãy nhập email / số điện thoại và mật khẩu.')
+    if (!isValidEmail(identifier) || !password) return setError('Hãy nhập email và mật khẩu.')
     setBusy(true)
     setError('')
     try {
@@ -45,9 +45,10 @@ export default function Login() {
     >
       <form className="auth-form" onSubmit={submit} noValidate>
         <label className="order-field">
-          <span>Email hoặc số điện thoại</span>
+          <span>Email</span>
           <input
-            autoComplete="username"
+            type="email"
+            autoComplete="email"
             inputMode="email"
             maxLength={120}
             value={identifier}
@@ -55,6 +56,9 @@ export default function Login() {
           />
         </label>
         <PasswordInput label="Mật khẩu" value={password} onChange={setPassword} />
+        <p className="auth-forgot">
+          <a href="#/forgot-password">Quên mật khẩu?</a>
+        </p>
         {error && (
           <p className="order-error" role="alert">
             {error}

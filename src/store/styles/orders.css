@@ -115,6 +115,7 @@
 .order-address-option.on { border-color: var(--green); background: var(--mist); }
 .order-address-option input { margin-top: 3px; accent-color: var(--green); }
 .order-address-option .address-badge { margin: 0 8px 0 0; }
+.order-address-who { display: block; margin-bottom: 2px; color: var(--forest); }
 
 /* ---------- Cửa sổ chọn phương thức thanh toán ---------- */
 .pay-modal { width: min(520px, calc(100% - 24px)); }

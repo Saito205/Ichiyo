@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { products } from '../../shared/content.js'
 import { accountsEnabled, useAuth } from '../../shared/auth.js'
 import { ordersEnabled } from '../../shared/orders.js'
-import { findVariant, formatPrice, isSoldOut, SHIPPING_FEE, unitPriceOf } from '../../shared/price.js'
+import { cartShipping, findVariant, formatPrice, isSoldOut, unitPriceOf } from '../../shared/price.js'
 import { useCart } from '../cart.js'
 import Icon from '../components/Icon.jsx'
 import OrderForm, { OrderPlaced } from '../components/OrderForm.jsx'
@@ -98,6 +98,7 @@ export default function Cart({ onOpen }) {
     })
     .filter(Boolean)
   const totalPrice = items.reduce((sum, p) => sum + p.unitPrice * p.quantity, 0)
+  const shipping = cartShipping(items) // tính theo cân nặng, khách chỉ thấy số tiền
 
   return (
     <section className="wrap cart-page">
@@ -112,7 +113,7 @@ export default function Cart({ onOpen }) {
       </div>
 
       {placed ? (
-        <OrderPlaced code={placed.code} total={placed.total} payment={placed.payment} />
+        <OrderPlaced code={placed.code} total={placed.total} shipping={placed.shipping} payment={placed.payment} />
       ) : accountsEnabled && status !== 'user' ? (
         <div className="empty">
           <h2>{status === 'loading' ? 'Đang tải giỏ hàng…' : 'Đăng nhập để xem giỏ hàng'}</h2>
@@ -178,11 +179,11 @@ export default function Cart({ onOpen }) {
               </div>
               <div>
                 <dt>Phí ship</dt>
-                <dd>{formatPrice(SHIPPING_FEE)}</dd>
+                <dd>{formatPrice(shipping)}</dd>
               </div>
               <div className="cart-grand">
                 <dt>Tổng cộng</dt>
-                <dd>{formatPrice(totalPrice + SHIPPING_FEE)}</dd>
+                <dd>{formatPrice(totalPrice + shipping)}</dd>
               </div>
             </dl>
           </div>
@@ -190,6 +191,7 @@ export default function Cart({ onOpen }) {
             <OrderForm
               items={items}
               totalPrice={totalPrice}
+              shipping={shipping}
               onPlaced={(order) => {
                 clear()
                 setPlaced(order)
@@ -197,7 +199,7 @@ export default function Cart({ onOpen }) {
               }}
             />
           )}
-          <SendOrder items={items} count={count} totalPrice={totalPrice} alternative={ordersEnabled} />
+          <SendOrder items={items} count={count} totalPrice={totalPrice} shipping={shipping} alternative={ordersEnabled} />
         </>
       )}
     </section>

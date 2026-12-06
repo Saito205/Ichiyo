@@ -13,6 +13,10 @@
 .auth-actions { display: grid; grid-template-columns: auto 1fr; gap: 12px; }
 .auth-switch { padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .92rem; text-align: center; }
 .auth-switch a { font-weight: 700; }
+.auth-forgot { margin-top: -4px; text-align: right; font-size: .88rem; }
+.auth-forgot a { color: var(--green); font-weight: 700; }
+.auth-sent { display: grid; gap: 12px; }
+.auth-sent p { line-height: 1.6; }
 
 .order-field input[aria-invalid="true"], .order-field select[aria-invalid="true"] { border-color: var(--danger, #b42318); }
 
@@ -68,6 +72,7 @@
 /* ---------- Trang Tài khoản ---------- */
 .account-page { padding-bottom: 64px; }
 .account-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 22px; align-items: start; }
+.account-col { display: grid; gap: 22px; }
 .account-card {
   display: grid; gap: 18px; padding: clamp(20px, 3vw, 28px);
   border: 1px solid var(--line); border-radius: 22px; background: var(--white); box-shadow: var(--shadow);
@@ -124,3 +129,18 @@
   .address-item { grid-template-columns: auto minmax(0, 1fr); }
   .address-item-actions { grid-column: 1 / -1; justify-content: flex-start; }
 }
+
+/* Thông tin giao hàng: tên + SĐT người nhận */
+.address-recipient { font-weight: 700; color: var(--forest); }
+.address-recipient small { font-weight: 500; color: var(--muted); }
+.account-recipient { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 560px) { .account-recipient { grid-template-columns: minmax(0, 1fr); } }
+
+/* Bảo mật: đổi email / mật khẩu */
+.security-list { display: grid; gap: 12px; }
+.security-row {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px;
+}
+.security-row dt { color: var(--muted); font-size: .82rem; }
+.security-row dd { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }

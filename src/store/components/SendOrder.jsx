@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { copyText } from '../../shared/clipboard.js'
 import { site } from '../../shared/content.js'
-import { formatPrice, SHIPPING_FEE } from '../../shared/price.js'
+import { formatPrice } from '../../shared/price.js'
 import { safeUrl } from '../../shared/url.js'
 import Icon from './Icon.jsx'
 
@@ -14,7 +14,7 @@ const channels = [
 ]
 
 // Đơn hàng dạng chữ để khách dán vào tin nhắn gửi tiệm.
-function orderText(items, count, totalPrice) {
+function orderText(items, count, totalPrice, shipping) {
   const lines = items.map((p, i) => {
     const name = p.variant ? `${p.title} (${p.variant.label})` : p.title
     const price = p.unitPrice > 0 ? ` = ${formatPrice(p.unitPrice * p.quantity)}` : ''
@@ -25,13 +25,13 @@ function orderText(items, count, totalPrice) {
     `Đơn hàng gửi ${site.name || 'Ichiyo'}:`,
     ...lines,
     `Tổng: ${count} món${subtotal}`,
-    `Phí ship: ${formatPrice(SHIPPING_FEE)} · Tổng cộng: ${formatPrice(totalPrice + SHIPPING_FEE)}`,
+    `Phí ship: ${formatPrice(shipping)} · Tổng cộng: ${formatPrice(totalPrice + shipping)}`,
   ].join('\n')
 }
 
 // Khối "gửi đơn": nút sao chép đơn + nút chép rồi mở khung chat của tiệm.
 // alternative: khi web đã có form Đặt hàng, khối này là cách phụ (nhắn tin trực tiếp).
-export default function SendOrder({ items, count, totalPrice, alternative = false }) {
+export default function SendOrder({ items, count, totalPrice, shipping, alternative = false }) {
   const [message, setMessage] = useState('')
   const timer = useRef(0)
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -40,7 +40,7 @@ export default function SendOrder({ items, count, totalPrice, alternative = fals
     .filter((c) => c.href)
 
   const copy = () => {
-    copyText(orderText(items, count, totalPrice)).then((ok) => {
+    copyText(orderText(items, count, totalPrice, shipping)).then((ok) => {
       clearTimeout(timer.current)
       setMessage(
         ok

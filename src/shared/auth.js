@@ -56,8 +56,18 @@ const hasStoredSession = () => {
   }
 }
 
-const signedOut = { user: null, profile: null, isAdmin: false, addresses: [] }
-let state = { status: accountsEnabled && hasStoredSession() ? 'loading' : 'guest', ...signedOut }
+// Khách bấm link "đặt lại mật khẩu" trong email: Supabase gửi về "<trang>#access_token=...&type=recovery"
+// (hoặc "#error_description=..." khi link hết hạn / đã dùng).
+const RESET_ROUTE = '#/reset-password'
+const urlHash = window.location.hash
+const fromEmailLink = accountsEnabled && /(^#|&)access_token=/.test(urlHash)
+if (accountsEnabled && /(^#|&)error_description=/.test(urlHash)) {
+  window.location.replace(`${window.location.pathname}${RESET_ROUTE}?expired=1`)
+}
+
+// recovery: đang trong phiên đặt lại mật khẩu (mở từ link trong email).
+const signedOut = { user: null, profile: null, isAdmin: false, addresses: [], recovery: false }
+let state = { status: accountsEnabled && (hasStoredSession() || fromEmailLink) ? 'loading' : 'guest', ...signedOut }
 const listeners = new Set()
 const setState = (next) => {
   state = { ...state, ...next }
@@ -99,7 +109,15 @@ let started = null
 function start() {
   started ??= getSupabase().then((supabase) => {
     // Không gọi Supabase ngay trong callback (thư viện khuyên tránh vì có thể bị kẹt khóa phiên).
-    supabase.auth.onAuthStateChange((_event, session) => setTimeout(() => applySession(supabase, session), 0))
+    supabase.auth.onAuthStateChange((event, session) =>
+      setTimeout(() => {
+        applySession(supabase, session)
+        if (event === 'PASSWORD_RECOVERY') {
+          setState({ recovery: true })
+          window.location.replace(`${window.location.pathname}${RESET_ROUTE}`)
+        }
+      }, 0),
+    )
     return supabase
   })
   return started
@@ -118,26 +136,20 @@ export const subscribeAuth = subscribe
 // ---------- Thao tác ----------
 function authError(error) {
   const message = error?.message || ''
-  if (/invalid login credentials/i.test(message)) return new Error('Sai email/số điện thoại hoặc mật khẩu.')
+  if (/invalid login credentials/i.test(message)) return new Error('Sai email hoặc mật khẩu.')
   if (/already (registered|exists)/i.test(message)) return new Error('Email này đã có tài khoản. Bạn đăng nhập hoặc dùng email khác nhé.')
   if (/database error/i.test(message)) return new Error('Không tạo được tài khoản: số điện thoại có thể đã được dùng hoặc thông tin chưa đúng.')
-  if (/rate limit|too many/i.test(message)) return new Error('Bạn thao tác quá nhanh, đợi một lát rồi thử lại nhé.')
+  if (/should be different/i.test(message)) return new Error('Mật khẩu mới cần khác mật khẩu cũ.')
+  if (/weak|pwned|leaked/i.test(message)) return new Error('Mật khẩu này quá dễ đoán, bạn chọn mật khẩu khác nhé.')
+  if (/rate limit|too many|security purposes/i.test(message)) return new Error('Bạn thao tác quá nhanh, đợi một lát rồi thử lại nhé.')
   if (/signups? not allowed|disabled/i.test(message)) return new Error('Tiệm đang tạm khóa đăng ký tài khoản mới.')
   return friendlyError(error)
 }
 
-// Đăng nhập bằng email hoặc số điện thoại.
-export async function signIn(identifier, password) {
+// Đăng nhập chỉ bằng email + mật khẩu.
+export async function signIn(email, password) {
   const supabase = await start()
-  let email = identifier.trim().toLowerCase()
-  if (!email.includes('@')) {
-    // SĐT: database kiểm tra mật khẩu trước rồi mới cho biết email của tài khoản.
-    const { data, error } = await supabase.rpc('resolve_login', { p_identifier: cleanPhone(email), p_password: password })
-    if (error) throw authError(error)
-    if (!data) throw new Error('Sai email/số điện thoại hoặc mật khẩu.')
-    email = data
-  }
-  const { error } = await supabase.auth.signInWithPassword({ email, password })
+  const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password })
   if (error) throw authError(error)
 }
 
@@ -209,18 +221,58 @@ export async function updateProfile({ fullName, phone }) {
   await refreshAccount()
 }
 
-// Đổi email đăng nhập (đang tắt xác thực email nên đổi ngay).
-export async function changeEmail(email) {
+// Kiểm tra lại mật khẩu hiện tại trước khi đổi email / mật khẩu (người khác cầm máy đang đăng nhập cũng không đổi được).
+async function verifyPassword(supabase, password) {
+  const { error } = await supabase.auth.signInWithPassword({ email: state.user.email, password })
+  if (error) {
+    if (/invalid login credentials/i.test(error.message || '')) throw new Error('Mật khẩu hiện tại chưa đúng.')
+    throw authError(error)
+  }
+}
+
+// Đổi email đăng nhập. Trả về true nếu Supabase còn chờ khách bấm link xác nhận trong email.
+export async function changeEmail(email, password) {
   const supabase = await signedInClient()
   const next = email.trim().toLowerCase()
-  if (next === state.user.email) return
+  if (next === state.user.email) throw new Error('Đây đang là email của bạn.')
+  await verifyPassword(supabase, password)
   if (!(await emailAvailable(next))) throw new Error('Email này đã có tài khoản khác dùng.')
-  const { error } = await supabase.auth.updateUser({ email: next })
+  const { data, error } = await supabase.auth.updateUser({ email: next })
+  if (error) throw authError(error)
+  if (data?.user) setState({ user: data.user })
+  return data?.user?.email !== next
+}
+
+// Đổi mật khẩu khi đang đăng nhập (cần mật khẩu hiện tại).
+export async function changePassword(current, next) {
+  const supabase = await signedInClient()
+  await verifyPassword(supabase, current)
+  const { error } = await supabase.auth.updateUser({ password: next })
   if (error) throw authError(error)
 }
 
-// { addressType, province, district, ward, street } -> các cột của bảng addresses.
+// Quên mật khẩu: Supabase gửi link đặt lại tới email (không cho biết email có tài khoản hay không).
+export async function requestPasswordReset(email) {
+  const supabase = await start()
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+    redirectTo: `${window.location.origin}${window.location.pathname}`,
+  })
+  if (error) throw authError(error)
+}
+
+// Đặt mật khẩu mới sau khi mở link trong email.
+export async function resetPassword(next) {
+  const supabase = await signedInClient()
+  const { error } = await supabase.auth.updateUser({ password: next })
+  if (error) throw authError(error)
+  setState({ recovery: false })
+}
+
+// Sổ thông tin giao hàng: mỗi mục gồm tên + SĐT người nhận và địa chỉ.
+// { recipientName, recipientPhone, addressType, province, district, ward, street } -> các cột của bảng addresses.
 const addressRow = (a) => ({
+  recipient_name: collapseSpaces(a.recipientName),
+  recipient_phone: cleanPhone(a.recipientPhone),
   address_type: a.addressType,
   province_code: a.province.code,
   province_name: a.province.name,
@@ -232,6 +284,8 @@ const addressRow = (a) => ({
 })
 // Ngược lại: dòng trong bảng -> giá trị cho ô chọn địa chỉ.
 export const addressValue = (row) => ({
+  recipientName: row.recipient_name || '',
+  recipientPhone: row.recipient_phone || '',
   addressType: row.address_type,
   province: { code: row.province_code, name: row.province_name },
   district: row.district_code ? { code: row.district_code, name: row.district_name } : null,

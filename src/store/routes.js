@@ -12,6 +12,8 @@ export const routes = [
   { key: 'login', href: '#/login', label: 'Đăng nhập', paths: ['login', 'dang-nhap'] },
   { key: 'register', href: '#/register', label: 'Đăng ký', paths: ['register', 'dang-ky'] },
   { key: 'account', href: '#/account', label: 'Tài khoản', paths: ['account', 'tai-khoan'] },
+  { key: 'forgot-password', href: '#/forgot-password', label: 'Quên mật khẩu', paths: ['forgot-password', 'quen-mat-khau'] },
+  { key: 'reset-password', href: '#/reset-password', label: 'Đặt lại mật khẩu', paths: ['reset-password'] },
 ]
 
 // "#/san-pham?x=1" -> trang "products". Đường dẫn lạ thì về trang chủ.

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatPrice, SHIPPING_FEE } from '../../shared/price.js'
+import { formatPrice } from '../../shared/price.js'
 import { accountsEnabled, fullAddress, useAuth } from '../../shared/auth.js'
 import { isValidPhone, placeOrder } from '../../shared/orders.js'
 import Icon from './Icon.jsx'
@@ -18,7 +18,7 @@ function validate(form) {
 }
 
 // Form đặt hàng ở cuối giỏ: gửi đơn lên Supabase, thành công thì báo mã đơn cho trang giỏ hàng.
-export default function OrderForm({ items, totalPrice, onPlaced }) {
+export default function OrderForm({ items, totalPrice, shipping, onPlaced }) {
   const [form, setForm] = useState(empty)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -35,13 +35,20 @@ export default function OrderForm({ items, totalPrice, onPlaced }) {
       phone: prev.phone || profile.phone,
     }))
   }
-  // Địa chỉ: chọn trong sổ địa chỉ (mặc định chọn sẵn địa chỉ mặc định) hoặc nhập địa chỉ khác.
+  // Chọn 1 mục trong sổ thông tin giao hàng (tên + SĐT + địa chỉ; chọn sẵn mục mặc định) hoặc nhập thông tin khác.
   const saved = profile ? addresses : []
   const [choice, setChoice] = useState(null)
   const picked =
     choice === OTHER ? null : saved.find((a) => a.id === choice) || saved.find((a) => a.is_default) || saved[0]
   const useSaved = Boolean(picked)
-  const orderForm = useSaved ? { ...form, address: fullAddress(picked) } : form
+  const orderForm = useSaved
+    ? {
+        ...form,
+        name: picked.recipient_name || profile.full_name,
+        phone: picked.recipient_phone || profile.phone,
+        address: fullAddress(picked),
+      }
+    : form
   const soldOut = items.filter((p) => p.soldOut)
   const field = (key) => ({
     value: form[key],
@@ -77,9 +84,9 @@ export default function OrderForm({ items, totalPrice, onPlaced }) {
           quantity: p.quantity,
           price: p.unitPrice || 0,
         })),
-        total: totalPrice + SHIPPING_FEE, // tiền hàng + phí ship
+        total: totalPrice + shipping, // tiền hàng + phí ship
       })
-      onPlaced({ code, total: totalPrice + SHIPPING_FEE, payment })
+      onPlaced({ code, total: totalPrice + shipping, shipping, payment })
     } catch (e) {
       setPayError(e.message)
       setBusy(false)
@@ -92,7 +99,7 @@ export default function OrderForm({ items, totalPrice, onPlaced }) {
         <div className="order-form-head">
           <h2>Đặt hàng</h2>
           <p>
-            Điền thông tin nhận hàng. Phí ship cố định {formatPrice(SHIPPING_FEE)} mỗi đơn. Bấm Đặt hàng để chọn cách
+            Điền thông tin nhận hàng. Phí ship của đơn này: {formatPrice(shipping)}. Bấm Đặt hàng để chọn cách
             thanh toán.
           </p>
           {accountsEnabled && status === 'guest' && (
@@ -107,23 +114,15 @@ export default function OrderForm({ items, totalPrice, onPlaced }) {
           {profile && (
             <p className="order-account-hint">
               <Icon name="check" size={16} />
-              <span>Đã điền sẵn từ tài khoản của bạn (sửa được cho đơn này), đơn sẽ được lưu vào tài khoản.</span>
+              <span>Chọn thông tin giao hàng đã lưu hoặc nhập thông tin khác. Đơn sẽ được lưu vào tài khoản.</span>
             </p>
           )}
         </div>
         <div className="order-fields">
-          <label className="order-field">
-            <span>Họ tên người nhận</span>
-            <input autoComplete="name" maxLength={80} required {...field('name')} />
-          </label>
-          <label className="order-field">
-            <span>Số điện thoại</span>
-            <input type="tel" inputMode="tel" autoComplete="tel" maxLength={15} required {...field('phone')} />
-          </label>
           {saved.length > 0 && (
             <fieldset className="order-address-choice wide">
               <legend>
-                Địa chỉ nhận hàng <a href="#/account">Quản lý sổ địa chỉ</a>
+                Giao tới <a href="#/account">Quản lý thông tin giao hàng</a>
               </legend>
               {saved.map((a) => (
                 <label key={a.id} className={`order-address-option ${picked?.id === a.id ? 'on' : ''}`}>
@@ -135,19 +134,34 @@ export default function OrderForm({ items, totalPrice, onPlaced }) {
                   />
                   <span>
                     {a.is_default && <span className="address-badge">Mặc định</span>}
+                    <strong className="order-address-who">
+                      {a.recipient_name || profile.full_name} · {a.recipient_phone || profile.phone}
+                    </strong>
                     {fullAddress(a)}
                   </span>
                 </label>
               ))}
               <label className={`order-address-option ${useSaved ? '' : 'on'}`}>
                 <input type="radio" name="order-address" checked={!useSaved} onChange={() => setChoice(OTHER)} />
-                <span>Giao tới địa chỉ khác</span>
+                <span>Nhập thông tin giao hàng khác</span>
               </label>
             </fieldset>
           )}
           {!useSaved && (
+            <>
+              <label className="order-field">
+                <span>Họ tên người nhận</span>
+                <input autoComplete="name" maxLength={80} required {...field('name')} />
+              </label>
+              <label className="order-field">
+                <span>Số điện thoại</span>
+                <input type="tel" inputMode="tel" autoComplete="tel" maxLength={15} required {...field('phone')} />
+              </label>
+            </>
+          )}
+          {!useSaved && (
             <label className="order-field wide">
-              <span>{saved.length > 0 ? 'Địa chỉ khác cho đơn này' : 'Địa chỉ nhận hàng'}</span>
+              <span>Địa chỉ nhận hàng</span>
               <input
                 autoComplete="street-address"
                 maxLength={300}
@@ -169,7 +183,7 @@ export default function OrderForm({ items, totalPrice, onPlaced }) {
         )}
         <div className="order-submit">
           <span>
-            Tổng cộng (gồm ship): <strong>{formatPrice(totalPrice + SHIPPING_FEE)}</strong>
+            Tổng cộng (gồm ship): <strong>{formatPrice(totalPrice + shipping)}</strong>
           </span>
           <button type="submit" className="btn" disabled={busy}>
             {busy ? 'Đang gửi đơn…' : 'Đặt hàng'} {!busy && <Icon name="arrow" size={18} />}
@@ -180,7 +194,7 @@ export default function OrderForm({ items, totalPrice, onPlaced }) {
       {/* Để ngoài form đặt hàng: form lồng trong form sẽ bị trình duyệt gửi đi. */}
       {paying && (
         <PaymentModal
-          total={totalPrice + SHIPPING_FEE}
+          total={totalPrice + shipping}
           busy={busy}
           error={payError}
           onConfirm={confirm}
@@ -192,7 +206,7 @@ export default function OrderForm({ items, totalPrice, onPlaced }) {
 }
 
 // Thông báo sau khi đặt thành công (giỏ hàng đã được làm trống).
-export function OrderPlaced({ code, total, payment }) {
+export function OrderPlaced({ code, total, shipping, payment }) {
   const { status } = useAuth()
   return (
     <div className="order-placed" role="status">
@@ -205,7 +219,7 @@ export function OrderPlaced({ code, total, payment }) {
       </p>
       {total > 0 && (
         <p>
-          Tổng cộng: {formatPrice(total)} (đã gồm phí ship {formatPrice(SHIPPING_FEE)})
+          Tổng cộng: {formatPrice(total)} (đã gồm phí ship {formatPrice(shipping)})
         </p>
       )}
       {payment === 'qr' ? (

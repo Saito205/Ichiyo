@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { categoryFor } from '../../shared/catalog.js'
+import { DEFAULT_WEIGHT_KG, parseWeight } from '../../shared/price.js'
 import { searchText } from '../../shared/text.js'
 import { checkUrl } from '../../shared/url.js'
 import useModalDialog from '../../shared/useModalDialog.js'
@@ -13,20 +14,37 @@ const toPriceNumber = (value) => Number(String(value ?? '').replace(/[.,\s₫đ]
 const toForm = (data, categories) => ({
   ...data,
   price: data.price ?? '',
+  weight: data.weight ?? '',
   categoryId: categoryFor(data, categories)?.id || '',
   variants: (data.variants || []).map((v) => ({
     id: v.id || newVariantId(),
     label: v.label ?? '',
     price: v.price ?? '',
+    weight: v.weight ?? '',
     soldOut: !!v.soldOut,
   })),
 })
+
+// Cân nặng (kg): trống = chưa nhập (tính 1 kg khi tính ship); có nhập thì phải là số > 0.
+function cleanWeight(value, name) {
+  const raw = String(value ?? '').trim()
+  if (!raw) return undefined
+  const kg = parseWeight(raw)
+  if (!kg || kg > 1000) throw new Error(`Cân nặng ${name} chưa đúng: nhập số kg, ví dụ 0.2 hoặc 1,5.`)
+  return kg
+}
 
 // Kiểm tra phân loại: bỏ dòng trống hoàn toàn, các dòng còn lại cần đủ tên và giá hợp lệ.
 // Trả về danh sách đã làm sạch, hoặc ném lỗi để hiện cho người dùng.
 function cleanVariants(variants) {
   const rows = variants
-    .map((v) => ({ id: v.id, label: String(v.label).trim(), price: String(v.price ?? '').trim(), soldOut: !!v.soldOut }))
+    .map((v) => ({
+      id: v.id,
+      label: String(v.label).trim(),
+      price: String(v.price ?? '').trim(),
+      weight: v.weight,
+      soldOut: !!v.soldOut,
+    }))
     .filter((v) => v.label || v.price)
   for (const v of rows) {
     if (!v.label) throw new Error('Hãy nhập tên cho tất cả phân loại.')
@@ -35,7 +53,10 @@ function cleanVariants(variants) {
   }
   const labels = rows.map((v) => searchText(v.label))
   if (new Set(labels).size !== labels.length) throw new Error('Tên các phân loại bị trùng nhau.')
-  return rows.map((v) => ({ id: v.id, label: v.label, price: toPriceNumber(v.price), soldOut: v.soldOut }))
+  return rows.map((v) => {
+    const weight = cleanWeight(v.weight, `của phân loại "${v.label}"`)
+    return { id: v.id, label: v.label, price: toPriceNumber(v.price), ...(weight ? { weight } : {}), soldOut: v.soldOut }
+  })
 }
 
 // Giá chung: số nếu chỉ gồm chữ số (cho phép dấu . , cách), còn lại giữ nguyên chữ (vd "Liên hệ").
@@ -44,7 +65,7 @@ function cleanPrice(value) {
   return raw && /^\d+$/.test(raw.replace(/[.,\s]/g, '')) ? Number(raw.replace(/[.,\s]/g, '')) : raw
 }
 
-function VariantsEditor({ variants, onChange }) {
+function VariantsEditor({ variants, productWeight, onChange }) {
   const setVariant = (id, patch) => onChange(variants.map((v) => (v.id === id ? { ...v, ...patch } : v)))
   return (
     <section className="admin-product-variants">
@@ -77,6 +98,17 @@ function VariantsEditor({ variants, onChange }) {
                   onChange={(e) => setVariant(v.id, { price: e.target.value })}
                 />
               </label>
+              <label className="qt-field">
+                <span className="qt-label">Kg (không bắt buộc)</span>
+                <input
+                  className="qt-input"
+                  inputMode="decimal"
+                  placeholder={`${parseWeight(productWeight) || DEFAULT_WEIGHT_KG}`}
+                  title="Để trống thì dùng cân nặng của sản phẩm"
+                  value={v.weight}
+                  onChange={(e) => setVariant(v.id, { weight: e.target.value })}
+                />
+              </label>
               <label className="qt-check variant-sold-out" title="Phân loại này tạm hết hàng">
                 <input
                   type="checkbox"
@@ -101,7 +133,7 @@ function VariantsEditor({ variants, onChange }) {
       <button
         type="button"
         className="qt-btn ghost"
-        onClick={() => onChange([...variants, { id: newVariantId(), label: '', price: '', soldOut: false }])}
+        onClick={() => onChange([...variants, { id: newVariantId(), label: '', price: '', weight: '', soldOut: false }])}
       >
         <AdminIcon name="plus" /> Thêm phân loại
       </button>
@@ -144,9 +176,10 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
   const submit = (e) => {
     e.preventDefault()
     if (!form.title.trim()) return setError('Hãy nhập tên sản phẩm.')
-    let savedVariants, link
+    let savedVariants, link, weight
     try {
       link = checkUrl(form.link, 'Liên kết ngoài')
+      weight = cleanWeight(form.weight, 'của sản phẩm')
       savedVariants = cleanVariants(variants)
     } catch (err) {
       return setError(err.message)
@@ -158,6 +191,7 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
         // Có phân loại thì giá chung là giá thấp nhất; giá thật nằm ở từng phân loại.
         price: savedVariants.length ? Math.min(...savedVariants.map((v) => v.price)) : cleanPrice(form.price),
         variants: savedVariants,
+        weight: weight ?? '',
         categoryId: category?.id || '',
         category: category?.name || '',
         summary: (form.summary || '').trim(),
@@ -217,7 +251,17 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
               </label>
             </div>
 
-            <VariantsEditor variants={variants} onChange={set('variants')} />
+            <label className="qt-field">
+              <span className="qt-label">Cân nặng 1 sản phẩm (kg) — dùng để tính phí ship, khách không thấy</span>
+              <input
+                className="qt-input"
+                inputMode="decimal"
+                placeholder={`Ví dụ: 0.2 (để trống thì tính ${DEFAULT_WEIGHT_KG} kg)`}
+                {...text('weight')}
+              />
+            </label>
+
+            <VariantsEditor variants={variants} productWeight={form.weight} onChange={set('variants')} />
 
             <div className="qt-row">
               <label className="qt-field">

@@ -11,8 +11,31 @@ export function parsePrice(value) {
 }
 
 // "45000" -> "45.000 ₫". Chuỗi chữ (ví dụ "Liên hệ") được giữ nguyên.
-// Phí ship cố định cho mỗi đơn hàng (đồng). Muốn đổi thì sửa số này.
-export const SHIPPING_FEE = 14000
+// ---------- Phí ship theo cân nặng (khách chỉ thấy số tiền, không thấy cân nặng) ----------
+// Tổng hàng tới 30 kg: 14.000 ₫. Mỗi kg vượt quá 30 kg (phần lẻ tính tròn lên 1 kg): cộng 5.000 ₫.
+export const BASE_SHIPPING_FEE = 14000
+export const BASE_SHIPPING_KG = 30
+export const EXTRA_KG_FEE = 5000
+// Sản phẩm / phân loại chưa nhập cân nặng thì tính 1 kg.
+export const DEFAULT_WEIGHT_KG = 1
+
+// "1,5" / "1.5" / 1.5 -> 1.5; trống hoặc không hợp lệ -> 0.
+export function parseWeight(value) {
+  const n = Number(String(value ?? '').trim().replace(',', '.'))
+  return Number.isFinite(n) && n > 0 ? n : 0
+}
+// Cân nặng 1 món: của phân loại (nếu có nhập), không thì của sản phẩm, không thì 1 kg.
+export const weightOf = (product, variantId = '') =>
+  parseWeight(findVariant(product, variantId)?.weight) || parseWeight(product?.weight) || DEFAULT_WEIGHT_KG
+
+export function shippingFee(totalKg) {
+  const kg = Math.round((Number(totalKg) || 0) * 1000) / 1000 // bỏ sai số khi cộng số lẻ
+  if (kg <= BASE_SHIPPING_KG) return BASE_SHIPPING_FEE
+  return BASE_SHIPPING_FEE + Math.ceil(kg - BASE_SHIPPING_KG) * EXTRA_KG_FEE
+}
+// Phí ship của giỏ: items là các dòng { ...sản phẩm, variantId, quantity }.
+export const cartShipping = (items) =>
+  shippingFee(items.reduce((sum, item) => sum + weightOf(item, item.variantId) * (item.quantity || 0), 0))
 
 // Đơn đã lưu: phí ship = tổng đơn - tiền hàng (đơn cũ trước khi có phí ship sẽ ra 0).
 export const shippingOf = (order) =>
@@ -29,14 +52,20 @@ export function formatPrice(value) {
 export function normalizeVariants(raw) {
   const taken = new Set()
   return (Array.isArray(raw) ? raw : [])
-    .map((v) => ({ id: String(v?.id || '').trim(), label: String(v?.label || '').trim(), price: v?.price, soldOut: !!v?.soldOut }))
+    .map((v) => ({
+      id: String(v?.id || '').trim(),
+      label: String(v?.label || '').trim(),
+      price: v?.price,
+      soldOut: !!v?.soldOut,
+      weight: parseWeight(v?.weight),
+    }))
     .filter((v) => v.label)
     .map((v) => {
       const base = v.id || slugify(v.label)
       let id = base
       for (let n = 2; taken.has(id); n++) id = `${base}-${n}`
       taken.add(id)
-      return { id, label: v.label, price: parsePrice(v.price), soldOut: v.soldOut }
+      return { id, label: v.label, price: parsePrice(v.price), soldOut: v.soldOut, weight: v.weight }
     })
 }
 

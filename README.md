@@ -59,16 +59,23 @@ Sản phẩm vẫn nằm trong repo; chỉ **đơn hàng** (có thông tin cá n
 6. Vào Quản trị → tab **Đơn hàng** → đăng nhập bằng tài khoản vừa tạo.
 
 ### 5. Tài khoản khách hàng
-Khách đăng ký (2 bước: email + mật khẩu → họ tên, SĐT, địa chỉ), đăng nhập bằng email hoặc SĐT.
+Khách đăng ký (2 bước: email + mật khẩu → họ tên, SĐT, địa chỉ), đăng nhập **chỉ bằng email**.
+Trang Tài khoản: sửa họ tên / SĐT, đổi email, đổi mật khẩu (cần mật khẩu hiện tại), sổ **thông tin giao hàng**
+(mỗi mục gồm tên + SĐT người nhận + địa chỉ, tối đa 10). Quên mật khẩu: `#/forgot-password` gửi link đặt lại qua email.
 Mật khẩu do Supabase Auth băm bằng **bcrypt** (web không bao giờ thấy / lưu mật khẩu).
 1. SQL Editor → dán toàn bộ `supabase/accounts.sql` → **Run** (chạy sau orders.sql),
    rồi dán `supabase/addresses.sql` → **Run** (sổ địa chỉ: tối đa 10 địa chỉ / khách, 1 địa chỉ mặc định),
    rồi dán `supabase/order-flow.sql` → **Run** (thanh toán COD / QR, trạng thái đơn, khách xin hủy đơn).
    Cuối cùng dán `supabase/admin-github.sql` → **Run**: tab Đơn hàng trong trang quản trị dùng luôn đăng nhập GitHub
    (database tự kiểm tra token GitHub có quyền ghi vào repo), không cần tài khoản Supabase riêng.
+   Rồi dán `supabase/shipping-info.sql` → **Run** (tên + SĐT người nhận cho từng mục giao hàng, bỏ đăng nhập bằng SĐT).
 2. **Authentication → Sign In / Providers**: bật **Allow new users to sign up**, tắt **Confirm email**
    (khi có email kinh doanh thì bật lại để xác thực email). Tài khoản quản lý đơn vẫn chỉ là người có trong bảng `admins`.
-3. Danh sách tỉnh / huyện / xã nằm ở `public/data/vn-address-new.json` (2 cấp, từ 1/7/2025) và `vn-address-old.json` (3 cấp).
+3. **Quên mật khẩu**: Authentication → **URL Configuration** → Site URL `https://ichiyo.pages.dev`, thêm vào
+   Redirect URLs: `https://ichiyo.pages.dev/**`, `https://saito205.github.io/**`, `http://localhost:5173/**`.
+   Email mặc định của Supabase chỉ gửi tới thành viên project và giới hạn vài thư / giờ → để khách thật nhận được
+   thư, vào Authentication → **SMTP Settings** cài SMTP riêng (Gmail app password, Resend, Brevo…).
+4. Danh sách tỉnh / huyện / xã nằm ở `public/data/vn-address-new.json` (2 cấp, từ 1/7/2025) và `vn-address-old.json` (3 cấp).
 
 Workflow `.github/workflows/supabase-keepalive.yml` gọi Supabase mỗi 3 ngày để project miễn phí không bị tạm dừng.
 
@@ -76,6 +83,8 @@ Workflow `.github/workflows/supabase-keepalive.yml` gọi Supabase mỗi 3 ngày
 - Tìm kiếm không dấu, lọc theo danh mục, sắp xếp (mới nhất, giá, tên).
 - Mỗi sản phẩm có link riêng: `…/#/products/<mã-sản-phẩm>` (nút “Sao chép link” trong cửa sổ chi tiết).
 - Bấm ảnh lớn để xem toàn màn hình: vuốt đổi ảnh, chạm để phóng to.
+- Phí ship tính theo cân nặng (admin nhập kg cho từng sản phẩm / phân loại, chưa nhập thì tính 1kg; khách chỉ thấy phí ship):
+  tổng ≤ 30kg: 14.000đ; mỗi kg vượt thêm (làm tròn lên) +5.000đ.
 - Đặt hàng ngay trong giỏ (tên, SĐT, địa chỉ) → nhận mã đơn; trang **Tra cứu đơn hàng** (`#/order`, link ở chân trang).
 - Tài khoản: nút bên phải giỏ hàng → Đăng nhập / Đăng ký; đã đăng nhập thì hiện avatar chữ cái đầu tên + menu.
   Đặt hàng khi đã đăng nhập: tự điền tên, SĐT, địa chỉ và gắn đơn vào tài khoản.
@@ -103,10 +112,11 @@ public/admin/index.html      chuyển /admin/ sang #/admin
 public/generated/            ảnh thu nhỏ, biểu tượng, ảnh chia sẻ — TỰ TẠO lúc dev/build, không commit
 scripts/content-assets.js    tạo public/generated/, public/p/ (trang chia sẻ từng sản phẩm) + thẻ Open Graph
 supabase/orders.sql          bảng đơn hàng + quy tắc bảo mật trên Supabase (chạy 1 lần)
-supabase/accounts.sql        hồ sơ khách, đăng nhập bằng SĐT, gắn đơn với tài khoản (chạy 1 lần, sau orders.sql)
+supabase/accounts.sql        hồ sơ khách, gắn đơn với tài khoản (chạy 1 lần, sau orders.sql)
 supabase/addresses.sql       sổ địa chỉ của khách (chạy sau accounts.sql)
 supabase/order-flow.sql      thanh toán COD / QR, trạng thái đơn, xin hủy (chạy sau addresses.sql)
 supabase/admin-github.sql    tab Đơn hàng dùng đăng nhập GitHub của trang quản trị (chạy sau order-flow.sql)
+supabase/shipping-info.sql   tên + SĐT người nhận trong sổ giao hàng, chỉ đăng nhập bằng email (chạy sau admin-github.sql)
 public/data/vn-address-*.json  đơn vị hành chính Việt Nam (địa chỉ mới 2 cấp / cũ 3 cấp)
 .env                         địa chỉ + khóa công khai của Supabase
 
