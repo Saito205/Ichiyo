@@ -91,6 +91,9 @@ const subscribe = (listener) => {
   return () => listeners.delete(listener)
 }
 export const useAuth = () => useSyncExternalStore(subscribe, () => state)
+// Cho các phần không phải component (giỏ hàng) theo dõi ai đang đăng nhập.
+export const getAuthState = () => state
+export const subscribeAuth = subscribe
 
 // ---------- Thao tác ----------
 function authError(error) {

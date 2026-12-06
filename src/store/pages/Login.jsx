@@ -32,7 +32,11 @@ export default function Login() {
   return (
     <AuthShell
       title="Đăng nhập"
-      intro="Đăng nhập để lưu đơn hàng và địa chỉ nhận hàng của bạn."
+      intro={
+        /[?&]reason=cart/.test(window.location.hash)
+          ? 'Bạn cần đăng nhập để thêm sản phẩm vào giỏ hàng. Mỗi tài khoản có một giỏ hàng riêng.'
+          : 'Đăng nhập để lưu đơn hàng và địa chỉ nhận hàng của bạn.'
+      }
       footer={
         <>
           Chưa có tài khoản? <a href={`#/register${window.location.hash.match(/\?.*/)?.[0] || ''}`}>Đăng ký ngay</a>

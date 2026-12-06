@@ -1,11 +1,27 @@
 import { useMemo, useSyncExternalStore } from 'react'
+import { accountsEnabled, getAuthState, subscribeAuth } from '../shared/auth.js'
 import { currentSlug, findProduct } from '../shared/content.js'
 import { hasVariants } from '../shared/price.js'
 
-// Giỏ hàng lưu danh sách { slug, variantId, quantity } trong localStorage.
+// Giỏ hàng lưu danh sách { slug, variantId, quantity } trong localStorage, MỖI TÀI KHOẢN MỘT GIỎ RIÊNG
+// (khóa "ichiyo-cart:<id tài khoản>"). Chưa đăng nhập thì giỏ trống và không thêm được.
 // Cùng một sản phẩm nhưng khác phân loại sẽ là các dòng riêng.
 // Tự động tương thích ngược với dữ liệu cũ (mảng slug, hoặc { slug, quantity }).
-const KEY = 'ichiyo-cart'
+const LEGACY_KEY = 'ichiyo-cart'
+const keyFor = (auth) => {
+  if (!accountsEnabled) return LEGACY_KEY // web chưa nối Supabase: giữ giỏ chung như trước
+  return auth.status === 'user' ? `${LEGACY_KEY}:${auth.user.id}` : ''
+}
+let KEY = keyFor(getAuthState())
+
+// Giỏ cũ không gắn với ai (trước khi có tài khoản): bỏ đi để không lộ sang người dùng khác trên cùng máy.
+if (accountsEnabled) {
+  try {
+    window.localStorage.removeItem(LEGACY_KEY)
+  } catch {
+    // bỏ qua
+  }
+}
 const listeners = new Set()
 const same = (item, slug, variantId) => item.slug === slug && item.variantId === variantId
 
@@ -26,6 +42,7 @@ function normalize(raw) {
 }
 
 function read() {
+  if (!KEY) return []
   try {
     return normalize(JSON.parse(window.localStorage.getItem(KEY)))
   } catch {
@@ -37,6 +54,7 @@ let items = read()
 const notify = () => listeners.forEach((listener) => listener())
 
 function write(next) {
+  if (!KEY) return
   items = next
   try {
     window.localStorage.setItem(KEY, JSON.stringify(next))
@@ -46,9 +64,18 @@ function write(next) {
   notify()
 }
 
+// Đăng nhập / đăng xuất / đổi tài khoản: nạp giỏ của người đang đăng nhập.
+subscribeAuth(() => {
+  const next = keyFor(getAuthState())
+  if (next === KEY) return
+  KEY = next
+  items = read()
+  notify()
+})
+
 // Đồng bộ khi mở nhiều tab cùng lúc.
 window.addEventListener('storage', (e) => {
-  if (e.key === KEY) {
+  if (KEY && e.key === KEY) {
     items = read()
     notify()
   }
@@ -61,8 +88,18 @@ const subscribe = (listener) => {
 const getSnapshot = () => items
 const quantityOf = (slug, variantId) => items.find((i) => same(i, slug, variantId))?.quantity || 0
 
+// Chưa đăng nhập: chuyển sang trang đăng nhập, xong quay lại đúng trang đang xem.
+export function requireLogin() {
+  if (KEY) return true
+  const page = window.location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]
+  const next = page && !['login', 'register'].includes(page) ? `&next=${encodeURIComponent(page)}` : ''
+  window.location.hash = `#/login?reason=cart${next}`
+  return false
+}
+
 // Mọi thay đổi giỏ đều đi qua hàm này: số lượng <= 0 nghĩa là xóa dòng.
 export function setCartQuantity(slug, qty, variantId = '') {
+  if (!requireLogin()) return
   const amount = Math.floor(Number(qty) || 0)
   const existing = items.find((i) => same(i, slug, variantId))
   if (amount <= 0) {

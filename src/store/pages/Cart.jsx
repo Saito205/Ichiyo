@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { products } from '../../shared/content.js'
+import { accountsEnabled, useAuth } from '../../shared/auth.js'
 import { ordersEnabled } from '../../shared/orders.js'
 import { findVariant, formatPrice, isSoldOut, unitPriceOf } from '../../shared/price.js'
 import { useCart } from '../cart.js'
@@ -78,6 +79,7 @@ function CartItem({ item, index, onOpen, onMinus, onPlus, onRemove }) {
 
 export default function Cart({ onOpen }) {
   const { items: cartItems, count, increment, decrement, remove, clear } = useCart()
+  const { status } = useAuth()
   const [placed, setPlaced] = useState(null) // đơn vừa đặt thành công
   // Ghép từng dòng giỏ với thông tin sản phẩm hiện tại.
   const items = cartItems
@@ -111,6 +113,23 @@ export default function Cart({ onOpen }) {
 
       {placed ? (
         <OrderPlaced code={placed.code} total={placed.total} />
+      ) : accountsEnabled && status !== 'user' ? (
+        <div className="empty">
+          <h2>{status === 'loading' ? 'Đang tải giỏ hàng…' : 'Đăng nhập để xem giỏ hàng'}</h2>
+          {status !== 'loading' && (
+            <>
+              <p>Mỗi tài khoản có một giỏ hàng riêng. Đăng nhập hoặc tạo tài khoản để bắt đầu mua sắm.</p>
+              <div className="empty-actions">
+                <a href="#/login?next=cart" className="btn">
+                  Đăng nhập
+                </a>
+                <a href="#/register?next=cart" className="btn btn-outline">
+                  Đăng ký
+                </a>
+              </div>
+            </>
+          )}
+        </div>
       ) : items.length === 0 ? (
         <div className="empty">
           <h2>Giỏ hàng đang trống</h2>
