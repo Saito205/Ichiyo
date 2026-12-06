@@ -9,13 +9,13 @@
     },
     {
       "id": "lien-he",
-      "title": "Liên hệ với Ichiyo",
-      "body": "Sau khi đã cho hết các món cần mua vào giỏ hàng, tình yêu hãy bấm “Sao chép đơn hàng” ở cuối trang Giỏ hàng rồi dán vào tin nhắn gửi tiệm qua các kênh liên hệ ở cuối trang (Facebook, TikTok, Instagram…). Chụp màn hình giỏ hàng cũng được nha!"
+      "title": "Đặt hàng",
+      "body": "Sau khi đã cho hết các món cần mua vào giỏ hàng, tình yêu điền họ tên, số điện thoại, địa chỉ nhận hàng ở cuối trang Giỏ hàng rồi bấm “Đặt hàng”. Nhớ lưu lại mã đơn để tra cứu nha! Nếu thích nhắn tin hơn, bấm “Sao chép đơn hàng” rồi dán vào tin nhắn gửi tiệm qua các kênh liên hệ ở cuối trang cũng được."
     },
     {
       "id": "xac-nhan",
       "title": "Xác nhận đơn hàng",
-      "body": "Tiệm sẽ xác nhận giá và tiến hành trao đổi thông tin nhận hàng, phí vận chuyển và phương thức thanh toán cũng như kiểm tra lại các thông tin trước khi xác nhận đơn."
+      "body": "Tiệm sẽ liên hệ xác nhận giá, phí vận chuyển và phương thức thanh toán. Bạn theo dõi tình trạng đơn ở mục “Tra cứu đơn hàng” (cuối trang) bằng mã đơn và số điện thoại đã đặt."
     },
     {
       "id": "nhan-hang",

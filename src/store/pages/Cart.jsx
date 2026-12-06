@@ -1,7 +1,10 @@
+import { useState } from 'react'
 import { products } from '../../shared/content.js'
+import { ordersEnabled } from '../../shared/orders.js'
 import { findVariant, formatPrice, isSoldOut, unitPriceOf } from '../../shared/price.js'
 import { useCart } from '../cart.js'
 import Icon from '../components/Icon.jsx'
+import OrderForm, { OrderPlaced } from '../components/OrderForm.jsx'
 import ProductImage from '../components/ProductImage.jsx'
 import QtyStepper from '../components/QtyStepper.jsx'
 import SendOrder from '../components/SendOrder.jsx'
@@ -75,6 +78,7 @@ function CartItem({ item, index, onOpen, onMinus, onPlus, onRemove }) {
 
 export default function Cart({ onOpen }) {
   const { items: cartItems, count, increment, decrement, remove, clear } = useCart()
+  const [placed, setPlaced] = useState(null) // đơn vừa đặt thành công
   // Ghép từng dòng giỏ với thông tin sản phẩm hiện tại.
   const items = cartItems
     .map(({ slug, variantId, quantity }) => {
@@ -99,11 +103,15 @@ export default function Cart({ onOpen }) {
         <span className="eyebrow">Danh sách muốn mua</span>
         <h1>Giỏ hàng</h1>
         <p className="page-intro">
-          Chọn những món bạn thích, chỉnh số lượng, rồi bấm “Sao chép đơn hàng” để gửi cho tiệm một lượt nhé.
+          {ordersEnabled
+            ? 'Chọn những món bạn thích, chỉnh số lượng, rồi điền thông tin nhận hàng để đặt hàng nhé.'
+            : 'Chọn những món bạn thích, chỉnh số lượng, rồi bấm “Sao chép đơn hàng” để gửi cho tiệm một lượt nhé.'}
         </p>
       </div>
 
-      {items.length === 0 ? (
+      {placed ? (
+        <OrderPlaced code={placed.code} total={placed.total} />
+      ) : items.length === 0 ? (
         <div className="empty">
           <h2>Giỏ hàng đang trống</h2>
           <p>Bấm “Thêm vào giỏ” ở sản phẩm bạn thích để lưu lại đây.</p>
@@ -151,7 +159,18 @@ export default function Cart({ onOpen }) {
               </div>
             )}
           </div>
-          <SendOrder items={items} count={count} totalPrice={totalPrice} />
+          {ordersEnabled && (
+            <OrderForm
+              items={items}
+              totalPrice={totalPrice}
+              onPlaced={(order) => {
+                clear()
+                setPlaced(order)
+                window.scrollTo({ top: 0, behavior: 'instant' })
+              }}
+            />
+          )}
+          <SendOrder items={items} count={count} totalPrice={totalPrice} alternative={ordersEnabled} />
         </>
       )}
     </section>

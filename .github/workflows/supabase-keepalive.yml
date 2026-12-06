@@ -1,0 +1,24 @@
+name: Giữ Supabase hoạt động
+
+# Supabase gói miễn phí tạm dừng project nếu cả tuần không có hoạt động.
+# Workflow này gọi nhẹ vào Supabase mỗi 3 ngày (tra cứu một đơn không tồn tại) để project luôn chạy.
+on:
+  schedule:
+    - cron: '17 3 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gọi Supabase
+        run: |
+          set -a; . ./.env; set +a
+          curl -fsS -X POST "$VITE_SUPABASE_URL/rest/v1/rpc/get_order" \
+            -H "apikey: $VITE_SUPABASE_PUBLISHABLE_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{"p_code":"KEEPALIVE","p_phone":"0000000000"}'

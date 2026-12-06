@@ -8,6 +8,7 @@ import './styles/index.css'
 import CategoriesTab from './tabs/CategoriesTab.jsx'
 import CurrencyTab from './tabs/CurrencyTab.jsx'
 import GuideTab from './tabs/GuideTab.jsx'
+import OrdersTab from './tabs/OrdersTab.jsx'
 import OverviewTab from './tabs/OverviewTab.jsx'
 import ProductsTab from './tabs/ProductsTab.jsx'
 import SettingsTab from './tabs/SettingsTab.jsx'
@@ -16,6 +17,7 @@ import { loadData, useAdminActions } from './useAdminData.js'
 // heading: tiêu đề lớn phía trên tab (Danh mục, Hướng dẫn, Tiền tệ đã có tiêu đề riêng bên trong).
 const tabs = [
   { id: 'overview', label: 'Tổng quan', icon: 'home', heading: ['Tổng quan', 'Số liệu nhanh về cửa hàng của bạn.'] },
+  { id: 'orders', label: 'Đơn hàng', icon: 'receipt', heading: ['Đơn hàng', 'Đơn khách đặt trên website. Đổi trạng thái để khách theo dõi khi tra cứu.'] },
   { id: 'products', label: 'Sản phẩm', icon: 'box', heading: ['Sản phẩm', 'Thêm, chỉnh sửa và quản lý toàn bộ sản phẩm.'] },
   { id: 'categories', label: 'Danh mục', icon: 'tag' },
   { id: 'guide', label: 'Hướng dẫn', icon: 'book' },
@@ -134,6 +136,8 @@ export default function Admin() {
     switch (tab) {
       case 'overview':
         return <OverviewTab products={data.products} categories={data.catalog.categories} onGo={goToTab} />
+      case 'orders':
+        return <OrdersTab products={data.products} onNotify={notify} />
       case 'products':
         return (
           <ProductsTab

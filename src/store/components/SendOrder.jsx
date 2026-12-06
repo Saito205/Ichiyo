@@ -25,7 +25,8 @@ function orderText(items, count, totalPrice) {
 }
 
 // Khối "gửi đơn": nút sao chép đơn + nút chép rồi mở khung chat của tiệm.
-export default function SendOrder({ items, count, totalPrice }) {
+// alternative: khi web đã có form Đặt hàng, khối này là cách phụ (nhắn tin trực tiếp).
+export default function SendOrder({ items, count, totalPrice, alternative = false }) {
   const [message, setMessage] = useState('')
   const timer = useRef(0)
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -48,11 +49,11 @@ export default function SendOrder({ items, count, totalPrice }) {
   return (
     <div className="send-order">
       <div className="send-order-text">
-        <h2>Gửi đơn cho tiệm</h2>
+        <h2>{alternative ? 'Hoặc nhắn tin cho tiệm' : 'Gửi đơn cho tiệm'}</h2>
         <p>Bấm sao chép rồi dán vào tin nhắn gửi tiệm. Tiệm sẽ xác nhận giá, phí ship và cách thanh toán.</p>
       </div>
       <div className="send-order-actions">
-        <button type="button" className="btn" onClick={copy}>
+        <button type="button" className={alternative ? 'btn btn-outline' : 'btn'} onClick={copy}>
           <Icon name="copy" size={18} /> Sao chép đơn hàng
         </button>
         {links.map((c) => (

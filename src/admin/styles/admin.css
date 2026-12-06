@@ -365,3 +365,45 @@ label:focus-within > .ad-file + * , .ad-btn:focus-within, .ad-add-img:focus-with
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Đơn hàng ---------- */
+.ad-orders-login { display: grid; gap: 6px; max-width: 460px; padding: 26px; }
+.ad-orders-login h3 { color: var(--forest); margin-bottom: 4px; }
+.ad-orders-login .ad-btn { justify-self: start; margin-top: 6px; }
+.ad-code { padding: 12px 14px; border-radius: 12px; background: #0f2b20; color: #d9f5e6; font-size: .82rem; white-space: pre-wrap; word-break: break-all; user-select: all; }
+.ad-orders-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+.ad-orders-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.ad-orders-filters button {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.12); color: #fff; font-weight: 600; font-size: .88rem;
+}
+.ad-orders-filters button span { min-width: 22px; padding: 0 6px; border-radius: 999px; background: rgba(255,255,255,.2); font-size: .78rem; text-align: center; }
+.ad-orders-filters button.on { background: #fff; color: var(--forest); }
+.ad-orders-filters button.on span { background: var(--mint); }
+.ad-orders-tools { display: flex; gap: 8px; }
+.ad-order-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 18px; }
+.ad-order { padding: 20px 22px; border-left: 5px solid var(--leaf); }
+.ad-order.status-moi { border-left-color: #e8a317; }
+.ad-order.status-hoan_thanh { border-left-color: var(--green); }
+.ad-order.status-da_huy { border-left-color: #b9b9b9; opacity: .75; }
+.ad-order-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.ad-order-code { font-size: 1.1rem; letter-spacing: .05em; color: var(--forest); }
+.ad-order-status { width: auto; min-width: 150px; padding-top: 8px; padding-bottom: 8px; }
+.ad-order-customer { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 0 0 14px; }
+.ad-order-customer .wide { grid-column: 1 / -1; }
+.ad-order-customer dt { font-size: .76rem; color: var(--muted); }
+.ad-order-customer dd { margin: 2px 0 0; font-weight: 600; color: var(--forest); word-break: break-word; }
+.ad-order-items { display: grid; gap: 8px; margin: 0; padding: 12px 0; list-style: none; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); }
+.ad-order-items li { display: flex; justify-content: space-between; gap: 12px; font-size: .92rem; }
+.ad-order-items em { color: var(--muted); font-style: normal; }
+.ad-order-items .ad-tag { margin-left: 6px; font-size: .72rem; }
+.ad-tag.warn { background: #fff4dc; color: #8a5a00; }
+.ad-order-total { margin: 10px 0; text-align: right; color: var(--muted); }
+.ad-order-total strong { color: var(--forest); font-size: 1.05rem; }
+.ad-order-warn { padding: 8px 12px; border-radius: 10px; background: #fff4dc; color: #8a5a00; font-size: .85rem; margin-bottom: 12px; }
+.ad-order-note { margin-bottom: 10px; }
+.ad-order-actions { display: flex; justify-content: space-between; gap: 10px; }
+@media (max-width: 700px) {
+  .ad-order-customer { grid-template-columns: 1fr; }
+  .ad-order-head { flex-wrap: wrap; }
+}

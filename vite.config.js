@@ -6,7 +6,7 @@ import contentAssets from './scripts/content-assets.js'
 const SITE_URL = 'https://saito205.github.io/Ichiyo/'
 
 // Chính sách bảo mật nội dung (CSP): trình duyệt chỉ chạy script của chính website,
-// chỉ gọi API GitHub, chỉ tải font Google. Chặn mã lạ nếu có nội dung độc hại lọt vào.
+// chỉ gọi API GitHub và Supabase (đơn hàng), chỉ tải font Google. Chặn mã lạ nếu có nội dung độc hại lọt vào.
 // GitHub Pages không cho đặt header nên CSP được gắn bằng thẻ <meta> lúc build.
 const csp = [
   "default-src 'self'",
@@ -14,7 +14,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
-  "connect-src 'self' https://api.github.com",
+  "connect-src 'self' https://api.github.com https://*.supabase.co", // Supabase: đơn hàng
   "frame-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",

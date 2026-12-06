@@ -8,11 +8,12 @@ import Cart from './pages/Cart.jsx'
 import Currency from './pages/Currency.jsx'
 import Guide from './pages/Guide.jsx'
 import Home from './pages/Home.jsx'
+import OrderLookup from './pages/OrderLookup.jsx'
 import Products from './pages/Products.jsx'
 import { productSlugFromHash, routeFromHash } from './routes.js'
 import useStorefrontTheme from './useStorefrontTheme.js'
 
-const pages = { home: Home, products: Products, currency: Currency, guide: Guide, cart: Cart }
+const pages = { home: Home, products: Products, currency: Currency, guide: Guide, cart: Cart, order: OrderLookup }
 
 // Nội dung một trang + cửa sổ chi tiết sản phẩm (mở được từ mọi trang có sản phẩm).
 // Mở bằng link riêng (#/products/<mã>) thì sản phẩm lấy từ đường dẫn; đóng lại thì bỏ mã khỏi đường dẫn.
