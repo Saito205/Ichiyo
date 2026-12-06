@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { formatPrice, SHIPPING_FEE } from '../../shared/price.js'
 import { accountsEnabled, fullAddress, useAuth } from '../../shared/auth.js'
-import { isValidPhone, placeOrder, rememberOrder } from '../../shared/orders.js'
+import { isValidPhone, placeOrder } from '../../shared/orders.js'
 import Icon from './Icon.jsx'
 import PaymentModal, { SendCodeNotice } from './PaymentModal.jsx'
 
@@ -79,7 +79,6 @@ export default function OrderForm({ items, totalPrice, onPlaced }) {
         })),
         total: totalPrice + SHIPPING_FEE, // tiền hàng + phí ship
       })
-      rememberOrder(code, form.phone)
       onPlaced({ code, total: totalPrice + SHIPPING_FEE, payment })
     } catch (e) {
       setPayError(e.message)
@@ -100,7 +99,7 @@ export default function OrderForm({ items, totalPrice, onPlaced }) {
             <p className="order-account-hint">
               <Icon name="user" size={16} />
               <span>
-                <a href="#/login?next=cart">Đăng nhập</a> hoặc <a href="#/register?next=cart">đăng ký</a> để điền sẵn
+                <a href="#/login">Đăng nhập</a> hoặc <a href="#/register">đăng ký</a> để điền sẵn
                 địa chỉ và lưu đơn vào tài khoản.
               </span>
             </p>
@@ -194,6 +193,7 @@ export default function OrderForm({ items, totalPrice, onPlaced }) {
 
 // Thông báo sau khi đặt thành công (giỏ hàng đã được làm trống).
 export function OrderPlaced({ code, total, payment }) {
+  const { status } = useAuth()
   return (
     <div className="order-placed" role="status">
       <span className="order-placed-icon" aria-hidden="true">
@@ -212,12 +212,12 @@ export function OrderPlaced({ code, total, payment }) {
         <p>Đơn đã được xác nhận. Bạn lưu lại mã đơn để tra cứu khi cần nhé.</p>
       ) : (
         <>
-          <p>Đơn đang chờ tiệm duyệt. Bạn lưu lại mã đơn để tra cứu khi cần nhé.</p>
+          <p>Đơn đang chờ tiệm xác nhận. Bạn lưu lại mã đơn để tra cứu khi cần nhé.</p>
           <SendCodeNotice code={code} />
         </>
       )}
       <div className="order-placed-actions">
-        <a href="#/order" className="btn">
+        <a href={status === 'user' ? '#/my-orders' : '#/order'} className="btn">
           Xem đơn hàng
         </a>
         <a href="#/products" className="text-link">

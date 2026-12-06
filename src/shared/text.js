@@ -29,3 +29,7 @@ export const paragraphs = (text) =>
     .split(/\n\s*\n/)
     .map((t) => t.trim())
     .filter(Boolean)
+
+// Ngày giờ ngắn kiểu Việt Nam: "14:05 7/12/26".
+export const dateTime = (value) =>
+  value ? new Date(value).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : ''

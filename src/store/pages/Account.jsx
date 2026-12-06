@@ -312,7 +312,7 @@ export default function Account() {
         <h2>Bạn chưa đăng nhập</h2>
         <p>Đăng nhập để xem và sửa thông tin tài khoản.</p>
         <div className="empty-actions">
-          <a href="#/login?next=account" className="btn">
+          <a href="#/login" className="btn">
             Đăng nhập
           </a>
         </div>

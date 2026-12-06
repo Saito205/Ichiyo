@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { accountsEnabled, initialOf, signOut, useAuth } from '../../shared/auth.js'
+import { goHome } from '../routes.js'
 import Icon from './Icon.jsx'
 
 // Nút bên phải giỏ hàng: chưa đăng nhập → "Đăng nhập"; đã đăng nhập → vòng tròn chữ cái đầu của tên + menu.
@@ -30,7 +31,7 @@ export default function AccountMenu({ page }) {
     const active = page === 'login' || page === 'register'
     return (
       <a
-        href={page === 'cart' ? '#/login?next=cart' : '#/login'}
+        href="#/login"
         className={`nav-item account-link ${active ? 'active' : ''}`}
         aria-label="Đăng nhập / Đăng ký"
         title="Đăng nhập / Đăng ký"
@@ -71,7 +72,7 @@ export default function AccountMenu({ page }) {
           <a href="#/account" role="menuitem">
             <Icon name="user" size={18} /> Tài khoản
           </a>
-          <a href="#/order" role="menuitem">
+          <a href="#/my-orders" role="menuitem">
             <Icon name="orders" size={18} /> Đơn hàng của tôi
           </a>
           <button
@@ -79,7 +80,7 @@ export default function AccountMenu({ page }) {
             role="menuitem"
             onClick={() => {
               setOpen(false)
-              signOut()
+              signOut().finally(goHome)
             }}
           >
             <Icon name="logout" size={18} /> Đăng xuất

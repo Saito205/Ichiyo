@@ -58,7 +58,7 @@
 .lookup-date { color: var(--muted); font-size: .88rem; }
 .lookup-cancelled { padding: 12px 16px; border-radius: 12px; background: var(--danger-soft, #fef3f2); color: var(--danger, #b42318); font-weight: 600; }
 
-.order-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: none; }
+.order-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: none; }
 .order-steps li {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px;
   color: var(--muted); font-size: .82rem; font-weight: 600; text-align: center;
@@ -166,8 +166,6 @@
   padding: 3px 12px; border-radius: 999px; white-space: nowrap; font-size: .78rem; font-weight: 700;
   background: var(--mint); color: var(--green);
 }
-.order-badge.status-moi { background: #fff4e0; color: #9a5b00; }
-.order-badge.status-hoan_thanh { background: var(--green); color: var(--on-primary, #fff); }
 .order-badge.status-da_huy { background: var(--danger-soft, #fef3f2); color: var(--danger, #b42318); }
 .lookup-meta { display: grid; gap: 8px; margin: 0; }
 .lookup-meta div { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .92rem; }
@@ -183,3 +181,15 @@
   .my-order-chevron { display: none; }
   .my-order-body { padding: 16px; }
 }
+
+/* ---------- Xin hủy đơn ---------- */
+.lookup-cancelled.pending { display: grid; gap: 4px; background: #fff4e0; color: #9a5b00; }
+.lookup-cancelled.pending p { font-weight: 500; }
+.order-cancel { display: flex; justify-content: flex-end; }
+.order-cancel.open { display: grid; gap: 10px; padding: 16px; border: 1px dashed var(--danger, #b42318); border-radius: 14px; }
+.danger-link { padding: 4px 0; border: 0; background: none; color: var(--danger, #b42318); font-weight: 600; cursor: pointer; text-decoration: underline; }
+.btn-danger { background: var(--danger, #b42318); border-color: var(--danger, #b42318); }
+.btn-danger:hover:not(:disabled) { background: var(--danger, #b42318); filter: brightness(.92); }
+.order-badge.status-cho_xac_nhan { background: #fff4e0; color: #9a5b00; }
+.order-badge.status-da_gui { background: var(--green); color: var(--on-primary, #fff); }
+.order-badge.status-cho_duyet_huy { background: #fff4e0; color: #b42318; }

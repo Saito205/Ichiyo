@@ -108,6 +108,26 @@ function OrderCard({ order, priceOf, onStatus, onNote, onDelete }) {
           )}
         </dl>
 
+        {order.status === 'cho_duyet_huy' && (
+          <div className="qt-order-cancel">
+            <strong>Khách xin hủy đơn</strong>
+            <p>{order.cancel_reason ? `Lý do: ${order.cancel_reason}` : 'Khách không ghi lý do.'}</p>
+            <div className="qt-order-cancel-actions">
+              <button type="button" className="qt-btn danger" disabled={busy} onClick={() => run(() => onStatus(order, 'da_huy'))}>
+                Đồng ý hủy
+              </button>
+              <button
+                type="button"
+                className="qt-btn ghost"
+                disabled={busy}
+                onClick={() => run(() => onStatus(order, order.cancel_from || 'da_xac_nhan'))}
+              >
+                Không hủy, giữ đơn
+              </button>
+            </div>
+          </div>
+        )}
+
         <ul className="qt-order-items">
           {checked.map((item, i) => (
             <li key={i}>
@@ -281,7 +301,8 @@ export default function OrdersTab({ products, onNotify }) {
   }
 
   const counts = Object.fromEntries(ORDER_STATUSES.map(([key]) => [key, orders.filter((o) => o.status === key).length]))
-  const active = orders.filter((o) => !['hoan_thanh', 'da_huy'].includes(o.status))
+  // Cần xử lý: đơn chưa gửi hàng và đơn khách xin hủy.
+  const active = orders.filter((o) => ['cho_xac_nhan', 'da_xac_nhan', 'cho_duyet_huy'].includes(o.status))
   const shown = filter === 'all' ? orders : filter === 'active' ? active : orders.filter((o) => o.status === filter)
   const filters = [
     ['active', 'Cần xử lý', active.length],

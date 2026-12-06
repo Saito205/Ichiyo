@@ -120,10 +120,10 @@ export default function Cart({ onOpen }) {
             <>
               <p>Mỗi tài khoản có một giỏ hàng riêng. Đăng nhập hoặc tạo tài khoản để bắt đầu mua sắm.</p>
               <div className="empty-actions">
-                <a href="#/login?next=cart" className="btn">
+                <a href="#/login" className="btn">
                   Đăng nhập
                 </a>
-                <a href="#/register?next=cart" className="btn btn-outline">
+                <a href="#/register" className="btn btn-outline">
                   Đăng ký
                 </a>
               </div>

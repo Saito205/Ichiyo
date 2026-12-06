@@ -1,4 +1,3 @@
-import { afterLoginHref } from '../routes.js'
 
 export function AuthShell({ title, intro, children, footer }) {
   return (
@@ -19,7 +18,7 @@ export function AuthShell({ title, intro, children, footer }) {
 export function SignedInNotice() {
   return (
     <AuthShell title="Bạn đã đăng nhập" intro="Bạn đang đăng nhập rồi, có thể tiếp tục mua sắm.">
-      <a href={afterLoginHref()} className="btn auth-submit">
+      <a href="#/" className="btn auth-submit">
         Tiếp tục
       </a>
     </AuthShell>

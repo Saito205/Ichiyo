@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { accountsEnabled, signIn, useAuth } from '../../shared/auth.js'
 import PasswordInput from '../components/PasswordInput.jsx'
-import { afterLoginHref } from '../routes.js'
+import { goHome } from '../routes.js'
 import { AuthShell, SignedInNotice } from './authShared.jsx'
 
 // Đăng nhập bằng email hoặc số điện thoại + mật khẩu.
@@ -22,7 +22,7 @@ export default function Login() {
     setError('')
     try {
       await signIn(identifier, password)
-      window.location.replace(afterLoginHref())
+      goHome()
     } catch (err) {
       setError(err.message)
       setBusy(false)

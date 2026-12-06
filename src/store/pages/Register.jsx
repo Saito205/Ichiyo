@@ -14,7 +14,7 @@ import { emptyAddress } from '../../shared/address.js'
 import AddressPicker from '../components/AddressPicker.jsx'
 import Icon from '../components/Icon.jsx'
 import PasswordInput from '../components/PasswordInput.jsx'
-import { afterLoginHref } from '../routes.js'
+import { goHome } from '../routes.js'
 import { AuthShell, SignedInNotice } from './authShared.jsx'
 
 // Đăng ký 2 bước: 1) email + mật khẩu  2) họ tên, SĐT, địa chỉ. Tất cả đều bắt buộc.
@@ -110,7 +110,7 @@ export default function Register() {
         }
         throw err
       }
-      window.location.replace(afterLoginHref())
+      goHome()
     })
   }
 

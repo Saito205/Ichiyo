@@ -12,16 +12,21 @@ export function getSupabase() {
   return clientPromise
 }
 
+// Tiệm đổi trạng thái bằng tay (supabase/order-flow.sql). Không nối với đơn vị giao hàng nên dừng ở "Đã gửi đơn".
 export const ORDER_STATUSES = [
-  ['moi', 'Chờ duyệt'],
+  ['cho_xac_nhan', 'Chờ xác nhận'],
   ['da_xac_nhan', 'Đã xác nhận'],
-  ['dang_giao', 'Đang giao'],
-  ['hoan_thanh', 'Hoàn thành'],
+  ['da_gui', 'Đã gửi đơn'],
+  ['cho_duyet_huy', 'Chờ duyệt hủy'],
   ['da_huy', 'Đã hủy'],
 ]
+// Các bước bình thường của 1 đơn (hiện thành thanh tiến trình).
+export const ORDER_STEPS = ['cho_xac_nhan', 'da_xac_nhan', 'da_gui']
+// Đơn còn xin hủy được (tiệm chưa gửi hàng).
+export const canRequestCancel = (order) => ['cho_xac_nhan', 'da_xac_nhan'].includes(order?.status)
 export const statusLabel = (status) => ORDER_STATUSES.find(([key]) => key === status)?.[1] || status
 
-// cod: đơn chờ tiệm duyệt. qr: đơn được xác nhận ngay (chưa có bước quét mã thật).
+// cod: đơn chờ tiệm xác nhận. qr: đơn được xác nhận ngay (chưa có bước quét mã thật).
 export const PAYMENT_METHODS = [
   ['cod', 'Thanh toán khi nhận hàng (COD)'],
   ['qr', 'Chuyển khoản qua mã QR'],
@@ -70,21 +75,16 @@ export async function getOrder(code, phone) {
   return data
 }
 
-// Các đơn đã đặt trên máy này (chỉ lưu trên máy khách) để trang Tra cứu điền sẵn.
-const RECENT_KEY = 'ichiyo-orders'
-export function recentOrders() {
-  try {
-    const list = JSON.parse(window.localStorage.getItem(RECENT_KEY))
-    return Array.isArray(list) ? list.filter((o) => o?.code && o?.phone).slice(0, 5) : []
-  } catch {
-    return []
-  }
+// Khách xin hủy đơn (cần đúng mã đơn + SĐT): đơn chuyển sang "Chờ duyệt hủy".
+export async function requestCancel(code, phone, reason) {
+  const supabase = await getSupabase()
+  const { error } = await supabase.rpc('request_cancel', { p_code: code, p_phone: cleanPhone(phone), p_reason: reason })
+  if (error) throw friendlyError(error)
 }
-export function rememberOrder(code, phone) {
-  try {
-    const list = [{ code, phone: cleanPhone(phone) }, ...recentOrders().filter((o) => o.code !== code)]
-    window.localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 5)))
-  } catch {
-    // Trình duyệt chặn lưu trữ: bỏ qua.
-  }
+
+// Bản cũ từng lưu mã đơn + SĐT của các đơn vừa đặt trên máy (dễ lộ khi nhiều người dùng chung máy): xóa đi.
+try {
+  window.localStorage.removeItem('ichiyo-orders')
+} catch {
+  // Trình duyệt chặn lưu trữ: bỏ qua.
 }

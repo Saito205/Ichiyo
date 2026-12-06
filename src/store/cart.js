@@ -88,12 +88,10 @@ const subscribe = (listener) => {
 const getSnapshot = () => items
 const quantityOf = (slug, variantId) => items.find((i) => same(i, slug, variantId))?.quantity || 0
 
-// Chưa đăng nhập: chuyển sang trang đăng nhập, xong quay lại đúng trang đang xem.
+// Chưa đăng nhập: chuyển sang trang đăng nhập (đăng nhập xong về trang chủ).
 export function requireLogin() {
   if (KEY) return true
-  const page = window.location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]
-  const next = page && !['login', 'register'].includes(page) ? `&next=${encodeURIComponent(page)}` : ''
-  window.location.hash = `#/login?reason=cart${next}`
+  window.location.hash = '#/login?reason=cart'
   return false
 }
 
