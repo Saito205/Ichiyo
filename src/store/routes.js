@@ -7,7 +7,7 @@ export const routes = [
   { key: 'currency', href: '#/currency', label: 'Đổi tiền', paths: ['currency', 'doi-tien'] },
   { key: 'guide', href: '#/guide', label: 'Hướng dẫn', paths: ['guide', 'huong-dan'] },
   { key: 'cart', href: '#/cart', label: 'Giỏ hàng', paths: ['cart', 'gio-hang'] },
-  { key: 'order', href: '#/order', label: 'Tra cứu đơn', paths: ['order', 'tra-cuu-don'] },
+  { key: 'order', href: '#/order', label: 'Đơn hàng', paths: ['order', 'orders', 'don-hang', 'tra-cuu-don'] },
   { key: 'login', href: '#/login', label: 'Đăng nhập', paths: ['login', 'dang-nhap'] },
   { key: 'register', href: '#/register', label: 'Đăng ký', paths: ['register', 'dang-ky'] },
   { key: 'account', href: '#/account', label: 'Tài khoản', paths: ['account', 'tai-khoan'] },

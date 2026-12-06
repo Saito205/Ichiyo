@@ -67,6 +67,7 @@ function OrderCard({ order, priceOf, onStatus, onNote, onDelete }) {
         <div>
           <strong className="qt-order-code">{order.code}</strong>
           <span className="qt-hint"> · {dateTime(order.created_at)}</span>
+          <span className={`qt-tag pay-${order.payment_method || 'cod'}`}>{order.payment_method === 'qr' ? 'QR' : 'COD'}</span>
         </div>
         <select
           className="qt-input qt-order-status"

@@ -112,7 +112,7 @@ export default function Cart({ onOpen }) {
       </div>
 
       {placed ? (
-        <OrderPlaced code={placed.code} total={placed.total} />
+        <OrderPlaced code={placed.code} total={placed.total} payment={placed.payment} />
       ) : accountsEnabled && status !== 'user' ? (
         <div className="empty">
           <h2>{status === 'loading' ? 'Đang tải giỏ hàng…' : 'Đăng nhập để xem giỏ hàng'}</h2>

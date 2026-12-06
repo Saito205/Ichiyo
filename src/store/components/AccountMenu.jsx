@@ -44,7 +44,6 @@ export default function AccountMenu({ page }) {
   }
 
   const name = profile?.full_name || user.user_metadata?.full_name || ''
-  const soon = (e) => e.preventDefault()
   return (
     <div className="account-menu" ref={boxRef}>
       <button
@@ -72,9 +71,8 @@ export default function AccountMenu({ page }) {
           <a href="#/account" role="menuitem">
             <Icon name="user" size={18} /> Tài khoản
           </a>
-          {/* Mục này sẽ làm ở bước sau. */}
-          <a href="#/" role="menuitem" className="disabled" aria-disabled="true" onClick={soon}>
-            <Icon name="orders" size={18} /> Đơn hàng <small>Sắp có</small>
+          <a href="#/order" role="menuitem">
+            <Icon name="orders" size={18} /> Đơn hàng của tôi
           </a>
           <button
             type="button"

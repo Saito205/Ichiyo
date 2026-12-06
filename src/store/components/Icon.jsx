@@ -101,6 +101,9 @@ const paths = {
   orders: (
     <path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2-2 2-2-2-2 2-2-2-3 2V4a1 1 0 0 1 1-1Zm3 5h6m-6 4h6m-6 4h3" />
   ),
+  order: (
+    <path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2-2 2-2-2-2 2-2-2-3 2V4a1 1 0 0 1 1-1Zm3 5h6m-6 4h6m-6 4h3" />
+  ),
   logout: <path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10" />,
   edit: <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />,
   settings:<path d="M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4" />,

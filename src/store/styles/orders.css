@@ -117,3 +117,69 @@
 .order-address-option.on { border-color: var(--green); background: var(--mist); }
 .order-address-option input { margin-top: 3px; accent-color: var(--green); }
 .order-address-option .address-badge { margin: 0 8px 0 0; }
+
+/* ---------- Cửa sổ chọn phương thức thanh toán ---------- */
+.pay-modal { width: min(520px, calc(100% - 24px)); }
+.pay-body { display: grid; gap: 16px; padding: clamp(22px, 4vw, 32px); }
+.pay-body h2 { font-size: 1.3rem; color: var(--forest); }
+.pay-total { color: var(--muted); }
+.pay-total strong { color: var(--forest); font-size: 1.1rem; }
+.pay-options { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.pay-option {
+  display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; cursor: pointer;
+  border: 1.5px solid var(--line); border-radius: 16px; background: var(--white); transition: border-color .15s, background .15s;
+}
+.pay-option:hover { border-color: var(--leaf); }
+.pay-option.on { border-color: var(--green); background: var(--mist); }
+.pay-option input { margin-top: 4px; accent-color: var(--green); }
+.pay-option span { display: grid; gap: 3px; }
+.pay-option strong { color: var(--forest); }
+.pay-option small { color: var(--muted); font-size: .85rem; }
+.pay-cod-warn { color: var(--danger, #b42318); font-size: .9rem; font-weight: 600; }
+
+/* Nhắc gửi mã đơn cho tiệm (đơn COD) */
+.pay-notice {
+  display: grid; gap: 10px; margin: 6px auto 0; max-width: 520px; padding: 12px 16px; text-align: left;
+  border-radius: 14px; background: var(--danger-soft, #fef3f2); color: var(--danger, #b42318); font-weight: 600; font-size: .92rem;
+}
+.pay-notice p { display: flex; gap: 8px; align-items: flex-start; }
+.pay-notice p svg { flex: none; margin-top: 2px; }
+.pay-notice-links { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Đơn hàng của tôi ---------- */
+.my-orders { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.my-order { border: 1px solid var(--line); border-radius: 18px; background: var(--white); overflow: hidden; }
+.my-order.open { border-color: var(--green); box-shadow: var(--shadow); }
+.my-order-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 14px;
+  width: 100%; padding: 16px 20px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit;
+}
+.my-order-head:hover { background: var(--mist); }
+.my-order-main { display: grid; gap: 2px; min-width: 0; }
+.my-order-main strong { color: var(--forest); letter-spacing: .04em; }
+.my-order-main small { color: var(--muted); font-size: .82rem; }
+.my-order-total { color: var(--forest); font-weight: 700; white-space: nowrap; }
+.my-order-chevron { display: grid; color: var(--muted); transition: transform .2s; }
+.my-order.open .my-order-chevron { transform: rotate(90deg); }
+.my-order-body { display: grid; gap: 18px; padding: 4px 20px 22px; border-top: 1px dashed var(--line); padding-top: 18px; }
+.order-badge {
+  padding: 3px 12px; border-radius: 999px; white-space: nowrap; font-size: .78rem; font-weight: 700;
+  background: var(--mint); color: var(--green);
+}
+.order-badge.status-moi { background: #fff4e0; color: #9a5b00; }
+.order-badge.status-hoan_thanh { background: var(--green); color: var(--on-primary, #fff); }
+.order-badge.status-da_huy { background: var(--danger-soft, #fef3f2); color: var(--danger, #b42318); }
+.lookup-meta { display: grid; gap: 8px; margin: 0; }
+.lookup-meta div { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .92rem; }
+.lookup-meta dt { min-width: 84px; color: var(--muted); }
+.lookup-meta dd { margin: 0; color: var(--forest); font-weight: 500; }
+.lookup-other { display: grid; gap: 8px; margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); }
+.lookup-other h2 { font-size: 1.2rem; color: var(--forest); }
+.lookup-other .lookup-form { margin-top: 8px; }
+.lookup-result .pay-notice, .my-order-body .pay-notice { margin: 0; max-width: none; }
+@media (max-width: 560px) {
+  .my-order-head { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 16px; }
+  .my-order-total { grid-column: 1; }
+  .my-order-chevron { display: none; }
+  .my-order-body { padding: 16px; }
+}

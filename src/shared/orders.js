@@ -13,13 +13,20 @@ export function getSupabase() {
 }
 
 export const ORDER_STATUSES = [
-  ['moi', 'Mới đặt'],
+  ['moi', 'Chờ duyệt'],
   ['da_xac_nhan', 'Đã xác nhận'],
   ['dang_giao', 'Đang giao'],
   ['hoan_thanh', 'Hoàn thành'],
   ['da_huy', 'Đã hủy'],
 ]
 export const statusLabel = (status) => ORDER_STATUSES.find(([key]) => key === status)?.[1] || status
+
+// cod: đơn chờ tiệm duyệt. qr: đơn được xác nhận ngay (chưa có bước quét mã thật).
+export const PAYMENT_METHODS = [
+  ['cod', 'Thanh toán khi nhận hàng (COD)'],
+  ['qr', 'Chuyển khoản qua mã QR'],
+]
+export const paymentLabel = (method) => PAYMENT_METHODS.find(([key]) => key === method)?.[1] || PAYMENT_METHODS[0][1]
 
 export const cleanPhone = (value) => String(value || '').replace(/\D/g, '')
 // 10 hoặc 11 số, bắt đầu bằng 0 (khớp với kiểm tra trong supabase/accounts.sql).
@@ -33,18 +40,27 @@ export function friendlyError(error) {
   return new Error('Có lỗi xảy ra, bạn thử lại sau hoặc nhắn tin cho tiệm nhé.')
 }
 
-export async function placeOrder({ name, phone, address, note, items, total }) {
+export async function placeOrder({ name, phone, address, note, items, total, payment = 'cod' }) {
   const supabase = await getSupabase()
-  const { data, error } = await supabase.rpc('place_order', {
-    p_name: name,
-    p_phone: phone,
-    p_address: address,
-    p_note: note,
-    p_items: items,
-    p_total: total,
-  })
+  const args = { p_name: name, p_phone: phone, p_address: address, p_note: note, p_items: items, p_total: total }
+  let { data, error } = await supabase.rpc('place_order', { ...args, p_payment: payment })
+  // Database chưa chạy supabase/payments.sql: đơn COD vẫn đặt được bằng hàm cũ.
+  if (error?.code === 'PGRST202' && payment === 'cod') ({ data, error } = await supabase.rpc('place_order', args))
   if (error) throw friendlyError(error)
   return data
+}
+
+// Các đơn của khách đang đăng nhập (mới nhất trước).
+export async function myOrders(userId) {
+  const supabase = await getSupabase()
+  const { data, error } = await supabase
+    .from('orders')
+    .select('*')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(50)
+  if (error) throw friendlyError(error)
+  return data || []
 }
 
 export async function getOrder(code, phone) {

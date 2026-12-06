@@ -389,3 +389,5 @@ label:focus-within > .qt-file + * , .qt-btn:focus-within, .qt-add-img:focus-with
   background: var(--white); color: var(--forest); font-weight: 600; font-size: .9rem; text-decoration: none; white-space: nowrap;
 }
 .qt-back:hover { background: var(--mint); color: var(--green); }
+.qt-order-head .qt-tag.pay-cod, .qt-order-head .qt-tag.pay-qr { margin-left: 8px; font-size: .72rem; padding: 2px 9px; }
+.qt-order-head .qt-tag.pay-qr { background: var(--green); color: var(--on-primary, #fff); }
