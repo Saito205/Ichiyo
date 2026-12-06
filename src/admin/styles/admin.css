@@ -14,35 +14,62 @@
 }
 .qt-logo { width: auto; max-width: 180px; max-height: 44px; object-fit: contain; }
 
-/* ---------- Thanh điều hướng nổi ---------- */
-.qt-top { position: sticky; top: 0; z-index: 20; padding: 14px 20px 0; pointer-events: none; }
-.qt-top-inner {
-  pointer-events: auto; width: min(1280px, 100%); margin: 0 auto; padding: 8px 10px 8px 12px;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px 18px;
-  border: 1px solid var(--line); border-radius: 999px; background: var(--header-bg, var(--white));
-  box-shadow: var(--shadow);
+/* ---------- Thanh bên (máy tính) ---------- */
+.qt-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); align-items: start; }
+.qt-side {
+  position: sticky; top: 0; z-index: 20; height: 100vh; display: flex; flex-direction: column; gap: 18px;
+  padding: 22px 16px; border-right: 1px solid var(--line); background: var(--header-bg, var(--white));
 }
-.qt-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--forest); font-size: 1.05rem; text-decoration: none; }
-.qt-back {
-  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px;
-  background: var(--white); color: var(--forest); font-weight: 600; font-size: .9rem; text-decoration: none;
-}
-.qt-back:hover { background: var(--mint); color: var(--green); }
-.qt-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 3px; background: var(--mist); border-radius: 999px; }
+.qt-side-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 0 8px; }
+.qt-brand { display: inline-flex; text-decoration: none; }
+.qt-side .qt-logo { max-width: 170px; max-height: 56px; }
+.qt-side-title { color: var(--muted); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.qt-side-mobile { display: none; }
+.qt-tabs { display: flex; flex-direction: column; gap: 4px; }
 .qt-tabs button {
-  display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; padding: 8px 16px; border-radius: 999px;
-  font-weight: 600; font-size: .86rem; color: var(--muted); white-space: nowrap;
-  transition: background .2s, color .2s;
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border: 0; border-radius: 12px;
+  background: none; color: var(--text); font-weight: 600; font-size: .94rem; text-align: left; white-space: nowrap;
+  transition: background .15s, color .15s;
 }
-.qt-tabs button:hover:not(.on):not(:disabled) { color: var(--green); background: var(--mint); }
-.qt-tabs button.on { color: var(--on-primary, #fff); background: var(--green); box-shadow: 0 8px 18px -10px rgba(var(--primary-rgb, 21, 128, 79), .9); }
-.qt-tabs button:disabled, .qt-icon-btn:disabled { opacity: .5; cursor: default; }
-.qt-user { display: flex; align-items: center; gap: 12px; }
-.qt-user img { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--line); }
+.qt-tabs button svg { flex: none; color: var(--muted); }
+.qt-tabs button:hover:not(.on):not(:disabled) { background: var(--mist); color: var(--green); }
+.qt-tabs button:hover:not(.on):not(:disabled) svg { color: var(--green); }
+.qt-tabs button.on { background: var(--green); color: var(--on-primary, #fff); box-shadow: 0 8px 18px -12px rgba(var(--primary-rgb, 21, 128, 79), .9); }
+.qt-tabs button.on svg { color: inherit; }
+.qt-tabs button:disabled, .qt-icon-btn:disabled, .qt-side-link:disabled { opacity: .5; cursor: default; }
+.qt-side-foot { display: flex; flex-direction: column; gap: 4px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
+.qt-side-user { display: flex; align-items: center; gap: 10px; padding: 6px 14px 10px; min-width: 0; }
+.qt-side-user img { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); flex: none; }
+.qt-side-user span { display: grid; min-width: 0; line-height: 1.3; }
+.qt-side-user small { color: var(--muted); font-size: .72rem; }
+.qt-side-user strong { color: var(--forest); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qt-side-link {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border: 0; border-radius: 12px;
+  background: none; color: var(--muted); font: inherit; font-size: .9rem; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer;
+}
+.qt-side-link:hover:not(:disabled) { background: var(--mist); color: var(--green); }
 .qt-link { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: .92rem; text-decoration: none; color: var(--green); }
 .qt-link:hover { color: var(--forest); }
 
-.qt-main { position: relative; z-index: 1; width: min(1280px, 100% - 40px); margin: 0 auto; padding: 10px 0 90px; }
+.qt-main { position: relative; z-index: 1; width: min(1180px, 100% - 56px); margin: 0 auto; padding: 4px 0 90px; }
+
+/* Điện thoại / máy tính bảng dọc: thanh gọn trên cùng + hàng mục vuốt ngang */
+@media (max-width: 900px) {
+  .qt-shell { display: block; }
+  .qt-side {
+    height: auto; flex-direction: column; gap: 10px; padding: 10px 14px 8px;
+    border-right: 0; border-bottom: 1px solid var(--line); box-shadow: var(--shadow);
+  }
+  .qt-side-head { flex-direction: row; align-items: center; gap: 10px; padding: 0; }
+  .qt-side .qt-logo { max-height: 40px; max-width: 130px; }
+  .qt-side-mobile { display: flex; gap: 8px; margin-left: auto; }
+  .qt-side-mobile .qt-icon-btn { width: 38px; height: 38px; text-decoration: none; }
+  .qt-tabs { flex-direction: row; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 0 14px 2px; }
+  .qt-tabs::-webkit-scrollbar { display: none; }
+  .qt-tabs button { width: auto; flex: none; padding: 8px 14px; border-radius: 999px; font-size: .88rem; }
+  .qt-side-foot { display: none; }
+  .qt-main { width: min(100% - 28px, 1180px); }
+}
 
 /* ---------- Tiêu đề trang ---------- */
 .qt-heading { margin: 30px 0 26px; }
@@ -287,9 +314,6 @@ label:focus-within > .qt-file + * , .qt-btn:focus-within, .qt-add-img:focus-with
   .ov-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 800px) {
-  .qt-top-inner { border-radius: 28px; flex-wrap: wrap; }
-  .qt-tabs { order: 3; width: 100%; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
-  .qt-tabs::-webkit-scrollbar { display: none; }
   .admin-category-layout { grid-template-columns: 1fr; }
   .admin-category-menu { flex-direction: row; overflow-x: auto; padding-bottom: 8px; }
   .admin-category-menu > button { min-width: 180px; flex: none; }
@@ -301,10 +325,6 @@ label:focus-within > .qt-file + * , .qt-btn:focus-within, .qt-add-img:focus-with
   .variant-row .variant-sold-out { grid-column: 1; margin-bottom: 12px; }
 }
 @media (max-width: 640px) {
-  .qt-top { padding: 10px 10px 0; }
-  .qt-tabs button:not(.on) span { display: none; }
-  .qt-tabs button { padding: 8px 14px; }
-  .qt-link-text, .qt-brand-name { display: none; }
   .qt-row { grid-template-columns: 1fr; }
   .qt-item-edit { display: none; }
   .qt-settings { padding: 20px; }
@@ -363,4 +383,9 @@ label:focus-within > .qt-file + * , .qt-btn:focus-within, .qt-add-img:focus-with
   .qt-order-customer { grid-template-columns: 1fr; }
   .qt-order-head { flex-wrap: wrap; }
 }
-.qt-back, .qt-brand-name { white-space: nowrap; }
+/* Nút "Quay lại cửa hàng" ở trang đăng nhập quản trị */
+.qt-back {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--white); color: var(--forest); font-weight: 600; font-size: .9rem; text-decoration: none; white-space: nowrap;
+}
+.qt-back:hover { background: var(--mint); color: var(--green); }
