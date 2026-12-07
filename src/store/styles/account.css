@@ -144,3 +144,4 @@
 }
 .security-row dt { color: var(--muted); font-size: .82rem; }
 .security-row dd { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.account-grid.single { grid-template-columns: minmax(0, 560px); }

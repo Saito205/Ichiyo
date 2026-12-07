@@ -4,13 +4,11 @@ import {
   accountsEnabled,
   addressValue,
   changeEmail,
-  changePassword,
   collapseSpaces,
   deleteAddress,
   fullAddress,
   isValidEmail,
   nameProblem,
-  passwordProblem,
   phoneAvailable,
   phoneProblem,
   saveAddress,
@@ -178,54 +176,12 @@ function EmailForm({ user, onDone }) {
   )
 }
 
-function PasswordForm({ onDone }) {
-  const [form, setForm] = useState({ current: '', next: '', confirm: '' })
-  const { busy, error, setError, run } = useTask()
-  const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }))
-  const submit = async (e) => {
-    e.preventDefault()
-    const problem =
-      (form.current ? '' : 'Hãy nhập mật khẩu hiện tại.') ||
-      passwordProblem(form.next) ||
-      (form.next !== form.confirm ? 'Hai lần nhập mật khẩu mới chưa giống nhau.' : '')
-    if (problem) return setError(problem)
-    if (await run(() => changePassword(form.current, form.next))) onDone('Đã đổi mật khẩu.')
-  }
-  return (
-    <form className="account-form" onSubmit={submit} noValidate>
-      <PasswordInput label="Mật khẩu hiện tại" value={form.current} onChange={set('current')} />
-      <PasswordInput label="Mật khẩu mới" value={form.next} onChange={set('next')} autoComplete="new-password" />
-      <PasswordInput label="Nhập lại mật khẩu mới" value={form.confirm} onChange={set('confirm')} autoComplete="new-password" />
-      <p className="account-muted">
-        Quên mật khẩu hiện tại? <a href="#/forgot-password">Đặt lại qua email</a>
-      </p>
-      {error && (
-        <p className="order-error" role="alert">
-          {error}
-        </p>
-      )}
-      <div className="account-actions">
-        <button type="button" className="btn btn-outline" disabled={busy} onClick={() => onDone('')}>
-          Hủy
-        </button>
-        <button type="submit" className="btn" disabled={busy}>
-          {busy ? 'Đang lưu…' : 'Đổi mật khẩu'}
-        </button>
-      </div>
-    </form>
-  )
-}
-
 function SecurityCard({ user }) {
-  const [editing, setEditing] = useState(null) // 'email' | 'password'
+  const [editing, setEditing] = useState(false) // đang đổi email
   const [saved, setSaved] = useState('')
   const done = (text) => {
-    setEditing(null)
+    setEditing(false)
     setSaved(text)
-  }
-  const open = (key) => {
-    setSaved('')
-    setEditing(key)
   }
   return (
     <section className="account-card">
@@ -235,10 +191,8 @@ function SecurityCard({ user }) {
           <p>Bạn đăng nhập bằng email và mật khẩu.</p>
         </div>
       </div>
-      {editing === 'email' ? (
+      {editing ? (
         <EmailForm user={user} onDone={done} />
-      ) : editing === 'password' ? (
-        <PasswordForm onDone={done} />
       ) : (
         <dl className="security-list">
           <div className="security-row">
@@ -246,7 +200,14 @@ function SecurityCard({ user }) {
               <dt>Email đăng nhập</dt>
               <dd>{user.email}</dd>
             </div>
-            <button type="button" className="btn btn-outline btn-small" onClick={() => open('email')}>
+            <button
+              type="button"
+              className="btn btn-outline btn-small"
+              onClick={() => {
+                setSaved('')
+                setEditing(true)
+              }}
+            >
               <Icon name="edit" size={16} /> Đổi email
             </button>
           </div>
@@ -255,9 +216,9 @@ function SecurityCard({ user }) {
               <dt>Mật khẩu</dt>
               <dd>••••••••</dd>
             </div>
-            <button type="button" className="btn btn-outline btn-small" onClick={() => open('password')}>
+            <a href="#/change-password" className="btn btn-outline btn-small">
               <Icon name="edit" size={16} /> Đổi mật khẩu
-            </button>
+            </a>
           </div>
         </dl>
       )}
@@ -474,10 +435,10 @@ export default function Account() {
       </div>
     )
   } else if (!profile) {
+    // Tài khoản quản lý (không có hồ sơ khách): chỉ có email + mật khẩu.
     body = (
-      <div className="empty">
-        <h2>Tài khoản này chưa có hồ sơ khách hàng</h2>
-        <p>Tài khoản quản lý ({user.email}) không dùng để mua hàng.</p>
+      <div className="account-grid single">
+        <SecurityCard user={user} />
       </div>
     )
   } else {

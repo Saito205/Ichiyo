@@ -22,6 +22,8 @@ import AdminIcon from '../components/AdminIcon.jsx'
 // Mọi thao tác đi qua hàm trong supabase/admin-customers.sql (database kiểm tra token GitHub mỗi lần gọi).
 // Xóa tài khoản hay thông tin giao hàng KHÔNG xóa đơn hàng.
 const call = (fn, args) => adminRpc(fn, args, 'supabase/admin-customers.sql')
+// Tài khoản quản lý (có trong bảng admins) không phải khách: ẩn khỏi danh sách.
+const onlyCustomers = (list) => (list || []).filter((c) => !c.is_admin)
 
 // Chạy 1 thao tác: báo đang chạy / lỗi.
 function useTask() {
@@ -451,7 +453,7 @@ export default function CustomersTab({ onNotify }) {
       call('admin_customers').then(
         (data) => {
           setError('')
-          setCustomers(data)
+          setCustomers(onlyCustomers(data))
         },
         (e) => setError(`Không tải được danh sách khách: ${e.message}`),
       ),
@@ -462,7 +464,7 @@ export default function CustomersTab({ onNotify }) {
     if (!ordersEnabled) return undefined
     let alive = true
     call('admin_customers').then(
-      (data) => alive && setCustomers(data),
+      (data) => alive && setCustomers(onlyCustomers(data)),
       (e) => alive && setError(`Không tải được danh sách khách: ${e.message}`),
     )
     return () => {
@@ -549,7 +551,6 @@ export default function CustomersTab({ onNotify }) {
                 </span>
                 <span className="qt-cust-meta">
                   {c.banned && <span className="qt-tag qt-tag-banned">Đã khóa</span>}
-                  {c.is_admin && <span className="qt-tag soft">Quản lý</span>}
                   <span className="qt-hint">
                     {c.address_count} địa chỉ · {c.order_count} đơn
                   </span>
