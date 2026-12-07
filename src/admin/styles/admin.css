@@ -447,3 +447,65 @@ label:focus-within > .qt-file + * , .qt-btn:focus-within, .qt-add-img:focus-with
   .qt-missing { font-size: 0; gap: 0; } /* điện thoại: chỉ còn chấm đỏ "!" */
   .qt-missing-dot { font-size: .8rem; }
 }
+
+/* ---------- Tab Khách hàng ---------- */
+.qt-cust-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.qt-cust-row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 14px; width: 100%;
+  padding: 14px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--white);
+  color: var(--forest); text-align: left; cursor: pointer; font: inherit;
+  transition: border-color .15s, box-shadow .15s;
+}
+.qt-cust-row:hover { border-color: var(--leaf); box-shadow: var(--shadow-sm, 0 4px 14px rgba(0, 0, 0, .06)); }
+.qt-cust-row.is-banned { background: var(--danger-soft, #fdecea); }
+.qt-cust-avatar {
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+  background: var(--mint); color: var(--green); font-weight: 800;
+}
+.qt-cust-row.is-banned .qt-cust-avatar { background: var(--white); color: var(--danger, #b42318); }
+.qt-cust-main { display: grid; min-width: 0; }
+.qt-cust-main strong, .qt-cust-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qt-cust-main small { color: var(--muted); font-size: .85rem; }
+.qt-cust-meta { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.qt-tag.qt-tag-banned { background: var(--danger, #b42318); color: #fff; }
+.qt-orders-filters button.is-warn.on { background: var(--danger, #b42318); border-color: var(--danger, #b42318); }
+
+.qt-cust-dialog { width: min(760px, calc(100% - 24px)); }
+.qt-cust-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 14px; }
+.qt-cust-saved {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 14px; padding: 10px 14px; border-radius: 12px;
+  background: var(--mint); color: var(--green); font-weight: 600; font-size: .92rem;
+}
+.qt-cust-section { padding: 16px 0; border-top: 1px solid var(--line); }
+.qt-cust-section h3 { margin-bottom: 12px; color: var(--forest); font-size: 1.02rem; }
+.qt-cust-form .qt-field { margin-bottom: 10px; }
+.qt-cust-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.qt-cust-password { display: flex; gap: 8px; }
+.qt-cust-password .qt-input { flex: 1; min-width: 0; }
+.qt-cust-section .qt-error { margin: 6px 0; }
+.qt-cust-addresses { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.qt-cust-address {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px;
+}
+.qt-cust-address strong { color: var(--forest); }
+.qt-cust-address .qt-tag { margin-left: 8px; font-size: .72rem; padding: 2px 9px; }
+.qt-cust-address p { margin-top: 4px; color: var(--muted); font-size: .9rem; }
+.qt-cust-address-actions { display: flex; gap: 4px; flex-shrink: 0; }
+.qt-icon-btn.danger { color: var(--danger, #b42318); }
+.qt-icon-btn.danger:hover { background: var(--danger-soft, #fdecea); }
+.qt-cust-address-form { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--mist); }
+.qt-cust-address-form .qt-field { margin-bottom: 0; }
+.qt-cust-orders { display: grid; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
+.qt-cust-orders li {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px;
+  border-radius: 12px; background: var(--mist);
+}
+.qt-cust-orders .qt-tag { font-size: .74rem; padding: 2px 9px; }
+.qt-cust-order-total { margin-left: auto; font-weight: 700; color: var(--forest); }
+@media (max-width: 640px) {
+  .qt-cust-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .qt-cust-meta { grid-column: 2 / -1; justify-content: flex-start; }
+  .qt-cust-row > svg { display: none; }
+  .qt-cust-dialog .qt-row { grid-template-columns: minmax(0, 1fr); }
+}

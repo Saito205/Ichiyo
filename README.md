@@ -68,7 +68,9 @@ Mật khẩu do Supabase Auth băm bằng **bcrypt** (web không bao giờ thấ
    rồi dán `supabase/order-flow.sql` → **Run** (thanh toán COD / QR, trạng thái đơn, khách xin hủy đơn).
    Cuối cùng dán `supabase/admin-github.sql` → **Run**: tab Đơn hàng trong trang quản trị dùng luôn đăng nhập GitHub
    (database tự kiểm tra token GitHub có quyền ghi vào repo), không cần tài khoản Supabase riêng.
-   Rồi dán `supabase/shipping-info.sql` → **Run** (tên + SĐT người nhận cho từng mục giao hàng, bỏ đăng nhập bằng SĐT).
+   Rồi dán `supabase/shipping-info.sql` → **Run** (tên + SĐT người nhận cho từng mục giao hàng, bỏ đăng nhập bằng SĐT),
+   rồi `supabase/admin-customers.sql` → **Run** (tab **Khách hàng**: xem chi tiết, khóa / xóa tài khoản, đổi email / mật khẩu,
+   sửa / xóa thông tin giao hàng; xóa tài khoản không xóa đơn hàng).
 2. **Authentication → Sign In / Providers**: bật **Allow new users to sign up**, tắt **Confirm email**
    (khi có email kinh doanh thì bật lại để xác thực email). Tài khoản quản lý đơn vẫn chỉ là người có trong bảng `admins`.
 3. **Quên mật khẩu**: Authentication → **URL Configuration** → Site URL `https://ichiyo.pages.dev`, thêm vào
@@ -117,6 +119,7 @@ supabase/addresses.sql       sổ địa chỉ của khách (chạy sau accounts
 supabase/order-flow.sql      thanh toán COD / QR, trạng thái đơn, xin hủy (chạy sau addresses.sql)
 supabase/admin-github.sql    tab Đơn hàng dùng đăng nhập GitHub của trang quản trị (chạy sau order-flow.sql)
 supabase/shipping-info.sql   tên + SĐT người nhận trong sổ giao hàng, chỉ đăng nhập bằng email (chạy sau admin-github.sql)
+supabase/admin-customers.sql tab Khách hàng trong trang quản trị (chạy sau shipping-info.sql)
 public/data/vn-address-*.json  đơn vị hành chính Việt Nam (địa chỉ mới 2 cấp / cũ 3 cấp)
 .env                         địa chỉ + khóa công khai của Supabase
 

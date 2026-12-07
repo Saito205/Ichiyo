@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ORDER_STATUSES, getSupabase, ordersEnabled, statusLabel } from '../../shared/orders.js'
+import { ORDER_STATUSES, ordersEnabled, statusLabel } from '../../shared/orders.js'
 import { formatPrice, normalizeVariants, shippingOf, unitPriceOf } from '../../shared/price.js'
 import { searchText } from '../../shared/text.js'
-import { getToken } from '../api/auth.js'
+import { adminRpc } from '../api/supabase.js'
 import AdminIcon from '../components/AdminIcon.jsx'
 
 // Tab Đơn hàng: ai đã vào được trang quản trị (đăng nhập GitHub có quyền ghi repo) là xem / sửa được đơn.
@@ -175,15 +175,7 @@ export default function OrdersTab({ products, onNotify }) {
   }, [products])
 
   // Mọi thao tác gửi kèm token GitHub; database tự kiểm tra token có quyền ghi vào repo (supabase/admin-github.sql).
-  const call = useCallback(async (fn, args = {}) => {
-    const supabase = await getSupabase()
-    const { data, error: err } = await supabase.rpc(fn, { p_token: getToken() || '', ...args })
-    if (err) {
-      if (err.code === 'PGRST202') throw new Error('Database chưa cập nhật: chạy file supabase/admin-github.sql trong Supabase.')
-      throw new Error(err.message)
-    }
-    return data
-  }, [])
+  const call = useCallback((fn, args) => adminRpc(fn, args), [])
 
   const load = useCallback(async () => {
     try {
