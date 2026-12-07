@@ -61,7 +61,8 @@ Sản phẩm vẫn nằm trong repo; chỉ **đơn hàng** (có thông tin cá n
 ### 5. Tài khoản khách hàng
 Khách đăng ký (2 bước: email + mật khẩu → họ tên, SĐT, địa chỉ), đăng nhập **chỉ bằng email**.
 Trang Tài khoản: sửa họ tên / SĐT, đổi email, đổi mật khẩu (cần mật khẩu hiện tại), sổ **thông tin giao hàng**
-(mỗi mục gồm tên + SĐT người nhận + địa chỉ, tối đa 10). Quên mật khẩu: `#/forgot-password` gửi link đặt lại qua email.
+(mỗi mục gồm tên + SĐT người nhận + địa chỉ, tối đa 10). Quên mật khẩu: `#/forgot-password` → nhập email, kiểm tra tồn tại
+rồi đặt mật khẩu mới ngay (bản tạm, chưa có OTP — xem cảnh báo bảo mật ở `supabase/reset-no-otp.sql`).
 Mật khẩu do Supabase Auth băm bằng **bcrypt** (web không bao giờ thấy / lưu mật khẩu).
 1. SQL Editor → dán toàn bộ `supabase/accounts.sql` → **Run** (chạy sau orders.sql),
    rồi dán `supabase/addresses.sql` → **Run** (sổ địa chỉ: tối đa 10 địa chỉ / khách, 1 địa chỉ mặc định),
@@ -70,13 +71,16 @@ Mật khẩu do Supabase Auth băm bằng **bcrypt** (web không bao giờ thấ
    (database tự kiểm tra token GitHub có quyền ghi vào repo), không cần tài khoản Supabase riêng.
    Rồi dán `supabase/shipping-info.sql` → **Run** (tên + SĐT người nhận cho từng mục giao hàng, bỏ đăng nhập bằng SĐT),
    rồi `supabase/admin-customers.sql` → **Run** (tab **Khách hàng**: xem chi tiết, khóa / xóa tài khoản, đổi email / mật khẩu,
-   sửa / xóa thông tin giao hàng; xóa tài khoản không xóa đơn hàng).
+   sửa / xóa thông tin giao hàng; xóa tài khoản không xóa đơn hàng),
+   rồi `supabase/reset-no-otp.sql` → **Run** (quên mật khẩu tạm thời chưa có OTP — ⚠️ xem cảnh báo bảo mật trong file).
 2. **Authentication → Sign In / Providers**: bật **Allow new users to sign up**, tắt **Confirm email**
    (khi có email kinh doanh thì bật lại để xác thực email). Tài khoản quản lý đơn vẫn chỉ là người có trong bảng `admins`.
 3. **Quên mật khẩu**: Authentication → **URL Configuration** → Site URL `https://ichiyo.pages.dev`, thêm vào
    Redirect URLs: `https://ichiyo.pages.dev/**`, `https://saito205.github.io/**`, `http://localhost:5173/**`.
    Email mặc định của Supabase chỉ gửi tới thành viên project và giới hạn vài thư / giờ → để khách thật nhận được
    thư, vào Authentication → **SMTP Settings** cài SMTP riêng (Gmail app password, Resend, Brevo…).
+   ⚠️ **Hiện quên mật khẩu đang chạy bản TẠM không OTP** (`reset-no-otp.sql`): nhập đúng email là đổi được mật khẩu khách.
+   Khi có email, hãy thêm bước OTP và bỏ / chặn hàm `reset_customer_password`. Tài khoản quản lý không bị ảnh hưởng.
 4. Danh sách tỉnh / huyện / xã nằm ở `public/data/vn-address-new.json` (2 cấp, từ 1/7/2025) và `vn-address-old.json` (3 cấp).
 
 Workflow `.github/workflows/supabase-keepalive.yml` gọi Supabase mỗi 3 ngày để project miễn phí không bị tạm dừng.
@@ -120,6 +124,7 @@ supabase/order-flow.sql      thanh toán COD / QR, trạng thái đơn, xin hủ
 supabase/admin-github.sql    tab Đơn hàng dùng đăng nhập GitHub của trang quản trị (chạy sau order-flow.sql)
 supabase/shipping-info.sql   tên + SĐT người nhận trong sổ giao hàng, chỉ đăng nhập bằng email (chạy sau admin-github.sql)
 supabase/admin-customers.sql tab Khách hàng trong trang quản trị (chạy sau shipping-info.sql)
+supabase/reset-no-otp.sql    quên mật khẩu tạm thời chưa có OTP — ⚠️ đổi mật khẩu khách không cần xác minh (sau admin-customers.sql)
 public/data/vn-address-*.json  đơn vị hành chính Việt Nam (địa chỉ mới 2 cấp / cũ 3 cấp)
 .env                         địa chỉ + khóa công khai của Supabase
 

@@ -1,11 +1,14 @@
 import { useState } from 'react'
-import { accountsEnabled, isValidEmail, requestPasswordReset } from '../../shared/auth.js'
+import { accountsEnabled, customerEmailExists, isValidEmail, setResetEmail } from '../../shared/auth.js'
 import { AuthShell } from './authShared.jsx'
 
-// Quên mật khẩu: gửi link đặt lại mật khẩu về email.
+// Quên mật khẩu (BẢN TẠM — chưa có email để gửi OTP):
+//   Bước 1: nhập email → kiểm tra có tài khoản khách không.
+//   Bước 2 (sau này, khi có email): gửi mã OTP về email và cho khách nhập để xác minh.
+//   Bước 3: sang trang đặt mật khẩu mới cho email đó (#/reset-password).
+// Hiện bỏ qua bước OTP: email đúng là sang thẳng bước đặt mật khẩu mới.
 export default function ForgotPassword() {
   const [email, setEmail] = useState('')
-  const [sent, setSent] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -17,8 +20,13 @@ export default function ForgotPassword() {
     setBusy(true)
     setError('')
     try {
-      await requestPasswordReset(email)
-      setSent(true)
+      if (!(await customerEmailExists(email))) {
+        setError('Không tìm thấy tài khoản khách với email này. Kiểm tra lại giúp bạn nhé.')
+        return
+      }
+      // TODO: khi có email, chèn bước gửi + nhập OTP ở đây trước khi cho đặt mật khẩu mới.
+      setResetEmail(email)
+      window.location.hash = '#/reset-password'
     } catch (err) {
       setError(err.message)
     } finally {
@@ -29,47 +37,34 @@ export default function ForgotPassword() {
   return (
     <AuthShell
       title="Quên mật khẩu"
-      intro={sent ? '' : 'Nhập email đăng nhập, tiệm sẽ gửi cho bạn link để đặt mật khẩu mới.'}
+      intro="Nhập email đăng nhập của bạn để đặt lại mật khẩu."
       footer={
         <>
           Nhớ ra rồi? <a href="#/login">Đăng nhập</a>
         </>
       }
     >
-      {sent ? (
-        <div className="auth-sent" role="status">
-          <p>
-            Nếu <strong>{email.trim()}</strong> có tài khoản ở tiệm, bạn sẽ nhận được email kèm link đặt lại mật khẩu
-            trong vài phút.
+      <form className="auth-form" onSubmit={submit} noValidate>
+        <label className="order-field">
+          <span>Email</span>
+          <input
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            maxLength={120}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </label>
+        {error && (
+          <p className="order-error" role="alert">
+            {error}
           </p>
-          <p className="account-muted">Không thấy thư? Kiểm tra mục Thư rác / Quảng cáo, hoặc gửi lại sau ít phút.</p>
-          <button type="button" className="btn btn-outline auth-submit" onClick={() => setSent(false)}>
-            Gửi lại
-          </button>
-        </div>
-      ) : (
-        <form className="auth-form" onSubmit={submit} noValidate>
-          <label className="order-field">
-            <span>Email</span>
-            <input
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              maxLength={120}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </label>
-          {error && (
-            <p className="order-error" role="alert">
-              {error}
-            </p>
-          )}
-          <button type="submit" className="btn auth-submit" disabled={busy}>
-            {busy ? 'Đang gửi…' : 'Gửi link đặt lại mật khẩu'}
-          </button>
-        </form>
-      )}
+        )}
+        <button type="submit" className="btn auth-submit" disabled={busy}>
+          {busy ? 'Đang kiểm tra…' : 'Tiếp tục'}
+        </button>
+      </form>
     </AuthShell>
   )
 }

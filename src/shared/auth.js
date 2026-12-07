@@ -268,6 +268,53 @@ export async function resetPassword(next) {
   setState({ recovery: false })
 }
 
+// ---------- Quên mật khẩu KHÔNG OTP (bản tạm, xem supabase/reset-no-otp.sql) ----------
+// ⚠️ Chưa có email để gửi OTP: nhập email đúng là đổi được mật khẩu ngay. Chỉ dùng cho tài khoản khách.
+const RESET_EMAIL_KEY = 'ichiyo-reset-email'
+const resetError = (error) =>
+  error?.code === 'PGRST202'
+    ? new Error('Database chưa cập nhật: chạy file supabase/reset-no-otp.sql trong Supabase.')
+    : authError(error)
+export function setResetEmail(email) {
+  try {
+    window.sessionStorage.setItem(RESET_EMAIL_KEY, email.trim().toLowerCase())
+  } catch {
+    // Trình duyệt chặn lưu trữ: vẫn tiếp tục được trong phiên hiện tại.
+  }
+}
+export function getResetEmail() {
+  try {
+    return window.sessionStorage.getItem(RESET_EMAIL_KEY) || ''
+  } catch {
+    return ''
+  }
+}
+export function clearResetEmail() {
+  try {
+    window.sessionStorage.removeItem(RESET_EMAIL_KEY)
+  } catch {
+    // bỏ qua
+  }
+}
+
+// Kiểm tra email có tài khoản khách không (để sau này chèn bước gửi / nhập OTP vào giữa).
+export async function customerEmailExists(email) {
+  const supabase = await start()
+  const { data, error } = await supabase.rpc('customer_email_exists', { p_email: email.trim().toLowerCase() })
+  if (error) throw resetError(error)
+  return data === true
+}
+
+// Đặt lại mật khẩu cho email đã nhập (bản tạm, chưa qua OTP).
+export async function resetPasswordForEmail(email, password) {
+  const supabase = await start()
+  const { error } = await supabase.rpc('reset_customer_password', {
+    p_email: email.trim().toLowerCase(),
+    p_password: password,
+  })
+  if (error) throw resetError(error)
+}
+
 // Sổ thông tin giao hàng: mỗi mục gồm tên + SĐT người nhận và địa chỉ.
 // { recipientName, recipientPhone, addressType, province, district, ward, street } -> các cột của bảng addresses.
 const addressRow = (a) => ({
