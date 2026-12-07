@@ -4,6 +4,7 @@ import {
   ORDER_STATUSES,
   ORDER_STEPS,
   canRequestCancel,
+  carrierLabel,
   paymentLabel,
   requestCancel,
   statusLabel,
@@ -14,6 +15,28 @@ import Icon from './Icon.jsx'
 import { SendCodeNotice, ShopChannelLinks } from './PaymentModal.jsx'
 
 const steps = ORDER_STATUSES.filter(([key]) => ORDER_STEPS.includes(key))
+
+// Mã vận đơn + nút sao chép (để dán vào app Shopee / trang tra cứu của SPX).
+function TrackingCode({ code }) {
+  const [copied, setCopied] = useState(false)
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // Trình duyệt chặn sao chép: khách vẫn tự chọn chữ để sao chép được.
+    }
+  }
+  return (
+    <span className="tracking-code">
+      <strong>{code}</strong>
+      <button type="button" className="tracking-copy" onClick={copy}>
+        {copied ? 'Đã sao chép' : 'Sao chép'}
+      </button>
+    </span>
+  )
+}
 
 export const StatusBadge = ({ status }) => <span className={`order-badge status-${status}`}>{statusLabel(status)}</span>
 
@@ -156,6 +179,22 @@ export default function OrderDetail({ order, phone, onChanged }) {
       )}
 
       <dl className="lookup-meta">
+        {order.status === 'da_gui' && (
+          <>
+            <div>
+              <dt>Đơn vị vận chuyển</dt>
+              <dd>{carrierLabel(order.carrier)}</dd>
+            </div>
+            {order.tracking_code && (
+              <div>
+                <dt>Mã vận đơn</dt>
+                <dd>
+                  <TrackingCode code={order.tracking_code} />
+                </dd>
+              </div>
+            )}
+          </>
+        )}
         <div>
           <dt>Thanh toán</dt>
           <dd>{paymentLabel(order.payment_method)}</dd>

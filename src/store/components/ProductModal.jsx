@@ -15,7 +15,7 @@ import { useCart } from '../cart.js'
 import Icon from './Icon.jsx'
 import Lightbox from './Lightbox.jsx'
 import ProductImage from './ProductImage.jsx'
-import QtyStepper from './QtyStepper.jsx'
+import QtyStepper, { MAX_QTY } from './QtyStepper.jsx'
 
 function Gallery({ product }) {
   const [active, setActive] = useState(0)
@@ -113,7 +113,7 @@ export default function ProductModal({ product, onClose }) {
   const dialogRef = useModalDialog()
   const close = () => dialogRef.current?.close()
   const [pickQty, setPickQty] = useState(1)
-  const { getQuantity, add, increment, decrement, remove } = useCart()
+  const { getQuantity, add, increment, decrement, setQuantity, remove } = useCart()
   const withVariants = hasVariants(product)
   const [variantId, setVariantId] = useState(() => initialVariant(product))
   const cartQty = getQuantity(product.slug, variantId)
@@ -179,6 +179,7 @@ export default function ProductModal({ product, onClose }) {
                   label={`Số lượng ${product.title}`}
                   onMinus={() => decrement(product.slug, variantId)}
                   onPlus={() => increment(product.slug, variantId)}
+                  onSet={(n) => setQuantity(product.slug, n, variantId)}
                   minus={{ label: 'Giảm số lượng' }}
                   plus={{ label: 'Tăng số lượng', disabled: soldOut }}
                 />
@@ -200,7 +201,8 @@ export default function ProductModal({ product, onClose }) {
                     value={pickQty}
                     label="Chọn số lượng muốn thêm"
                     onMinus={() => setPickQty((q) => Math.max(1, q - 1))}
-                    onPlus={() => setPickQty((q) => q + 1)}
+                    onPlus={() => setPickQty((q) => Math.min(MAX_QTY, q + 1))}
+                    onSet={setPickQty}
                     minus={{ label: 'Giảm số lượng', disabled: pickQty <= 1 }}
                     plus={{ label: 'Tăng số lượng' }}
                   />

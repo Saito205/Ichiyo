@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ORDER_STATUSES, ordersEnabled, statusLabel } from '../../shared/orders.js'
+import { ORDER_STATUSES, carrierLabel, ordersEnabled, statusLabel } from '../../shared/orders.js'
 import { formatPrice, normalizeVariants, shippingOf, unitPriceOf } from '../../shared/price.js'
 import { searchText } from '../../shared/text.js'
 import { adminRpc } from '../api/supabase.js'
@@ -11,13 +11,48 @@ import AdminIcon from '../components/AdminIcon.jsx'
 const dateTime = (value) =>
   new Date(value).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
 
-// Nút đi tiếp 1 bước (không cần mở ô chọn): Chờ xác nhận → Đã xác nhận → Đã gửi đơn.
+// Nút đi tiếp 1 bước (không cần mở ô chọn): Chờ xác nhận → Đã xác nhận.
+// Đã xác nhận → Đã gửi đơn: phải nhập mã vận đơn SPX trước (khung "Gửi đơn" bên dưới).
 const NEXT_STEP = {
   cho_xac_nhan: { status: 'da_xac_nhan', label: 'Xác nhận đơn', icon: 'check' },
-  da_xac_nhan: { status: 'da_gui', label: 'Đã gửi đơn', icon: 'send' },
 }
 
-function OrderCard({ order, priceOf, onStatus, onNote, onDelete }) {
+// Nhập mã vận đơn: đơn đã xác nhận → bấm "Gửi đơn"; đơn đã gửi → sửa mã.
+function ShipBox({ order, busy, onShip }) {
+  const [code, setCode] = useState(order.tracking_code || '')
+  const shipped = order.status === 'da_gui'
+  const value = code.trim()
+  return (
+    <form
+      className={`qt-ship ${shipped ? 'is-shipped' : ''}`}
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (value) onShip(order, value)
+      }}
+    >
+      <label className="qt-field">
+        <span className="qt-label">Mã vận đơn {carrierLabel('spx')}</span>
+        <input
+          className="qt-input"
+          maxLength={60}
+          value={code}
+          placeholder="Nhập mã vận đơn để gửi đơn"
+          autoComplete="off"
+          onChange={(e) => setCode(e.target.value)}
+        />
+      </label>
+      <button
+        type="submit"
+        className={`qt-btn ${shipped ? 'ghost' : 'qt-next status-da_gui'}`}
+        disabled={busy || !value || (shipped && value === order.tracking_code)}
+      >
+        <AdminIcon name={shipped ? 'check' : 'send'} /> {shipped ? 'Lưu mã' : 'Gửi đơn'}
+      </button>
+    </form>
+  )
+}
+
+function OrderCard({ order, priceOf, onStatus, onNote, onShip, onDelete }) {
   const [note, setNote] = useState(order.shop_note)
   const [busy, setBusy] = useState(false)
   const run = async (task) => {
@@ -123,8 +158,12 @@ function OrderCard({ order, priceOf, onStatus, onNote, onDelete }) {
           <p className="qt-order-warn">Giá trong đơn khác giá hiện tại trên web. Kiểm tra lại trước khi báo giá cho khách.</p>
         )}
 
+        {(order.status === 'da_xac_nhan' || order.status === 'da_gui') && (
+          <ShipBox key={order.tracking_code || ''} order={order} busy={busy} onShip={(o, code) => run(() => onShip(o, code))} />
+        )}
+
         <label className="qt-field qt-order-note">
-          <span className="qt-label">Lời nhắn cho khách (khách thấy khi tra cứu đơn, ví dụ mã vận đơn)</span>
+          <span className="qt-label">Lời nhắn cho khách (khách thấy khi tra cứu đơn)</span>
           <textarea className="qt-input" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
         <div className="qt-order-actions">
@@ -226,6 +265,19 @@ export default function OrdersTab({ products, onNotify }) {
     setOrders((list) => list.map((o) => (o.id === order.id ? { ...o, ...change } : o)))
     onNotify(message)
   }
+  const ship = async (order, tracking) => {
+    try {
+      await call('admin_ship_order', { p_id: order.id, p_tracking: tracking })
+    } catch (e) {
+      const msg = /admin_ship_order|Database chưa cập nhật/.test(e.message)
+        ? 'Database chưa cập nhật: chạy file supabase/shipping-tracking.sql trong Supabase.'
+        : e.message
+      return onNotify(`Không gửi được đơn: ${msg}`, 'error')
+    }
+    const shipped = order.status === 'da_gui'
+    setOrders((list) => list.map((o) => (o.id === order.id ? { ...o, status: 'da_gui', carrier: 'spx', tracking_code: tracking } : o)))
+    onNotify(shipped ? `Đã lưu mã vận đơn cho đơn ${order.code}.` : `Đơn ${order.code}: Đã gửi đơn (mã ${tracking}).`)
+  }
   const remove = async (order) => {
     if (!window.confirm(`Xóa hẳn đơn ${order.code}? Không khôi phục được. (Muốn giữ lại thì chọn trạng thái "Đã hủy".)`)) return
     try {
@@ -244,7 +296,7 @@ export default function OrdersTab({ products, onNotify }) {
   // Tìm theo mã đơn, tên, SĐT, địa chỉ (không dấu). Có chữ tìm thì tìm trong tất cả đơn.
   const keyword = searchText(q)
   const shown = keyword
-    ? orders.filter((o) => searchText(`${o.code} ${o.customer_name} ${o.phone} ${o.address}`).includes(keyword))
+    ? orders.filter((o) => searchText(`${o.code} ${o.customer_name} ${o.phone} ${o.address} ${o.tracking_code ?? ''}`).includes(keyword))
     : byStatus
   const filters = [
     ['active', 'Cần xử lý', active.length],
@@ -276,7 +328,7 @@ export default function OrdersTab({ products, onNotify }) {
             <AdminIcon name="search" />
             <input
               type="search"
-              placeholder="Tìm mã đơn, tên, SĐT…"
+              placeholder="Mã đơn, tên, SĐT, mã vận đơn…"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               aria-label="Tìm đơn hàng"
@@ -295,7 +347,12 @@ export default function OrdersTab({ products, onNotify }) {
               key={o.id}
               order={o}
               priceOf={priceOf}
-              onStatus={(order, status) => update(order, { status }, `Đơn ${order.code}: ${statusLabel(status)}.`)}
+              onStatus={(order, status) =>
+                status === 'da_gui' && !order.tracking_code
+                  ? onNotify(`Đơn ${order.code}: nhập mã vận đơn ở khung "Mã vận đơn" rồi bấm Gửi đơn.`, 'error')
+                  : update(order, { status }, `Đơn ${order.code}: ${statusLabel(status)}.`)
+              }
+              onShip={ship}
               onNote={(order, shop_note) => update(order, { shop_note }, `Đã lưu lời nhắn cho đơn ${order.code}.`)}
               onDelete={remove}
             />

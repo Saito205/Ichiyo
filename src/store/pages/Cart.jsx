@@ -10,7 +10,7 @@ import ProductImage from '../components/ProductImage.jsx'
 import QtyStepper from '../components/QtyStepper.jsx'
 import SendOrder from '../components/SendOrder.jsx'
 
-function CartItem({ item, index, onOpen, onMinus, onPlus, onRemove }) {
+function CartItem({ item, index, onOpen, onMinus, onPlus, onSet, onRemove }) {
   const { variant, quantity, unitPrice, soldOut } = item
   const priceLabel = variant ? formatPrice(unitPrice) : formatPrice(item.price)
   const name = variant ? `${item.title} (${variant.label})` : item.title
@@ -57,6 +57,7 @@ function CartItem({ item, index, onOpen, onMinus, onPlus, onRemove }) {
           label={`Số lượng ${name}`}
           onMinus={onMinus}
           onPlus={onPlus}
+          onSet={onSet}
           minus={{
             label: quantity === 1 ? `Xóa ${name} khỏi giỏ` : `Giảm số lượng ${name}`,
             title: quantity === 1 ? 'Xóa khỏi giỏ' : 'Giảm số lượng',
@@ -78,7 +79,7 @@ function CartItem({ item, index, onOpen, onMinus, onPlus, onRemove }) {
 }
 
 export default function Cart({ onOpen }) {
-  const { items: cartItems, count, increment, decrement, remove, clear } = useCart()
+  const { items: cartItems, count, increment, decrement, setQuantity, remove, clear } = useCart()
   const { status } = useAuth()
   const [placed, setPlaced] = useState(null) // đơn vừa đặt thành công
   // Ghép từng dòng giỏ với thông tin sản phẩm hiện tại.
@@ -163,6 +164,7 @@ export default function Cart({ onOpen }) {
                 onOpen={onOpen}
                 onMinus={() => decrement(p.slug, p.variantId)}
                 onPlus={() => increment(p.slug, p.variantId)}
+                onSet={(qty) => setQuantity(p.slug, qty, p.variantId)}
                 onRemove={() => remove(p.slug, p.variantId)}
               />
             ))}

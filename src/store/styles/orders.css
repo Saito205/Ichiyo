@@ -204,3 +204,15 @@
 .order-badge.status-da_gui { background: #e1f5e9; color: #1a8549; }
 .order-badge.status-cho_duyet_huy { background: #ffe8db; color: #d1500a; }
 .order-badge.status-da_huy { background: #eeeeee; color: #6b6b6b; }
+
+/* Mã vận đơn (khách xem) */
+.tracking-code { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.tracking-code strong {
+  padding: 2px 10px; border-radius: 8px; background: var(--mist); color: var(--forest);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .03em;
+}
+.tracking-copy {
+  padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--white);
+  color: var(--green); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer;
+}
+.tracking-copy:hover { border-color: var(--green); }

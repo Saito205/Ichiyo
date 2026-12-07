@@ -117,3 +117,14 @@ a { color: var(--green); }
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 20px 0 0; padding: 14px 18px;
   border: 1px solid var(--line); border-radius: 14px; background: var(--mist); color: var(--text); font-size: .92rem;
 }
+
+/* Ô gõ số lượng ở giữa bộ chọn [-] n [+] */
+.qty-input {
+  width: 44px; min-width: 0; height: 100%; margin: 0; border: 0; border-radius: 8px;
+  background: transparent; font: inherit; font-weight: 700; text-align: center; color: var(--forest);
+  -moz-appearance: textfield; appearance: textfield;
+}
+.qty-input:hover { background: var(--white); }
+.qty-input:focus { outline: 2px solid var(--green); outline-offset: -2px; background: var(--white); }
+.card-qty-value.qty-input { width: 34px; }
+@media (max-width: 700px) { .qty-input { width: 36px; } .card-qty-value.qty-input { width: 28px; } }

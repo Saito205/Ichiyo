@@ -150,6 +150,8 @@ export function useCart() {
     increment: (slug, variantId = '') => incrementCart(slug, 1, variantId),
     decrement: (slug, variantId = '') => incrementCart(slug, -1, variantId),
     remove: removeFromCart,
+    // Gõ thẳng số lượng (ô giữa bộ chọn số lượng).
+    setQuantity: (slug, qty, variantId = '') => setCartQuantity(slug, qty, variantId),
     clear: clearCart,
   }
 }

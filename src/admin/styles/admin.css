@@ -509,3 +509,13 @@ label:focus-within > .qt-file + * , .qt-btn:focus-within, .qt-add-img:focus-with
   .qt-cust-row > svg { display: none; }
   .qt-cust-dialog .qt-row { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Mã vận đơn trên thẻ đơn */
+.qt-ship {
+  display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px; margin: 4px 0 14px; padding: 12px 14px;
+  border: 1px dashed var(--st-da_gui, #1f9d55); border-radius: 14px;
+  background: color-mix(in srgb, var(--st-da_gui, #1f9d55) 7%, white);
+}
+.qt-ship .qt-field { flex: 1 1 220px; margin: 0; }
+.qt-ship.is-shipped { border-style: solid; }
+.qt-ship .qt-btn:disabled { opacity: .55; cursor: not-allowed; }

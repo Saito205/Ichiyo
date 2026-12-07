@@ -72,7 +72,8 @@ Mật khẩu do Supabase Auth băm bằng **bcrypt** (web không bao giờ thấ
    Rồi dán `supabase/shipping-info.sql` → **Run** (tên + SĐT người nhận cho từng mục giao hàng, bỏ đăng nhập bằng SĐT),
    rồi `supabase/admin-customers.sql` → **Run** (tab **Khách hàng**: xem chi tiết, khóa / xóa tài khoản, đổi email / mật khẩu,
    sửa / xóa thông tin giao hàng; xóa tài khoản không xóa đơn hàng),
-   rồi `supabase/reset-no-otp.sql` → **Run** (quên mật khẩu tạm thời chưa có OTP — ⚠️ xem cảnh báo bảo mật trong file).
+   rồi `supabase/reset-no-otp.sql` → **Run** (quên mật khẩu tạm thời chưa có OTP — ⚠️ xem cảnh báo bảo mật trong file),
+   rồi `supabase/shipping-tracking.sql` → **Run** (mã vận đơn SPX: bắt buộc nhập mới gửi được đơn, khách xem được mã).
 2. **Authentication → Sign In / Providers**: bật **Allow new users to sign up**, tắt **Confirm email**
    (khi có email kinh doanh thì bật lại để xác thực email). Tài khoản quản lý đơn vẫn chỉ là người có trong bảng `admins`.
 3. **Quên mật khẩu**: Authentication → **URL Configuration** → Site URL `https://ichiyo.pages.dev`, thêm vào
@@ -125,6 +126,7 @@ supabase/admin-github.sql    tab Đơn hàng dùng đăng nhập GitHub của tr
 supabase/shipping-info.sql   tên + SĐT người nhận trong sổ giao hàng, chỉ đăng nhập bằng email (chạy sau admin-github.sql)
 supabase/admin-customers.sql tab Khách hàng trong trang quản trị (chạy sau shipping-info.sql)
 supabase/reset-no-otp.sql    quên mật khẩu tạm thời chưa có OTP — ⚠️ đổi mật khẩu khách không cần xác minh (sau admin-customers.sql)
+supabase/shipping-tracking.sql đơn vị vận chuyển + mã vận đơn, bắt buộc khi gửi đơn (sau reset-no-otp.sql)
 public/data/vn-address-*.json  đơn vị hành chính Việt Nam (địa chỉ mới 2 cấp / cũ 3 cấp)
 .env                         địa chỉ + khóa công khai của Supabase
 

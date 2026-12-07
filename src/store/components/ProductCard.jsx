@@ -8,7 +8,7 @@ import QtyStepper from './QtyStepper.jsx'
 // - Sản phẩm có phân loại: thêm 1 phân loại đầu tiên còn hàng; muốn loại khác thì mở chi tiết để chọn.
 // - Không phân loại: thêm ngay, sau đó đổi thành bộ chọn số lượng.
 function CardCartButton({ product }) {
-  const { getQuantity, getProductQuantity, add, increment, decrement } = useCart()
+  const { getQuantity, getProductQuantity, add, increment, decrement, setQuantity } = useCart()
   const { slug, title } = product
 
   if (hasVariants(product)) {
@@ -42,6 +42,7 @@ function CardCartButton({ product }) {
         label={`Số lượng ${title}`}
         onMinus={() => decrement(slug)}
         onPlus={() => increment(slug)}
+        onSet={(n) => setQuantity(slug, n)}
         minus={{
           label: qty === 1 ? `Xóa ${title} khỏi giỏ` : `Giảm số lượng ${title}`,
           title: qty === 1 ? 'Xóa khỏi giỏ' : 'Giảm số lượng',

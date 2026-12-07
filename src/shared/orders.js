@@ -20,6 +20,10 @@ export const ORDER_STATUSES = [
   ['cho_duyet_huy', 'Chờ duyệt hủy'],
   ['da_huy', 'Đã hủy'],
 ]
+// Đơn vị vận chuyển (hiện chỉ có SPX). Đơn chưa ghi đơn vị thì mặc định Shopee Express.
+const CARRIERS = { spx: 'SPX (Shopee Express)' }
+export const carrierLabel = (carrier) => CARRIERS[carrier] || CARRIERS.spx
+
 // Các bước bình thường của 1 đơn (hiện thành thanh tiến trình).
 export const ORDER_STEPS = ['cho_xac_nhan', 'da_xac_nhan', 'da_gui']
 // Đơn còn xin hủy được (tiệm chưa gửi hàng).
