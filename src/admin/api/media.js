@@ -4,6 +4,8 @@ import { asset } from '../../shared/content.js'
 import { slugify } from '../../shared/text.js'
 
 const MAX_SIDE = 1600
+const MAX_INPUT_MB = 20
+const MAX_GIF_MB = 3
 const previews = new Map() // đường dẫn -> blob URL (xem tạm tới khi web build xong)
 const queue = new Map() // đường dẫn -> blob chờ tải lên khi bấm Lưu
 
@@ -36,7 +38,13 @@ async function loadDrawable(file) {
 
 async function shrink(file) {
   if (!file.type.startsWith('image/')) throw new Error('Chỉ nhận file ảnh.')
-  if (file.type === 'image/gif') return { blob: file, ext: 'gif' } // giữ ảnh động
+  // Giới hạn dung lượng: ảnh quá nặng làm repo phình to và web tải chậm.
+  if (file.size > MAX_INPUT_MB * 1024 * 1024) throw new Error(`Ảnh tối đa ${MAX_INPUT_MB} MB.`)
+  if (file.type === 'image/gif') {
+    // GIF giữ nguyên (ảnh động) nên không được nén: giới hạn chặt hơn.
+    if (file.size > MAX_GIF_MB * 1024 * 1024) throw new Error(`Ảnh GIF tối đa ${MAX_GIF_MB} MB.`)
+    return { blob: file, ext: 'gif' }
+  }
   let image
   try {
     image = await loadDrawable(file)

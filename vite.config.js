@@ -26,6 +26,8 @@ const cspPlugin = {
   apply: 'build', // chế độ dev của Vite cần script nội tuyến nên chỉ bật khi build
   transformIndexHtml: () => [
     { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: csp }, injectTo: 'head-prepend' },
+    // Không gửi đường dẫn đầy đủ (có mã đơn / mã sản phẩm sau dấu #) sang trang khác.
+    { tag: 'meta', attrs: { name: 'referrer', content: 'strict-origin-when-cross-origin' }, injectTo: 'head-prepend' },
   ],
 }
 

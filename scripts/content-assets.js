@@ -13,7 +13,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
-import { formatPrice, lowestPrice, normalizeVariants } from '../src/shared/price.js'
+import { formatPrice, lowestPrice, normalizeVariants, parsePrice, parseWeight } from '../src/shared/price.js'
 
 // Các cỡ ảnh: thư mục -> [rộng tối đa, cao tối đa (0 = không giới hạn), chất lượng]. Ảnh gốc chỉ dùng khi xem toàn màn hình.
 const SIZES = { thumbs: [640, 0, 78], large: [1000, 1000, 75] }
@@ -86,6 +86,28 @@ const productShareImage = (root, outDir, cover, background) => {
 }
 
 // Trang chia sẻ của từng sản phẩm (xem chú thích đầu file).
+// Bảng giá + cân nặng công khai (generated/prices.json) để database tự tính lại tổng tiền khi khách đặt hàng
+// (supabase/price-check.sql): khách sửa giá trong trình duyệt cũng không đặt được đơn rẻ hơn giá thật.
+// { "<mã sản phẩm>": { p: giá, w: cân nặng kg (0 = chưa nhập), v: { "<mã phân loại>": { p, w } } } }
+function makePrices(root, outDir) {
+  const productsDir = path.join(root, 'content', 'products')
+  const prices = {}
+  if (fs.existsSync(productsDir)) {
+    for (const file of fs.readdirSync(productsDir)) {
+      if (!file.endsWith('.json')) continue
+      const p = readJson(path.join(productsDir, file))
+      const variants = normalizeVariants(p.variants)
+      prices[file.replace(/\.json$/, '')] = {
+        p: parsePrice(p.price),
+        w: parseWeight(p.weight),
+        v: Object.fromEntries(variants.map((v) => [v.id, { p: v.price, w: v.weight }])),
+      }
+    }
+  }
+  fs.writeFileSync(path.join(outDir, 'prices.json'), JSON.stringify(prices))
+  return Object.keys(prices).length
+}
+
 async function makeProductPages(root, outDir, site, siteUrl) {
   const dir = path.join(root, 'public', 'p')
   fs.rmSync(dir, { recursive: true, force: true })
@@ -162,6 +184,7 @@ export default function contentAssets({ siteUrl }) {
       const data = site()
       const outDir = path.join(root, 'public', 'generated')
       fs.mkdirSync(outDir, { recursive: true })
+      makePrices(root, outDir) // bắt buộc: thiếu file này thì database không nhận đơn
       try {
         const resized = await makeSizes(root, outDir)
         const icons = await makeIcons(publicFile(root, data.logo), outDir)
