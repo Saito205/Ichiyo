@@ -496,3 +496,40 @@
   .auth-hi { font-size: 3.6rem; }
   .auth-head h1 { font-size: 1.6rem; }
 }
+
+/* =====================================================================
+   Icon pastel (CuteIcon) trên thanh điều hướng + menu tài khoản bật lên ở thanh dưới
+   ===================================================================== */
+.cute-icon { flex: none; overflow: visible; }
+.site-nav .nav-icon { width: 34px; height: 34px; border-radius: 50%; transition: background .2s, transform .25s; }
+.site-nav .nav-icon .cute-icon { width: 26px; height: 26px; }
+.site-nav .nav-item.active .nav-icon { background: #fff !important; transform: rotate(-8deg); }
+.site-nav .nav-item:hover .nav-icon .cute-icon { transform: translateY(-1px) scale(1.06); transition: transform .2s; }
+.header-cart .nav-icon .cute-icon { width: 28px; height: 28px; }
+.header-cart .nav-item.active .nav-icon { background: var(--mint); border-color: var(--petal); }
+.account-dropdown .cute-icon { width: 22px; height: 22px; }
+.account-dropdown a, .account-dropdown button { gap: 12px; }
+
+@media (max-width: 700px) {
+  /* Thanh dưới: chỉ còn icon, mục đang mở có nền hồng nhạt và icon nhún lên */
+  .bnav-label { display: none; }
+  .bnav-item { min-height: 54px; padding: 6px 2px; border: 0; background: none; width: 100%; font: inherit; cursor: pointer; }
+  .bnav-item .cute-icon { width: 30px; height: 30px; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+  .bnav-item.active { background: var(--mint); }
+  .bnav-item.active .cute-icon { transform: translateY(-2px) scale(1.1); }
+  .bnav-icon .nav-badge { top: -4px; right: -10px; }
+
+  /* Nút tài khoản ở thanh dưới mở menu bật lên (giống menu trên máy tính) */
+  .bottom-nav .account-menu { position: static; display: flex; }
+  .bottom-nav .account-dropdown {
+    position: absolute; top: auto; right: 4px; bottom: calc(100% + 12px); z-index: 60;
+    min-width: 250px; max-width: calc(100vw - 28px); padding: 10px;
+    transform-origin: bottom right; animation: menu-up .2s cubic-bezier(.2, .9, .3, 1.2);
+  }
+  .bottom-nav .account-dropdown::after {
+    content: ''; position: absolute; right: 26px; bottom: -8px; width: 16px; height: 16px;
+    background: #fff; transform: rotate(45deg); border-radius: 0 0 4px 0;
+  }
+  .bottom-nav .account-dropdown a, .bottom-nav .account-dropdown button { padding: 12px; font-size: .98rem; }
+}
+@keyframes menu-up { from { opacity: 0; transform: translateY(8px) scale(.94); } }

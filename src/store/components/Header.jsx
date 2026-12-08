@@ -4,7 +4,7 @@ import { site } from '../../shared/content.js'
 import { CART_ADDED, useCart } from '../cart.js'
 import { routes } from '../routes.js'
 import AccountMenu from './AccountMenu.jsx'
-import Icon from './Icon.jsx'
+import CuteIcon from './CuteIcon.jsx'
 import ProductImage from './ProductImage.jsx'
 
 // Chưa bật loại tiền nào thì ẩn mục Đổi tiền khỏi menu (tránh khách vào trang trống).
@@ -114,35 +114,37 @@ function BottomNav({ page, count }) {
       on: ORDER_PAGES.includes(page),
     },
     ...(accountsEnabled
-      ? [{ key: 'account', href: signedIn ? '#/account' : '#/login', label: signedIn ? 'Tài khoản' : 'Đăng nhập', icon: 'user', on: ACCOUNT_PAGES.includes(page) }]
+      ? [{ key: 'account', href: '#/login', label: signedIn ? 'Tài khoản' : 'Đăng nhập', icon: 'user', on: ACCOUNT_PAGES.includes(page), menu: signedIn }]
       : [{ key: 'guide', href: '#/guide', label: 'Hướng dẫn', icon: 'guide', on: page === 'guide' }]),
   ]
   const active = items.findIndex((i) => i.on)
   return (
     <nav className="bottom-nav" aria-label="Điều hướng" style={{ '--count': items.length, '--i': Math.max(active, 0) }}>
       <span className="bnav-bar" data-hidden={active === -1} aria-hidden="true" />
-      {items.map((item) => (
+      {items.map((item) =>
+        item.menu ? (
+          <AccountMenu key={item.key} page={page} variant="bottom" />
+        ) : (
         <a
           key={item.key}
           href={item.href}
           className={`bnav-item ${item.on ? 'active' : ''}`}
           aria-current={item.on ? 'page' : undefined}
-          aria-label={item.count > 0 ? `${item.label}, ${item.count} sản phẩm` : undefined}
+          aria-label={item.count > 0 ? `${item.label}, ${item.count} sản phẩm` : item.label}
+          title={item.label}
           ref={item.key === 'cart' ? cartRef : undefined}
         >
           <span className="bnav-icon">
-            <Icon name={item.icon} size={24} />
+            <CuteIcon name={item.icon} size={30} />
             {item.count > 0 && (
               <span className="nav-badge" aria-hidden="true">
                 {item.count > 99 ? '99+' : item.count}
               </span>
             )}
           </span>
-          <span className="bnav-label" aria-hidden={item.count > 0 || undefined}>
-            {item.label}
-          </span>
         </a>
-      ))}
+        ),
+      )}
     </nav>
   )
 }
@@ -158,7 +160,7 @@ function NavLink({ route, page, count = 0, showLabel = true }) {
       title={route.label}
     >
       <span className="nav-icon">
-        <Icon name={route.key} size={24} />
+        <CuteIcon name={route.key} size={28} />
         {count > 0 && (
           <span className="nav-badge" aria-hidden="true">
             {count > 99 ? '99+' : count}

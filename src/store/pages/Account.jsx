@@ -10,7 +10,6 @@ import {
   phoneAvailable,
   phoneProblem,
   saveAddress,
-  signOut,
   setDefaultAddress,
   updateProfile,
   useAuth,
@@ -18,7 +17,6 @@ import {
 import { cleanPhone } from '../../shared/orders.js'
 import AddressPicker from '../components/AddressPicker.jsx'
 import Icon from '../components/Icon.jsx'
-import { goHome } from '../routes.js'
 
 const MAX_ADDRESSES = 10
 
@@ -406,21 +404,6 @@ export default function Account() {
       <div className="page-heading" data-en="MY ACCOUNT">
         <h1>Tài khoản của tôi</h1>
       </div>
-      {status === 'user' && (
-        <nav className="account-links" aria-label="Lối tắt tài khoản">
-          <a href="#/my-orders">
-            <Icon name="orders" size={20} /> Đơn hàng của tôi
-          </a>
-          {isAdmin && (
-            <a href="#/admin">
-              <Icon name="settings" size={20} /> Trang quản trị
-            </a>
-          )}
-          <button type="button" onClick={() => signOut().finally(goHome)}>
-            <Icon name="logout" size={20} /> Đăng xuất
-          </button>
-        </nav>
-      )}
       {body}
     </section>
   )
