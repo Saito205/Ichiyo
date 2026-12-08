@@ -1,0 +1,181 @@
+/* Giao diện "Vườn nắng": nền kem chấm bi, panel vàng bo vòm, tiêu đề có số hồng to,
+   thẻ trắng bo tròn, nhãn viên thuốc, hoa & lấp lánh trang trí. Nạp sau cùng để ghi đè. */
+.storefront {
+  --petal: #ff92b4; --petal-soft: #ffd3e0; --petal-rgb: 255, 146, 180;
+  --sun: #fbf59a; --sun-soft: #fdfbd8; --sun-deep: #f2a05c;
+  --aqua: #9ae1de; --teal: #11b5a0; --lilac: #edafef;
+  --leafy: #bef7a4; --leafy-dark: #8ccf96;
+  --g-radius: 28px;
+  --g-shadow: 0 18px 36px -24px rgba(var(--primary-rgb, 201, 58, 95), .42);
+  background-color: var(--page-bg, #fffefa);
+  background-image: radial-gradient(circle, rgba(var(--petal-rgb), .2) 1.3px, transparent 1.8px);
+  background-size: 24px 24px;
+}
+.site-header { border-bottom: 2px dashed var(--petal-soft); }
+
+/* ---------- Nhãn viên thuốc & liên kết dạng nút ---------- */
+.g-pill-link {
+  display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px;
+  border: 2px solid var(--petal-soft); border-radius: 999px; background: var(--white);
+  color: var(--green); font-size: .88rem; font-weight: 700; text-decoration: none; white-space: nowrap;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.g-pill-link:hover { background: var(--petal); border-color: var(--petal); color: #fff; }
+.g-tag {
+  align-self: flex-start; padding: 4px 12px; border-radius: 999px;
+  background: #e2f7f5; color: #0b7a6c; font-size: .76rem; font-weight: 700; letter-spacing: .02em;
+}
+
+/* ---------- Tiêu đề mục: số to | hoa + tiêu đề + chữ Anh giãn ---------- */
+.g-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px 24px; margin: 0 0 26px; }
+.g-head-main { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: 14px; min-width: 0; }
+.g-num {
+  grid-row: span 2; font-size: clamp(3.6rem, 7vw, 5.6rem); font-weight: 800; line-height: .82; letter-spacing: -.05em;
+  background: linear-gradient(180deg, var(--petal) 10%, rgba(var(--petal-rgb), .18) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.g-head-title { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+.g-head-title h2 { font-size: clamp(1.4rem, 2.4vw, 2.05rem); font-weight: 800; color: var(--forest); letter-spacing: -.02em; line-height: 1.2; }
+.g-en { color: var(--petal); font-size: .7rem; font-weight: 700; letter-spacing: .3em; }
+.g-head .section-subtitle { grid-column: 2; margin-top: 4px; }
+.g-flower, .g-sparkle { flex: none; }
+
+/* ---------- Ảnh bìa ---------- */
+.garden-home { overflow-x: clip; }
+.garden-home .hero {
+  position: relative; z-index: 1; overflow: visible; border-radius: 0; background: none;
+  padding: clamp(36px, 5vw, 72px) 0 clamp(64px, 7vw, 104px);
+}
+.garden-home .hero-tag {
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; padding: 7px 18px 7px 10px;
+  border-radius: 999px; background: var(--petal); color: #fff; font-size: .9rem; font-weight: 700;
+  box-shadow: 0 10px 20px -12px rgba(var(--petal-rgb), .9);
+}
+.garden-home .hero-text { color: var(--text); }
+.hero-art { position: relative; display: grid; place-items: center; min-height: clamp(300px, 34vw, 440px); }
+.hero-disc {
+  position: absolute; width: min(94%, 420px); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ffc9d8, var(--petal) 72%);
+}
+.hero-frame {
+  position: relative; width: min(74%, 330px); padding: 12px; border-radius: 34px;
+  background: var(--white); transform: rotate(-6deg);
+  box-shadow: 0 34px 50px -26px rgba(var(--primary-rgb, 201, 58, 95), .55);
+  animation: float 6s ease-in-out infinite;
+}
+.hero-frame .hero-img { width: 100%; max-height: none; aspect-ratio: 1; object-fit: contain; border-radius: 24px; background: var(--sun-soft); }
+.hero-frame-empty { aspect-ratio: 1; display: grid; place-items: center; }
+.hero-frame-empty .art-mark { position: static; color: var(--petal); }
+.hero-flower, .hero-spark, .hero-bush { position: absolute; pointer-events: none; }
+.hero-flower.f1 { left: 3%; top: 18px; transform: rotate(-12deg); }
+.hero-flower.f2 { right: 6%; bottom: 8%; }
+.hero-spark.s1 { left: 46%; top: 30px; }
+.hero-spark.s2 { left: 6%; bottom: 120px; }
+.hero-spark.s3 { left: 10%; top: 14%; }
+.hero-bush { bottom: -26px; z-index: 2; width: clamp(130px, 16vw, 230px); height: auto; }
+.hero-bush.b1 { left: -24px; }
+.hero-bush.b2 { right: -30px; transform: scaleX(-1); }
+@keyframes float { 50% { transform: rotate(-4deg) translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .hero-frame { animation: none; } }
+
+/* ---------- Panel vàng bo vòm chứa nội dung trang chủ ---------- */
+.garden-panel {
+  position: relative; padding: 8px 0 72px;
+  border-radius: 50% 50% 0 0 / 64px 64px 0 0;
+  background: linear-gradient(180deg, var(--sun) 0, var(--sun-soft) 460px, rgba(255, 254, 250, 0) 100%);
+}
+.garden-panel .home-products { padding: 60px 0 40px; }
+
+/* Carousel trên nền vàng: khung trắng mờ, thẻ chữ trắng */
+.garden-panel .cf-stage { border: 2px solid #fff; border-radius: 40px; background: rgba(255, 255, 255, .5); }
+.cf-card { border-radius: 30px; }
+.cf-info { background: rgba(255, 255, 255, .94); color: var(--forest); border-color: #fff; }
+.cf-cat { color: var(--petal); font-weight: 700; }
+.cf-price { color: var(--green); }
+.cf-summary { color: var(--muted); }
+.cf-card.sold-out .cf-info { background: #eeeeee; color: #6b6b6b; }
+.cf-card.sold-out .cf-cat, .cf-card.sold-out .cf-price { color: #8a8a8a; }
+
+/* ---------- 3 bước mua hàng ---------- */
+.home-steps { padding: 30px 0 10px; }
+.step-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin: 0; padding: 0; list-style: none; }
+.step-card {
+  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; gap: 8px;
+  padding: 24px 24px 26px; border-radius: var(--g-radius); background: var(--white); box-shadow: var(--g-shadow);
+}
+.step-card::after {
+  content: ''; position: absolute; z-index: -1; right: -34px; top: -34px; width: 120px; height: 120px;
+  border-radius: 50%; background: var(--sun-soft);
+}
+.step-num {
+  font-size: 3.4rem; font-weight: 800; line-height: .9; letter-spacing: -.05em;
+  background: linear-gradient(180deg, var(--petal), rgba(var(--petal-rgb), .2));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.step-card h3 { font-size: 1.2rem; font-weight: 800; color: var(--forest); }
+.step-card p { flex: 1; color: var(--muted); font-size: .93rem; }
+.step-card:nth-child(2) .g-tag { background: #fbe9fb; color: #93379a; }
+.step-card:nth-child(3) .g-tag { background: #fdecdc; color: #9c4f10; }
+.step-card:nth-child(2)::after { background: #e5f8f6; }
+.step-card:nth-child(3)::after { background: #fbe9fb; }
+
+/* ---------- Giới thiệu ---------- */
+.garden-panel .about-section { display: block; padding: 40px 0 0; border: 0; }
+.about-card { padding: 26px 28px; border-radius: var(--g-radius); background: var(--white); box-shadow: var(--g-shadow); }
+.about-card p { margin-bottom: 10px; color: var(--muted); white-space: pre-line; }
+
+/* ---------- Các trang khác: đầu trang là băng vàng có hoa ---------- */
+.page-heading {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: clamp(22px, 3vw, 34px) clamp(22px, 3vw, 40px);
+  border-radius: 32px; background: linear-gradient(120deg, var(--sun) 0%, var(--sun-soft) 70%);
+}
+.page-heading::after {
+  content: ''; position: absolute; z-index: -1; right: -40px; bottom: -70px;
+  width: 200px; height: 200px; border-radius: 50%; background: rgba(var(--petal-rgb), .35);
+}
+.page-heading h1::before {
+  content: ''; display: inline-block; width: .78em; height: .78em; margin-right: .3em; vertical-align: -.04em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23ff92b4'%3E%3Cellipse cx='20' cy='10.5' rx='7' ry='9.5'/%3E%3Cellipse cx='20' cy='10.5' rx='7' ry='9.5' transform='rotate(72 20 20)'/%3E%3Cellipse cx='20' cy='10.5' rx='7' ry='9.5' transform='rotate(144 20 20)'/%3E%3Cellipse cx='20' cy='10.5' rx='7' ry='9.5' transform='rotate(216 20 20)'/%3E%3Cellipse cx='20' cy='10.5' rx='7' ry='9.5' transform='rotate(288 20 20)'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='5.5' fill='%23f2a05c'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.page-heading .page-intro { color: var(--text); }
+
+/* Thẻ sản phẩm: trắng bo tròn, bóng hồng nhẹ, nổi lên khi rê chuột */
+.card { border: 0; border-radius: 24px; box-shadow: var(--g-shadow); transition: transform .2s, box-shadow .2s; }
+.card:hover { transform: translateY(-3px); box-shadow: 0 24px 40px -22px rgba(var(--primary-rgb, 201, 58, 95), .5); }
+.card.sold-out:hover { transform: none; }
+.empty { background: var(--sun-soft); border-radius: var(--g-radius); }
+
+/* Cuối trang bo vòm */
+.site-footer { border-radius: 50% 50% 0 0 / 40px 40px 0 0; margin-top: 24px; }
+
+@media (max-width: 950px) {
+  .step-cards { grid-template-columns: 1fr; gap: 14px; }
+  .step-card { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; row-gap: 4px; align-items: start; }
+  .step-num { grid-row: span 3; font-size: 2.8rem; }
+  .step-card .g-tag { justify-self: start; }
+}
+@media (max-width: 700px) {
+  .storefront { background-size: 20px 20px; }
+  .garden-home .hero { padding: 14px 0 48px; }
+  .garden-home .hero-tag { font-size: .76rem; margin-bottom: 12px; }
+  .hero-art { order: -1; min-height: 168px; }
+  .hero-disc { width: 160px; }
+  .hero-frame { width: 128px; padding: 7px; border-radius: 22px; }
+  .hero-frame .hero-img { border-radius: 16px; }
+  .hero-flower.f1 { top: 6px; left: 4%; width: 28px; height: 28px; }
+  .hero-spark.s1 { left: auto; right: 8%; top: 18px; }
+  .hero-spark.s2 { bottom: 40px; }
+  .hero-bush { width: 110px; bottom: -18px; }
+  .garden-panel { border-radius: 50% 50% 0 0 / 34px 34px 0 0; padding-bottom: 40px; }
+  .garden-panel .home-products { padding-top: 40px; }
+  .g-head { flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+  .g-num { font-size: 3.2rem; }
+  .g-en { font-size: .62rem; letter-spacing: .22em; }
+  .carousel-actions { width: auto; }
+  .step-card { padding: 18px; }
+  .page-heading { border-radius: 24px; }
+  .page-heading::after { width: 130px; height: 130px; bottom: -60px; }
+  .card { border-radius: 20px; }
+  .site-footer { border-radius: 50% 50% 0 0 / 24px 24px 0 0; }
+}

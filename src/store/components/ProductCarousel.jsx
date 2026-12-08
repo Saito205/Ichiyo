@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { isFullySoldOut, priceRangeLabel } from '../../shared/price.js'
 import Icon from './Icon.jsx'
+import { SectionHead } from './Garden.jsx'
 import ProductImage, { FeaturedBadge, SoldOutBadge } from './ProductImage.jsx'
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n))
@@ -140,17 +141,13 @@ export default function ProductCarousel({ products, onOpen }) {
 
   return (
     <section className="wrap home-products" aria-labelledby="home-products-title">
-      <div className="section-head">
-        <div>
-          <h2 id="home-products-title">Nổi bật & mới về</h2>
-          <p className="section-subtitle">Những món nổi bật và sản phẩm mới của tiệm.</p>
-        </div>
+      <SectionHead num="01" id="home-products-title" title="Nổi bật & mới về" en="FEATURED PICKS">
         <div className="carousel-actions">
-          <a className="text-link" href="#/products">
-            Xem tất cả <Icon name="arrow" size={18} />
+          <a className="g-pill-link" href="#/products">
+            Xem tất cả <Icon name="arrow" size={16} />
           </a>
         </div>
-      </div>
+      </SectionHead>
       {count ? (
         <div
           ref={stage}
