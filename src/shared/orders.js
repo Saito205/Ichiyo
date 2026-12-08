@@ -14,6 +14,7 @@ export function getSupabase() {
 
 // Tiệm đổi trạng thái bằng tay (supabase/order-flow.sql). Không nối với đơn vị giao hàng nên dừng ở "Đã gửi đơn".
 export const ORDER_STATUSES = [
+  ['cho_thanh_toan', 'Chờ thanh toán'],
   ['cho_xac_nhan', 'Chờ xác nhận'],
   ['da_xac_nhan', 'Đã xác nhận'],
   ['da_gui', 'Đã gửi đơn'],
@@ -24,13 +25,14 @@ export const ORDER_STATUSES = [
 const CARRIERS = { spx: 'SPX (Shopee Express)' }
 export const carrierLabel = (carrier) => CARRIERS[carrier] || CARRIERS.spx
 
-// Các bước bình thường của 1 đơn (hiện thành thanh tiến trình).
-export const ORDER_STEPS = ['cho_xac_nhan', 'da_xac_nhan', 'da_gui']
+// Các bước bình thường của 1 đơn (hiện thành thanh tiến trình). Đơn QR bắt đầu ở "Chờ thanh toán".
+export const orderSteps = (order) => [order?.payment_method === 'qr' ? 'cho_thanh_toan' : 'cho_xac_nhan', 'da_xac_nhan', 'da_gui']
 // Đơn còn xin hủy được (tiệm chưa gửi hàng).
-export const canRequestCancel = (order) => ['cho_xac_nhan', 'da_xac_nhan'].includes(order?.status)
+export const canRequestCancel = (order) => ['cho_thanh_toan', 'cho_xac_nhan', 'da_xac_nhan'].includes(order?.status)
 export const statusLabel = (status) => ORDER_STATUSES.find(([key]) => key === status)?.[1] || status
 
-// cod: đơn chờ tiệm xác nhận. qr: đơn được xác nhận ngay (chưa có bước quét mã thật).
+// cod: đơn chờ tiệm xác nhận. qr: khách quét mã VietQR chuyển khoản, tiệm xác nhận khi thấy tiền về
+// (supabase/qr-payment.sql).
 export const PAYMENT_METHODS = [
   ['cod', 'Thanh toán khi nhận hàng (COD)'],
   ['qr', 'Chuyển khoản qua mã QR'],
@@ -91,4 +93,29 @@ try {
   window.localStorage.removeItem('ichiyo-orders')
 } catch {
   // Trình duyệt chặn lưu trữ: bỏ qua.
+}
+
+// ---------- Thanh toán QR ----------
+// Đơn của khách đang đăng nhập theo mã (database chỉ trả về đơn của chính khách).
+export async function myOrder(code) {
+  const supabase = await getSupabase()
+  const { data, error } = await supabase.from('orders').select('*').eq('code', String(code || '').toUpperCase()).maybeSingle()
+  if (error) throw friendlyError(error)
+  return data
+}
+
+// Tài khoản nhận tiền của tiệm (tiệm nhập trong trang quản trị). Chưa nhập thì account_no rỗng.
+export async function paymentAccount() {
+  const supabase = await getSupabase()
+  const { data, error } = await supabase.rpc('payment_account')
+  if (error) throw friendlyError(error)
+  return data || {}
+}
+
+// Khách bấm "Tôi đã chuyển khoản": ghi lại thời điểm + email báo tiệm kiểm tra.
+export async function claimQrPayment(code) {
+  const supabase = await getSupabase()
+  const { data, error } = await supabase.rpc('claim_qr_payment', { p_code: code })
+  if (error) throw friendlyError(error)
+  return data
 }

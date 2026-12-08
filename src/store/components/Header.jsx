@@ -9,7 +9,7 @@ import ProductImage from './ProductImage.jsx'
 // Chưa bật loại tiền nào thì ẩn mục Đổi tiền khỏi menu (tránh khách vào trang trống).
 const hasCurrency = currency.currencies.some((c) => c.enabled)
 // Giỏ hàng + tài khoản có nút riêng ở bên phải.
-const navRoutes = routes.filter((r) => !['cart', 'my-orders', 'login', 'register', 'account', 'forgot-password', 'reset-password', 'change-password', 'change-email'].includes(r.key) && (r.key !== 'currency' || hasCurrency))
+const navRoutes = routes.filter((r) => !['cart', 'my-orders', 'pay', 'login', 'register', 'account', 'forgot-password', 'reset-password', 'change-password', 'change-email'].includes(r.key) && (r.key !== 'currency' || hasCurrency))
 const cartRoute = routes.find((r) => r.key === 'cart')
 
 // "Bong bóng" chạy tới nút đang chọn: mép đầu chạy trước, mép sau đuổi theo nên bong bóng bị kéo giãn.

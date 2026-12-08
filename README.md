@@ -91,6 +91,10 @@ Mật khẩu do Supabase Auth băm bằng **bcrypt** (web không bao giờ thấ
    2. Edge Functions → **Secrets**: thêm `SMTP_USER` (địa chỉ Gmail gửi thư) và `SMTP_PASS` (mật khẩu ứng dụng 16 ký tự).
    3. SQL Editor: dán `supabase/order-emails.sql`, đổi `EMAIL_CUA_TIEM` thành email nhận thông báo của tiệm → **Run**.
    Thư gửi lỗi xem ở Edge Functions → order-email → **Logs**; đơn vẫn lưu bình thường dù thư lỗi.
+6. **Thanh toán QR (VietQR, xác nhận tay)**: SQL Editor chạy `supabase/qr-payment.sql`, deploy lại function `order-email`,
+   rồi trang quản trị → **Đơn hàng** → **Tài khoản nhận tiền** nhập số tài khoản Vietcombank + tên chủ tài khoản.
+   Khách chọn QR → đơn "Chờ thanh toán" + mã QR điền sẵn số tiền, nội dung = mã đơn (trang `#/pay/<mã đơn>`).
+   Khách bấm "Tôi đã chuyển khoản" → email báo tiệm; tiệm xem app ngân hàng rồi bấm **Đã nhận tiền** → email báo khách.
 
 Workflow `.github/workflows/supabase-keepalive.yml` gọi Supabase mỗi 3 ngày để project miễn phí không bị tạm dừng.
 
@@ -136,6 +140,7 @@ supabase/admin-customers.sql tab Khách hàng trong trang quản trị (chạy s
 supabase/shipping-tracking.sql đơn vị vận chuyển + mã vận đơn, bắt buộc khi gửi đơn (sau admin-customers.sql)
 supabase/otp-auth.sql        đăng ký / quên mật khẩu bằng OTP qua email, khách tự tạo hồ sơ (sau shipping-tracking.sql)
 supabase/order-emails.sql    trigger gửi email thông báo đơn hàng qua Edge Function (sau otp-auth.sql)
+supabase/qr-payment.sql      thanh toán VietQR: trạng thái Chờ thanh toán, tài khoản nhận tiền (sau order-emails.sql)
 supabase/functions/order-email/index.ts  Edge Function gửi email đơn hàng qua Gmail SMTP
 public/data/vn-address-*.json  đơn vị hành chính Việt Nam (địa chỉ mới 2 cấp / cũ 3 cấp)
 .env                         địa chỉ + khóa công khai của Supabase

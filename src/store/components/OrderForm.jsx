@@ -4,6 +4,7 @@ import { accountsEnabled, fullAddress, useAuth } from '../../shared/auth.js'
 import { isValidPhone, placeOrder } from '../../shared/orders.js'
 import Icon from './Icon.jsx'
 import PaymentModal, { SendCodeNotice } from './PaymentModal.jsx'
+import QrPayment from './QrPayment.jsx'
 
 const empty = { name: '', phone: '', address: '', note: '' }
 const OTHER = 'other' // lựa chọn "Giao tới địa chỉ khác"
@@ -223,7 +224,12 @@ export function OrderPlaced({ code, total, shipping, payment }) {
         </p>
       )}
       {payment === 'qr' ? (
-        <p>Đơn đã được xác nhận. Bạn lưu lại mã đơn để tra cứu khi cần nhé.</p>
+        <>
+          <p>Quét mã bên dưới để chuyển khoản. Tiệm xác nhận đơn khi nhận được tiền.</p>
+          <div className="order-placed-pay">
+            <QrPayment code={code} />
+          </div>
+        </>
       ) : (
         <>
           <p>Đơn đang chờ tiệm xác nhận. Bạn lưu lại mã đơn để tra cứu khi cần nhé.</p>

@@ -8,6 +8,7 @@ export const routes = [
   { key: 'guide', href: '#/guide', label: 'Hướng dẫn', paths: ['guide', 'huong-dan'] },
   { key: 'cart', href: '#/cart', label: 'Giỏ hàng', paths: ['cart', 'gio-hang'] },
   { key: 'order', href: '#/order', label: 'Tra cứu đơn', paths: ['order', 'tra-cuu-don'] },
+  { key: 'pay', href: '#/pay', label: 'Thanh toán', paths: ['pay', 'thanh-toan'] },
   { key: 'my-orders', href: '#/my-orders', label: 'Đơn hàng của tôi', paths: ['my-orders', 'orders', 'don-hang'] },
   { key: 'login', href: '#/login', label: 'Đăng nhập', paths: ['login', 'dang-nhap'] },
   { key: 'register', href: '#/register', label: 'Đăng ký', paths: ['register', 'dang-ky'] },
@@ -29,6 +30,13 @@ export const productHref = (slug) => `#/products/${encodeURIComponent(slug)}`
 export function productSlugFromHash(hash) {
   const [path, slug] = hash.replace(/^#\/?/, '').split('?')[0].split('/')
   return (path === 'products' || path === 'san-pham') && slug ? decodeURIComponent(slug) : ''
+}
+
+// Trang thanh toán QR của 1 đơn: "#/pay/<mã đơn>".
+export const payHref = (code) => `#/pay/${encodeURIComponent(code)}`
+export function payCodeFromHash(hash) {
+  const [path, code] = hash.replace(/^#\/?/, '').split('?')[0].split('/')
+  return (path === 'pay' || path === 'thanh-toan') && code ? decodeURIComponent(code).toUpperCase() : ''
 }
 
 // Sau khi đăng ký / đăng nhập / đăng xuất: về trang chủ, bỏ hết phần thừa trên đường dẫn (?..., trang cũ).

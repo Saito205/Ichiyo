@@ -199,6 +199,7 @@
 .cancel-sent p { color: var(--text); }
 .cancel-sent .account-actions { justify-content: center; }
 /* Màu trạng thái (giống trang quản trị) */
+.order-badge.status-cho_thanh_toan { background: #f3e8ff; color: #7c3aed; }
 .order-badge.status-cho_xac_nhan { background: #fff3d6; color: #a86a00; }
 .order-badge.status-da_xac_nhan { background: #e3edff; color: #2f6fdf; }
 .order-badge.status-da_gui { background: #e1f5e9; color: #1a8549; }
@@ -216,3 +217,35 @@
   color: var(--green); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer;
 }
 .tracking-copy:hover { border-color: var(--green); }
+
+/* ---------- Thanh toán QR (#/pay/<mã đơn>, sau khi đặt đơn QR) ---------- */
+.qrpay {
+  display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 28px; align-items: start;
+  padding: 26px; border: 1px solid var(--line); border-radius: 22px; background: var(--white); text-align: left;
+}
+.qrpay-code { display: grid; justify-items: center; gap: 10px; text-align: center; }
+.qrpay-code img, .qrpay-placeholder {
+  width: 100%; max-width: 280px; height: auto; aspect-ratio: 1; border-radius: 16px;
+  border: 1px solid var(--line); background: #fff;
+}
+.qrpay-scan { font-weight: 600; color: var(--forest); }
+.qrpay-tip { color: var(--muted); font-size: .8rem; max-width: 280px; }
+.qrpay-info { display: grid; gap: 14px; }
+.qrpay-info dl { display: grid; gap: 2px; margin: 0; }
+.qrpay-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+.qrpay-row dt { color: var(--muted); font-size: .88rem; }
+.qrpay-row dd { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0; }
+.qrpay-row strong { color: var(--forest); font-size: 1.05rem; overflow-wrap: anywhere; }
+.qrpay-claim { justify-self: start; }
+.qrpay-claimed {
+  display: flex; gap: 8px; align-items: flex-start; padding: 12px 16px; border-radius: 12px;
+  background: #e1f5e9; color: #1a8549; font-weight: 600; font-size: .92rem;
+}
+.qrpay-claimed svg { flex: none; margin-top: 2px; }
+.qrpay-done { display: grid; justify-items: center; gap: 10px; padding: 44px 22px; text-align: center; border-radius: var(--radius); background: var(--mist); }
+.qrpay-done h2 { font-size: 1.3rem; color: var(--forest); }
+.order-placed-pay { width: 100%; max-width: 860px; margin-top: 8px; }
+@media (max-width: 720px) {
+  .qrpay { grid-template-columns: 1fr; padding: 18px; }
+  .qrpay-row { grid-template-columns: 100px minmax(0, 1fr); }
+}

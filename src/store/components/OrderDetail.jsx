@@ -2,19 +2,18 @@ import { useState } from 'react'
 import { formatPrice, shippingOf } from '../../shared/price.js'
 import {
   ORDER_STATUSES,
-  ORDER_STEPS,
   canRequestCancel,
   carrierLabel,
+  orderSteps,
   paymentLabel,
   requestCancel,
   statusLabel,
 } from '../../shared/orders.js'
-import { paragraphs } from '../../shared/text.js'
+import { dateTime, paragraphs } from '../../shared/text.js'
 import useModalDialog from '../../shared/useModalDialog.js'
 import Icon from './Icon.jsx'
 import { SendCodeNotice, ShopChannelLinks } from './PaymentModal.jsx'
-
-const steps = ORDER_STATUSES.filter(([key]) => ORDER_STEPS.includes(key))
+import { payHref } from '../routes.js'
 
 // Mã vận đơn + nút sao chép (để dán vào app Shopee / trang tra cứu của SPX).
 function TrackingCode({ code }) {
@@ -41,9 +40,9 @@ function TrackingCode({ code }) {
 export const StatusBadge = ({ status }) => <span className={`order-badge status-${status}`}>{statusLabel(status)}</span>
 
 // Báo sau khi gửi yêu cầu hủy: nhắn tiệm để tiệm biết (và hoàn tiền nếu đã chuyển khoản).
-function CancelSentModal({ order, onClose }) {
+// paid: khách có thể đã chuyển khoản (đơn QR đã xác nhận, hoặc khách đã bấm "Tôi đã chuyển khoản").
+function CancelSentModal({ order, paid, onClose }) {
   const dialogRef = useModalDialog()
-  const paid = order.payment_method === 'qr'
   return (
     <dialog
       ref={dialogRef}
@@ -86,7 +85,8 @@ function CancelRequest({ order, phone, onChanged }) {
   const [sent, setSent] = useState(null) // đơn sau khi xin hủy (đang hiện thông báo)
 
   if (sent) {
-    return <CancelSentModal order={sent} onClose={() => onChanged(sent)} />
+    const paid = order.payment_method === 'qr' && (order.status !== 'cho_thanh_toan' || Boolean(order.paid_claimed_at))
+    return <CancelSentModal order={sent} paid={paid} onClose={() => onChanged(sent)} />
   }
   if (!open) {
     return (
@@ -143,6 +143,8 @@ function CancelRequest({ order, phone, onChanged }) {
 // Chi tiết 1 đơn: tiến trình, lời nhắn của tiệm, món hàng, tổng tiền, nút xin hủy.
 // phone: SĐT của đơn (cần để xin hủy). onChanged: cập nhật đơn sau khi xin hủy.
 export default function OrderDetail({ order, phone, onChanged }) {
+  const keys = orderSteps(order)
+  const steps = ORDER_STATUSES.filter(([key]) => keys.includes(key))
   const current = steps.findIndex(([key]) => key === order.status)
   const waitingCod = order.status === 'cho_xac_nhan' && (order.payment_method || 'cod') === 'cod'
   return (
@@ -168,6 +170,23 @@ export default function OrderDetail({ order, phone, onChanged }) {
       )}
 
       {waitingCod && <SendCodeNotice code={order.code} />}
+      {order.status === 'cho_thanh_toan' && (
+        <div className="pay-notice" role="note">
+          <p>
+            <Icon name="info" size={18} />
+            <span>
+              {order.paid_claimed_at
+                ? `Bạn đã báo chuyển khoản lúc ${dateTime(order.paid_claimed_at)}. Tiệm sẽ xác nhận đơn khi thấy tiền về.`
+                : 'Đơn đang chờ bạn chuyển khoản. Mở mã QR để quét bằng app ngân hàng.'}
+            </span>
+          </p>
+          <div className="pay-notice-links">
+            <a href={payHref(order.code)} className="btn btn-small">
+              Mở mã QR thanh toán
+            </a>
+          </div>
+        </div>
+      )}
 
       {order.shop_note && (
         <div className="lookup-note">

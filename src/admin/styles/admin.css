@@ -393,7 +393,8 @@ label:focus-within > .qt-file + * , .qt-btn:focus-within, .qt-add-img:focus-with
 .qt-order-cancel-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 
 /* ---------- Màu trạng thái đơn ---------- */
-.qt-orders { --st-cho_xac_nhan: #d98a00; --st-da_xac_nhan: #2f6fdf; --st-da_gui: #1f9d55; --st-cho_duyet_huy: #e8590c; --st-da_huy: #8a8a8a; }
+.qt-orders { --st-cho_thanh_toan: #7c3aed; --st-cho_xac_nhan: #d98a00; --st-da_xac_nhan: #2f6fdf; --st-da_gui: #1f9d55; --st-cho_duyet_huy: #e8590c; --st-da_huy: #8a8a8a; }
+.qt-orders .status-cho_thanh_toan { --st: var(--st-cho_thanh_toan); }
 .qt-orders .status-cho_xac_nhan { --st: var(--st-cho_xac_nhan); }
 .qt-orders .status-da_xac_nhan { --st: var(--st-da_xac_nhan); }
 .qt-orders .status-da_gui { --st: var(--st-da_gui); }
@@ -519,3 +520,14 @@ label:focus-within > .qt-file + * , .qt-btn:focus-within, .qt-add-img:focus-with
 .qt-ship .qt-field { flex: 1 1 220px; margin: 0; }
 .qt-ship.is-shipped { border-style: solid; }
 .qt-ship .qt-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+/* ---------- Thanh toán QR ---------- */
+.qt-pay-settings { padding: 16px 20px; margin-bottom: 16px; }
+.qt-pay-settings summary { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-weight: 700; color: var(--forest); cursor: pointer; }
+.qt-pay-settings form { display: grid; gap: 12px; margin-top: 14px; }
+.qt-pay-settings .qt-btn { justify-self: start; }
+.qt-pay-fields { display: grid; grid-template-columns: 160px minmax(0, 1fr) minmax(0, 1.4fr); gap: 0 14px; }
+.qt-pay-fields .qt-field { margin-bottom: 0; }
+@media (max-width: 700px) { .qt-pay-fields { grid-template-columns: 1fr; gap: 12px; } }
+.qt-order-paywait { padding: 10px 14px; border-radius: 12px; background: #f3e8ff; color: #6d28d9; font-size: .9rem; font-weight: 600; }
+.qt-order-paywait.claimed { background: #e1f5e9; color: #1a8549; }

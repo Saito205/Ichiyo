@@ -13,7 +13,9 @@ const dateTime = (value) =>
 
 // Nút đi tiếp 1 bước (không cần mở ô chọn): Chờ xác nhận → Đã xác nhận.
 // Đã xác nhận → Đã gửi đơn: phải nhập mã vận đơn SPX trước (khung "Gửi đơn" bên dưới).
+// Đơn QR "Chờ thanh toán" → "Đã nhận tiền" (xem app ngân hàng thấy tiền về rồi mới bấm).
 const NEXT_STEP = {
+  cho_thanh_toan: { status: 'da_xac_nhan', label: 'Đã nhận tiền', icon: 'check' },
   cho_xac_nhan: { status: 'da_xac_nhan', label: 'Xác nhận đơn', icon: 'check' },
 }
 
@@ -49,6 +51,100 @@ function ShipBox({ order, busy, onShip }) {
         <AdminIcon name={shipped ? 'check' : 'send'} /> {shipped ? 'Lưu mã' : 'Gửi đơn'}
       </button>
     </form>
+  )
+}
+
+// Tài khoản nhận tiền cho mã QR (lưu trong database, không nằm trong code / repo).
+function PaymentSettings({ call, onNotify }) {
+  const [form, setForm] = useState(null)
+  const [saved, setSaved] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let alive = true
+    call('admin_payment_settings').then(
+      (data) => {
+        if (!alive) return
+        const value = { account_no: data?.account_no || '', account_name: data?.account_name || '' }
+        setForm(value)
+        setSaved(value)
+      },
+      (e) =>
+        alive &&
+        setError(/admin_payment_settings|Database chưa cập nhật/.test(e.message) ? 'Database chưa cập nhật: chạy file supabase/qr-payment.sql trong Supabase.' : e.message),
+    )
+    return () => {
+      alive = false
+    }
+  }, [call])
+
+  const missing = saved && !saved.account_no
+  const save = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    try {
+      await call('admin_save_payment_settings', { p_account_no: form.account_no, p_account_name: form.account_name })
+      const value = {
+        account_no: form.account_no.replace(/\s/g, ''),
+        account_name: form.account_name.trim().replace(/\s+/g, ' ').toUpperCase(),
+      }
+      setForm(value)
+      setSaved(value)
+      onNotify('Đã lưu tài khoản nhận tiền.')
+    } catch (err) {
+      onNotify(`Không lưu được: ${err.message}`, 'error')
+    }
+    setBusy(false)
+  }
+
+  return (
+    <details className="qt-card qt-pay-settings" open={missing || undefined}>
+      <summary>
+        <AdminIcon name="receipt" /> Tài khoản nhận tiền (mã QR)
+        {saved && <span className={`qt-tag ${missing ? 'warn' : ''}`}>{missing ? 'Chưa cài' : `Vietcombank · ${saved.account_no}`}</span>}
+      </summary>
+      {error && <p className="qt-error">{error}</p>}
+      {form && (
+        <form onSubmit={save}>
+          <p className="qt-hint">Khách chọn "Chuyển khoản qua mã QR" sẽ thấy mã VietQR với tài khoản này, số tiền và nội dung là mã đơn.</p>
+          <div className="qt-pay-fields">
+            <label className="qt-field">
+              <span className="qt-label">Ngân hàng</span>
+              <input className="qt-input" value="Vietcombank" disabled />
+            </label>
+            <label className="qt-field">
+              <span className="qt-label">Số tài khoản</span>
+              <input
+                className="qt-input"
+                inputMode="numeric"
+                maxLength={25}
+                value={form.account_no}
+                autoComplete="off"
+                onChange={(e) => setForm({ ...form, account_no: e.target.value })}
+              />
+            </label>
+            <label className="qt-field">
+              <span className="qt-label">Tên chủ tài khoản (viết HOA, không dấu)</span>
+              <input
+                className="qt-input"
+                maxLength={50}
+                value={form.account_name}
+                placeholder="NGUYEN VAN A"
+                autoComplete="off"
+                onChange={(e) => setForm({ ...form, account_name: e.target.value.toUpperCase() })}
+              />
+            </label>
+          </div>
+          <button
+            type="submit"
+            className="qt-btn"
+            disabled={busy || (form.account_no === saved.account_no && form.account_name === saved.account_name)}
+          >
+            {busy ? 'Đang lưu…' : 'Lưu tài khoản'}
+          </button>
+        </form>
+      )}
+    </details>
   )
 }
 
@@ -114,6 +210,14 @@ function OrderCard({ order, priceOf, onStatus, onNote, onShip, onDelete }) {
             </div>
           )}
         </dl>
+
+        {order.status === 'cho_thanh_toan' && (
+          <p className={`qt-order-paywait ${order.paid_claimed_at ? 'claimed' : ''}`}>
+            {order.paid_claimed_at
+              ? `Khách báo đã chuyển khoản lúc ${dateTime(order.paid_claimed_at)}. Kiểm tra app ngân hàng: ${formatPrice(order.total)}, nội dung ${order.code}. Tiền về rồi thì bấm "Đã nhận tiền".`
+              : `Chờ khách chuyển khoản ${formatPrice(order.total)} (nội dung ${order.code}).`}
+          </p>
+        )}
 
         {order.status === 'cho_duyet_huy' && (
           <div className="qt-order-cancel">
@@ -291,7 +395,7 @@ export default function OrdersTab({ products, onNotify }) {
 
   const counts = Object.fromEntries(ORDER_STATUSES.map(([key]) => [key, orders.filter((o) => o.status === key).length]))
   // Cần xử lý: đơn chưa gửi hàng và đơn khách xin hủy.
-  const active = orders.filter((o) => ['cho_xac_nhan', 'da_xac_nhan', 'cho_duyet_huy'].includes(o.status))
+  const active = orders.filter((o) => ['cho_thanh_toan', 'cho_xac_nhan', 'da_xac_nhan', 'cho_duyet_huy'].includes(o.status))
   const byStatus = filter === 'all' ? orders : filter === 'active' ? active : orders.filter((o) => o.status === filter)
   // Tìm theo mã đơn, tên, SĐT, địa chỉ (không dấu). Có chữ tìm thì tìm trong tất cả đơn.
   const keyword = searchText(q)
@@ -306,6 +410,7 @@ export default function OrdersTab({ products, onNotify }) {
 
   return (
     <div className="qt-orders">
+      <PaymentSettings call={call} onNotify={onNotify} />
       <div className="qt-orders-bar">
         <div className="qt-orders-filters" role="group" aria-label="Lọc đơn theo trạng thái">
           {filters.map(([key, label, n]) => (

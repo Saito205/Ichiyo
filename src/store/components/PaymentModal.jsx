@@ -8,7 +8,7 @@ import Icon from './Icon.jsx'
 
 const hints = {
   cod: 'Trả tiền mặt khi nhận hàng. Tiệm duyệt đơn sau khi bạn gửi mã đơn.',
-  qr: 'Quét mã QR để chuyển khoản. Đơn được xác nhận ngay.',
+  qr: 'Hiện mã VietQR (điền sẵn số tiền + mã đơn) ngay sau khi đặt. Tiệm xác nhận đơn khi nhận được tiền.',
 }
 
 // Zalo / Facebook của tiệm (lấy từ Cài đặt → Liên hệ); kênh nào trống thì không hiện.

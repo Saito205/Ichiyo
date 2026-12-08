@@ -4,6 +4,8 @@
 //   cancel_requested  -> tiệm: khách xin hủy đơn
 //   shipped           -> khách: đơn đã gửi, đơn vị vận chuyển + mã vận đơn (gửi lại khi đổi mã)
 //   cancelled         -> khách: đơn đã bị hủy
+//   payment_claimed   -> tiệm: khách báo đã chuyển khoản (đơn QR), kiểm tra app ngân hàng
+//   paid              -> khách: tiệm đã nhận tiền, đơn đã xác nhận
 // An toàn: function không tin dữ liệu gửi vào — tự đọc đơn trong database, kiểm tra trạng thái đúng với sự kiện,
 // và mỗi thông báo chỉ gửi 1 lần (bảng order_email_log). Gọi bừa cũng không gửi được thư lạ hay gửi lặp.
 // Cần đặt secrets (Edge Functions -> Secrets): SMTP_USER (địa chỉ Gmail), SMTP_PASS (mật khẩu ứng dụng 16 ký tự).
@@ -31,6 +33,7 @@ const db = createClient(Deno.env.get('SUPABASE_URL')!, serverKey() as string, {
 })
 
 const STATUS: Record<string, string> = {
+  cho_thanh_toan: 'Chờ thanh toán',
   cho_xac_nhan: 'Chờ xác nhận',
   da_xac_nhan: 'Đã xác nhận',
   da_gui: 'Đã gửi đơn',
@@ -58,6 +61,7 @@ type Order = {
   carrier: string | null
   tracking_code: string | null
   user_id: string | null
+  paid_claimed_at: string | null
   created_at: string
 }
 
@@ -152,7 +156,33 @@ function buildMail(event: string, order: Order, shopEmail: string, customerEmail
       ),
     }
   }
+  if (event === 'payment_claimed') {
+    return {
+      to: shopEmail,
+      subject: `Khách báo đã chuyển khoản đơn ${order.code} – ${money(order.total)}`,
+      html: layout(
+        'Khách báo đã chuyển khoản',
+        `<p>Kiểm tra app ngân hàng: khoản <b>${money(order.total)}</b> với nội dung <b>${esc(order.code)}</b>. ` +
+          `Nếu tiền đã về, bấm <b>Đã nhận tiền</b> ở đơn này trong trang quản trị.</p>` +
+          orderDetails(order, customerEmail) +
+          `<p><a href="${SITE_URL}/#/admin" style="color:#c73a5d">Mở trang quản trị</a></p>`,
+      ),
+    }
+  }
   if (!customerEmail) return null
+  if (event === 'paid') {
+    return {
+      to: customerEmail,
+      subject: `Đơn ${order.code}: tiệm đã nhận tiền`,
+      html: layout(
+        'Đã nhận thanh toán',
+        `<p>Chào ${esc(order.customer_name)}, ${SHOP_NAME} đã nhận <b>${money(order.total)}</b> cho đơn <b>${esc(order.code)}</b>. ` +
+          `Đơn đã được xác nhận, tiệm sẽ gửi hàng sớm nhé.</p>` +
+          orderDetails(order, '') +
+          `<p><a href="${SITE_URL}/#/my-orders" style="color:#c73a5d">Xem đơn hàng của tôi</a></p>`,
+      ),
+    }
+  }
   if (event === 'shipped') {
     return {
       to: customerEmail,
@@ -196,6 +226,8 @@ function eventMatches(event: string, order: Order) {
   if (event === 'cancel_requested') return order.status === 'cho_duyet_huy'
   if (event === 'shipped') return order.status === 'da_gui' && Boolean(order.tracking_code)
   if (event === 'cancelled') return order.status === 'da_huy'
+  if (event === 'payment_claimed') return order.status === 'cho_thanh_toan' && Boolean(order.paid_claimed_at)
+  if (event === 'paid') return order.status === 'da_xac_nhan' && order.payment_method === 'qr'
   return false
 }
 
