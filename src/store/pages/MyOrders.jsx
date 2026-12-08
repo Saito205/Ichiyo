@@ -109,7 +109,7 @@ export default function MyOrders() {
 
   return (
     <section className="wrap lookup-page">
-      <div className="page-heading">
+      <div className="page-heading" data-en="MY ORDERS">
         <h1>Đơn hàng của tôi</h1>
       </div>
       {body}

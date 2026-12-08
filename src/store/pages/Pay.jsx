@@ -38,7 +38,7 @@ export default function Pay() {
 
   return (
     <section className="wrap lookup-page">
-      <div className="page-heading">
+      <div className="page-heading" data-en="PAYMENT">
         <h1>Thanh toán đơn {code}</h1>
       </div>
       {body}

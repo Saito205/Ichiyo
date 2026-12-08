@@ -46,7 +46,7 @@ export function themeVariables(raw) {
 }
 export const themePresets = [
   { name: 'Xanh Ichiyo', colors: defaultTheme },
-  { name: 'Vườn nắng', colors: { ...defaultTheme, primary: '#c93a5f', accent: '#f28c9f', primaryHover: '#a52d4c', background: '#fffefa', soft: '#fffbe3', tint: '#ffe8ec', border: '#f2dce0', heading: '#4a3238', text: '#5e434a', muted: '#826b71', header: '#fffefa', footer: '#4a3238', footerText: '#ffe8ec', danger: '#d9383a', dangerSoft: '#fff0f0' } },
+  { name: 'Vườn nắng', colors: { ...defaultTheme, primary: '#d03c6b', accent: '#ff92b4', primaryHover: '#ab2b53', background: '#fffefa', soft: '#fff5f8', tint: '#ffe4ec', border: '#f7dbe4', heading: '#4a3238', text: '#5e434a', muted: '#826b71', header: '#fffefa', footer: '#fbf59a', footerText: '#4a3238', danger: '#d9383a', dangerSoft: '#fff0f0' } },
   { name: 'Hồng', colors: { ...defaultTheme, primary: '#b33470', accent: '#d75593', primaryHover: '#81204f', heading: '#542239', text: '#442b37', muted: '#806471', soft: '#fff5f9', tint: '#fce0ed', border: '#edc8da', footer: '#542239', footerText: '#ffe6f2' } },
   { name: 'Xanh dương', colors: { ...defaultTheme, primary: '#2563eb', accent: '#3b82f6', primaryHover: '#1e40af', heading: '#172f60', text: '#23334e', muted: '#5f718e', soft: '#f3f7ff', tint: '#dbeafe', border: '#cbdcf7', footer: '#172f60', footerText: '#dbeafe' } },
   { name: 'Tím', colors: { ...defaultTheme, primary: '#7c3aed', accent: '#a168ef', primaryHover: '#5b21b6', heading: '#39215e', text: '#362d43', muted: '#796787', soft: '#faf5ff', tint: '#ede0ff', border: '#e0cfef', footer: '#39215e', footerText: '#efe1ff' } },

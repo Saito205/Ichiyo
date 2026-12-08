@@ -1,6 +1,8 @@
 import { site } from '../../shared/content.js'
 import { safeUrl } from '../../shared/url.js'
+import { Bush } from './Garden.jsx'
 import Icon from './Icon.jsx'
+import ProductImage from './ProductImage.jsx'
 
 // [khóa trong site.contact, icon, tạo đường link, chữ hiển thị]
 const links = [
@@ -22,7 +24,13 @@ export default function Footer() {
 
   return (
     <footer className="site-footer">
+      <Bush className="footer-bush l" />
+      <Bush className="footer-bush r" />
       <div className="wrap">
+        <div className="footer-brand">
+          {site.logo ? <ProductImage src={site.logo} alt={site.name || 'Ichiyo'} sizes="200px" /> : <strong>{site.name || 'Ichiyo'}</strong>}
+          <span aria-hidden="true">CUTE PACKING STATION</span>
+        </div>
         {(items.length > 0 || c.address) && (
           <ul className="contacts">
             {items.map((item) => (

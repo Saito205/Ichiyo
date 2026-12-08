@@ -34,7 +34,7 @@ export default function OrderLookup() {
 
   return (
     <section className="wrap lookup-page">
-      <div className="page-heading">
+      <div className="page-heading" data-en="ORDER TRACKING">
         <h1>Tra cứu đơn hàng</h1>
         <p className="page-intro">Nhập mã đơn và số điện thoại bạn đã dùng khi đặt hàng.</p>
       </div>

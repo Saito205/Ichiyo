@@ -31,7 +31,7 @@ function useNavBubble(activeIndex) {
     let frame = 0
     // Bong bóng nằm đúng sau vòng tròn icon (không che nhãn chữ bên dưới).
     const place = () => {
-      const icon = nav.querySelectorAll('.nav-item')[activeIndex]?.querySelector('.nav-icon')
+      const icon = nav.querySelectorAll('.nav-item')[activeIndex]
       if (!icon) return
       const box = nav.getBoundingClientRect()
       const r = icon.getBoundingClientRect()

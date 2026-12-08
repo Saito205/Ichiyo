@@ -140,7 +140,7 @@ export default function Cart({ onOpen }) {
 
   return (
     <section className="wrap cart-page">
-      <div className="page-heading">
+      <div className="page-heading" data-en="MY CART">
         <h1>Giỏ hàng</h1>
         <p className="page-intro">
           {ordersEnabled

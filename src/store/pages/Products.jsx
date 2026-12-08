@@ -40,7 +40,7 @@ export default function Products({ onOpen }) {
 
   return (
     <section className="wrap products-page">
-      <div className="page-heading">
+      <div className="page-heading" data-en="ALL PRODUCTS">
         <h1>Tất cả sản phẩm</h1>
         <p className="page-intro">Tìm theo tên, lọc theo danh mục hoặc sắp xếp theo giá.</p>
       </div>

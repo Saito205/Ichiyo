@@ -403,7 +403,7 @@ export default function Account() {
 
   return (
     <section className="wrap account-page">
-      <div className="page-heading">
+      <div className="page-heading" data-en="MY ACCOUNT">
         <h1>Tài khoản của tôi</h1>
       </div>
       {status === 'user' && (
