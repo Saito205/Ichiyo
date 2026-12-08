@@ -54,7 +54,7 @@ export default function ForgotPassword() {
   }
 
   return (
-    <AuthShell
+    <AuthShell hi="Oops!" back="#/login"
       title="Quên mật khẩu"
       intro="Nhập email đăng nhập để nhận mã 6 số đặt lại mật khẩu."
       footer={

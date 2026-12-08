@@ -21,11 +21,11 @@ export default function ChangeEmail() {
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
 
-  if (!accountsEnabled) return <AuthShell title="Đổi email">Tiệm chưa mở chức năng tài khoản.</AuthShell>
-  if (status === 'loading') return <AuthShell title="Đổi email">Đang tải…</AuthShell>
+  if (!accountsEnabled) return <AuthShell back="#/account" title="Đổi email">Tiệm chưa mở chức năng tài khoản.</AuthShell>
+  if (status === 'loading') return <AuthShell back="#/account" title="Đổi email">Đang tải…</AuthShell>
   if (done) {
     return (
-      <AuthShell title="Đã đổi email" intro={`Từ giờ bạn đăng nhập bằng ${user?.email || email.trim().toLowerCase()}.`}>
+      <AuthShell back="#/account" title="Đã đổi email" intro={`Từ giờ bạn đăng nhập bằng ${user?.email || email.trim().toLowerCase()}.`}>
         <a href="#/account" className="btn auth-submit">
           Về trang tài khoản
         </a>
@@ -34,7 +34,7 @@ export default function ChangeEmail() {
   }
   if (status !== 'user') {
     return (
-      <AuthShell title="Đổi email" intro="Bạn cần đăng nhập để đổi email.">
+      <AuthShell back="#/account" title="Đổi email" intro="Bạn cần đăng nhập để đổi email.">
         <a href="#/login" className="btn auth-submit">
           Đăng nhập
         </a>
@@ -46,7 +46,7 @@ export default function ChangeEmail() {
 
   if (step === 2) {
     return (
-      <AuthShell title="Xác nhận email mới" intro="Nhập mã xác nhận để hoàn tất đổi email.">
+      <AuthShell back="#/account" title="Xác nhận email mới" intro="Nhập mã xác nhận để hoàn tất đổi email.">
         <OtpVerify
           email={next}
           verify={(code) => verifyEmailChange(next, code)}
@@ -76,7 +76,7 @@ export default function ChangeEmail() {
   }
 
   return (
-    <AuthShell
+    <AuthShell back="#/account"
       title="Đổi email"
       intro={`Email hiện tại: ${user.email}. Tiệm sẽ gửi mã xác nhận 6 số tới email mới.`}
       footer={<a href="#/account">Quay lại trang tài khoản</a>}

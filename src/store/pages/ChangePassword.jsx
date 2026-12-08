@@ -12,11 +12,11 @@ export default function ChangePassword() {
   const [done, setDone] = useState(false)
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }))
 
-  if (!accountsEnabled) return <AuthShell title="Đổi mật khẩu">Tiệm chưa mở chức năng tài khoản.</AuthShell>
-  if (status === 'loading') return <AuthShell title="Đổi mật khẩu">Đang tải…</AuthShell>
+  if (!accountsEnabled) return <AuthShell back="#/account" title="Đổi mật khẩu">Tiệm chưa mở chức năng tài khoản.</AuthShell>
+  if (status === 'loading') return <AuthShell back="#/account" title="Đổi mật khẩu">Đang tải…</AuthShell>
   if (done) {
     return (
-      <AuthShell title="Đã đổi mật khẩu" intro="Lần đăng nhập sau bạn dùng mật khẩu mới nhé.">
+      <AuthShell back="#/account" title="Đã đổi mật khẩu" intro="Lần đăng nhập sau bạn dùng mật khẩu mới nhé.">
         <a href="#/account" className="btn auth-submit">
           Về trang tài khoản
         </a>
@@ -25,7 +25,7 @@ export default function ChangePassword() {
   }
   if (status !== 'user') {
     return (
-      <AuthShell title="Đổi mật khẩu" intro="Bạn cần đăng nhập để đổi mật khẩu. Quên mật khẩu thì đặt lại qua email.">
+      <AuthShell back="#/account" title="Đổi mật khẩu" intro="Bạn cần đăng nhập để đổi mật khẩu. Quên mật khẩu thì đặt lại qua email.">
         <a href="#/login" className="btn auth-submit">
           Đăng nhập
         </a>
@@ -56,7 +56,7 @@ export default function ChangePassword() {
   }
 
   return (
-    <AuthShell
+    <AuthShell back="#/account"
       title="Đổi mật khẩu"
       intro="Mật khẩu mới cần ít nhất 8 ký tự, có cả chữ và số."
       footer={
