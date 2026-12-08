@@ -84,19 +84,19 @@ function Stem({ x, h, lean = 0, color = '#8ccf96', top, className = '' }) {
 export function AuthScene() {
   return (
     <svg className="auth-scene" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <circle cx="38" cy="28" r="58" fill="#c8f1e8" />
-      <circle cx="372" cy="40" r="44" fill="#fdf6b2" />
+      <circle cx="38" cy="28" r="58" fill="#9ae1de" />
+      <circle cx="372" cy="40" r="44" fill="#fbfb99" />
       <circle cx="300" cy="150" r="70" fill="#fff3a8" opacity=".8" />
       <circle cx="120" cy="170" r="60" fill="#d9f6c8" opacity=".8" />
       <CrossFlower x={62} y={54} size={30} petal="#9ae1de" center="#ff92b4" className="bob" />
       <CrossFlower x={338} y={70} size={34} petal="#ff92b4" center="#9ae1de" className="bob late" />
-      <Stem x={36} h={118} lean={8} top={<circle cx="44" cy="82" r="9" fill="#f2a05c" />} />
-      <Stem x={92} h={92} lean={-6} color="#a7dca0" top={<g transform="translate(86 108)"><circle r="11" fill="#ff92b4" /><circle r="4" fill="#fbf59a" /></g>} className="late" />
+      <Stem x={36} h={118} lean={8} top={<circle cx="44" cy="82" r="9" fill="#f2aa5c" />} />
+      <Stem x={92} h={92} lean={-6} color="#a7dca0" top={<g transform="translate(86 108)"><circle r="11" fill="#ff92b4" /><circle r="4" fill="#fbfb99" /></g>} className="late" />
       <Stem x={300} h={104} lean={10} color="#a7dca0" top={<g transform="translate(310 96)"><circle r="8" fill="#edafef" /><circle cx="-10" cy="6" r="5" fill="#edafef" /><circle cx="9" cy="8" r="5" fill="#edafef" /></g>} />
-      <Stem x={360} h={80} lean={-8} top={<circle cx="352" cy="120" r="8" fill="#fff" stroke="#f2a05c" strokeWidth="3" />} className="late" />
+      <Stem x={360} h={80} lean={-8} top={<circle cx="352" cy="120" r="8" fill="#fff" stroke="#f2aa5c" strokeWidth="3" />} className="late" />
       <g className="twinkle"><path d="M180 30c.6 5 3 7.6 9 9-6 1-8.4 4-9 9-.6-5-3-8-9-9 6-1.4 8.4-4 9-9Z" fill="#ff92b4" /></g>
-      <g className="twinkle late"><path d="M240 58c.5 4 2.4 6 7 7-4.6.8-6.5 3-7 7-.5-4-2.4-6.2-7-7 4.6-1 6.5-3 7-7Z" fill="#11b5a0" /></g>
-      <g className="twinkle"><path d="M140 24c.4 3 1.8 4.6 5 5.2-3.2.6-4.6 2.2-5 5.2-.4-3-1.8-4.6-5-5.2 3.2-.6 4.6-2.2 5-5.2Z" fill="#f2a05c" /></g>
+      <g className="twinkle late"><path d="M240 58c.5 4 2.4 6 7 7-4.6.8-6.5 3-7 7-.5-4-2.4-6.2-7-7 4.6-1 6.5-3 7-7Z" fill="#11bd9a" /></g>
+      <g className="twinkle"><path d="M140 24c.4 3 1.8 4.6 5 5.2-3.2.6-4.6 2.2-5 5.2-.4-3-1.8-4.6-5-5.2 3.2-.6 4.6-2.2 5-5.2Z" fill="#f2aa5c" /></g>
       <path d="M0 200 C 30 176, 60 182, 84 192 C 110 170, 150 176, 170 194 C 200 182, 220 186, 236 196 C 262 172, 300 176, 320 192 C 346 178, 380 182, 400 192 L400 200Z" fill="#bef7a4" />
     </svg>
   )

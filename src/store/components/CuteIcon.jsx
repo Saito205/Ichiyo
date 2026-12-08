@@ -1,10 +1,10 @@
 // Bộ icon pastel hai màu (tự vẽ, theo phong cách "vườn nắng") cho thanh điều hướng và menu tài khoản.
 // Màu cố định trong hình nên luôn tươi, không theo màu chữ. Dùng: <CuteIcon name="home" size={28} />
-const PINK = '#ff7fa8'
+const PINK = '#ff92b4'
 const PINK_SOFT = '#ffd6e2'
-const MINT = '#5cc9bd'
-const MINT_SOFT = '#d8f5f1'
-const ORANGE = '#f2a05c'
+const MINT = '#11bd9a'
+const MINT_SOFT = '#dcf6f4'
+const ORANGE = '#f2aa5c'
 const ORANGE_SOFT = '#ffe6cc'
 const GREEN = '#7cc98a'
 const SUN = '#fbd24e'
@@ -23,7 +23,7 @@ const shapes = {
   products: (
     <>
       <path d="M12 14.5V21" {...line} stroke={GREEN} strokeWidth="1.9" />
-      <path d="M12 18.6c1.6-2.5 3.9-3.1 5.6-2.5-.6 2.1-2.9 3.4-5.6 2.5Z" fill="#a8e49a" />
+      <path d="M12 18.6c1.6-2.5 3.9-3.1 5.6-2.5-.6 2.1-2.9 3.4-5.6 2.5Z" fill="#bef7a4" />
       {[[12, 5.6], [16.2, 9.6], [12, 13.6], [7.8, 9.6]].map(([cx, cy]) => (
         <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="3" fill={PINK_SOFT} stroke={PINK} strokeWidth="1.5" />
       ))}
@@ -33,7 +33,7 @@ const shapes = {
   // Cuốn sách mở hai tông hồng, dải đánh dấu cam
   guide: (
     <>
-      <path d="M2.8 5.6c3.1-1 6.1-.5 9.2 1.6v13.2c-3.1-2.1-6.1-2.5-9.2-1.6Z" fill="#ff9ec0" />
+      <path d="M2.8 5.6c3.1-1 6.1-.5 9.2 1.6v13.2c-3.1-2.1-6.1-2.5-9.2-1.6Z" fill="#ff92b4" />
       <path d="M21.2 5.6c-3.1-1-6.1-.5-9.2 1.6v13.2c3.1-2.1 6.1-2.5 9.2-1.6Z" fill="#ffc6d9" />
       <path d="M15.4 4.3v5.2l1.4-1 1.4 1V4.6" fill={ORANGE} />
     </>
@@ -42,7 +42,7 @@ const shapes = {
   cart: (
     <>
       <path d="M5 8.2h14l-1 12.2a1.5 1.5 0 0 1-1.5 1.4h-9A1.5 1.5 0 0 1 6 20.4Z" fill={MINT_SOFT} stroke={MINT} strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M12.6 13.2h6l-.6 7.2a1.5 1.5 0 0 1-1.5 1.4h-3.9Z" fill="#ff9ec0" />
+      <path d="M12.6 13.2h6l-.6 7.2a1.5 1.5 0 0 1-1.5 1.4h-3.9Z" fill="#ff92b4" />
       <path d="M9 8.2V6.7a3 3 0 0 1 6 0v1.5" {...line} stroke={MINT} />
     </>
   ),
@@ -69,11 +69,11 @@ const shapes = {
   user: (
     <>
       <circle cx="12" cy="12" r="8.8" fill="#d2f5c2" stroke={GREEN} strokeWidth="1.6" />
-      <circle cx="9.3" cy="11" r="1.15" fill="#4a3238" />
-      <circle cx="14.7" cy="11" r="1.15" fill="#4a3238" />
-      <path d="M10.1 14.1c1.1 1 2.7 1 3.8 0" {...line} stroke="#4a3238" strokeWidth="1.4" />
-      <circle cx="7.5" cy="13.6" r="1.2" fill="#ff9ec0" />
-      <circle cx="16.5" cy="13.6" r="1.2" fill="#ff9ec0" />
+      <circle cx="9.3" cy="11" r="1.15" fill="#576771" />
+      <circle cx="14.7" cy="11" r="1.15" fill="#576771" />
+      <path d="M10.1 14.1c1.1 1 2.7 1 3.8 0" {...line} stroke="#576771" strokeWidth="1.4" />
+      <circle cx="7.5" cy="13.6" r="1.2" fill="#ff92b4" />
+      <circle cx="16.5" cy="13.6" r="1.2" fill="#ff92b4" />
     </>
   ),
   // Bánh răng cam, nhụy hồng
@@ -83,7 +83,7 @@ const shapes = {
         d="M12 3.4l1.6 1.9 2.4-.6.7 2.4 2.4.7-.6 2.4 1.9 1.6-1.9 1.6.6 2.4-2.4.7-.7 2.4-2.4-.6L12 20.6l-1.6-1.9-2.4.6-.7-2.4-2.4-.7.6-2.4L3.4 12l1.9-1.6-.6-2.4 2.4-.7.7-2.4 2.4.6Z"
         fill="#fff1df" stroke={ORANGE} strokeWidth="1.5" strokeLinejoin="round"
       />
-      <circle cx="12" cy="12" r="3" fill="#ff9ec0" />
+      <circle cx="12" cy="12" r="3" fill="#ff92b4" />
     </>
   ),
   // Cửa bạc hà + mũi tên hồng đi ra
