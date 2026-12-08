@@ -195,13 +195,24 @@ export async function resendSignupCode(email) {
 
 // Nhập mã xác nhận đăng ký. password: mật khẩu khách vừa đặt (khi đăng ký lại một tài khoản bỏ dở,
 // Supabase giữ mật khẩu cũ nên đặt lại cho khớp; trùng mật khẩu cũ thì bỏ qua).
-export async function verifySignupCode(email, code, password) {
+// info: { fullName, phone } nhập lúc đăng ký -> tạo hồ sơ ngay sau khi xác nhận (lỗi thì khách tự thêm sau ở trang Tài khoản).
+export async function verifySignupCode(email, code, password, info) {
   const supabase = await start()
-  const { error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code, type: 'email' })
+  const { data, error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code, type: 'email' })
   if (error) throw authError(error)
   if (password) {
     const { error: pwError } = await supabase.auth.updateUser({ password })
     if (pwError && !/should be different/i.test(pwError.message || '')) throw authError(pwError)
+  }
+  const user = data?.user
+  if (user && info?.fullName) {
+    const { error: profileError } = await supabase
+      .from('profiles')
+      .insert({ id: user.id, full_name: collapseSpaces(info.fullName), phone: cleanPhone(info.phone) })
+    if (!profileError) {
+      await new Promise((resolve) => setTimeout(resolve, 0)) // đợi phiên mới được ghi vào state
+      if (state.user?.id === user.id) await loadProfile(supabase, user)
+    }
   }
 }
 
@@ -242,7 +253,7 @@ async function verifyPassword(supabase, password) {
   }
 }
 
-// Đổi email đăng nhập. Trả về true nếu Supabase còn chờ khách bấm link xác nhận trong email.
+// Đổi email đăng nhập. Trả về true nếu Supabase còn chờ khách nhập mã OTP gửi tới email mới.
 export async function changeEmail(email, password) {
   const supabase = await signedInClient()
   const next = email.trim().toLowerCase()
@@ -253,6 +264,24 @@ export async function changeEmail(email, password) {
   if (error) throw authError(error)
   if (data?.user) setState({ user: data.user })
   return data?.user?.email !== next
+}
+
+// Nhập mã OTP gửi tới email mới để hoàn tất đổi email.
+export async function verifyEmailChange(email, code) {
+  const supabase = await signedInClient()
+  const { data, error } = await supabase.auth.verifyOtp({
+    email: email.trim().toLowerCase(),
+    token: code,
+    type: 'email_change',
+  })
+  if (error) throw authError(error)
+  if (data?.user) setState({ user: data.user })
+}
+
+export async function resendEmailChange(email) {
+  const supabase = await signedInClient()
+  const { error } = await supabase.auth.resend({ type: 'email_change', email: email.trim().toLowerCase() })
+  if (error) throw authError(error)
 }
 
 // Đổi mật khẩu khi đang đăng nhập (cần mật khẩu hiện tại).

@@ -3,11 +3,9 @@ import { addressProblem, emptyAddress } from '../../shared/address.js'
 import {
   accountsEnabled,
   addressValue,
-  changeEmail,
   collapseSpaces,
   deleteAddress,
   fullAddress,
-  isValidEmail,
   nameProblem,
   phoneAvailable,
   phoneProblem,
@@ -19,7 +17,6 @@ import {
 import { cleanPhone } from '../../shared/orders.js'
 import AddressPicker from '../components/AddressPicker.jsx'
 import Icon from '../components/Icon.jsx'
-import PasswordInput from '../components/PasswordInput.jsx'
 
 const MAX_ADDRESSES = 10
 
@@ -146,56 +143,8 @@ function ProfileCard({ profile }) {
   )
 }
 
-// ---------- Bảo mật: đổi email / mật khẩu (đều cần nhập mật khẩu hiện tại) ----------
-function EmailForm({ user, onDone }) {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const { busy, error, setError, run } = useTask()
-  const submit = async (e) => {
-    e.preventDefault()
-    if (!isValidEmail(email)) return setError('Email chưa đúng định dạng (ví dụ: ten@gmail.com).')
-    if (!password) return setError('Hãy nhập mật khẩu hiện tại để xác nhận.')
-    let pending = false
-    if (await run(async () => (pending = await changeEmail(email, password)))) {
-      onDone(
-        pending
-          ? `Đã gửi email xác nhận tới ${email.trim()}. Bạn bấm link trong email để hoàn tất đổi email.`
-          : 'Đã đổi email đăng nhập.',
-      )
-    }
-  }
-  return (
-    <form className="account-form" onSubmit={submit} noValidate>
-      <p className="account-muted">Email hiện tại: {user.email}</p>
-      <label className="order-field">
-        <span>Email mới</span>
-        <input type="email" autoComplete="email" inputMode="email" maxLength={120} value={email} onChange={(e) => setEmail(e.target.value)} />
-      </label>
-      <PasswordInput label="Mật khẩu hiện tại" value={password} onChange={setPassword} />
-      {error && (
-        <p className="order-error" role="alert">
-          {error}
-        </p>
-      )}
-      <div className="account-actions">
-        <button type="button" className="btn btn-outline" disabled={busy} onClick={() => onDone('')}>
-          Hủy
-        </button>
-        <button type="submit" className="btn" disabled={busy}>
-          {busy ? 'Đang lưu…' : 'Đổi email'}
-        </button>
-      </div>
-    </form>
-  )
-}
-
+// ---------- Bảo mật: đổi email / mật khẩu ở trang riêng (#/change-email, #/change-password) ----------
 function SecurityCard({ user }) {
-  const [editing, setEditing] = useState(false) // đang đổi email
-  const [saved, setSaved] = useState('')
-  const done = (text) => {
-    setEditing(false)
-    setSaved(text)
-  }
   return (
     <section className="account-card">
       <div className="account-card-head">
@@ -204,42 +153,26 @@ function SecurityCard({ user }) {
           <p>Bạn đăng nhập bằng email và mật khẩu.</p>
         </div>
       </div>
-      {editing ? (
-        <EmailForm user={user} onDone={done} />
-      ) : (
-        <dl className="security-list">
-          <div className="security-row">
-            <div>
-              <dt>Email đăng nhập</dt>
-              <dd>{user.email}</dd>
-            </div>
-            <button
-              type="button"
-              className="btn btn-outline btn-small"
-              onClick={() => {
-                setSaved('')
-                setEditing(true)
-              }}
-            >
-              <Icon name="edit" size={16} /> Đổi email
-            </button>
+      <dl className="security-list">
+        <div className="security-row">
+          <div>
+            <dt>Email đăng nhập</dt>
+            <dd>{user.email}</dd>
           </div>
-          <div className="security-row">
-            <div>
-              <dt>Mật khẩu</dt>
-              <dd>••••••••</dd>
-            </div>
-            <a href="#/change-password" className="btn btn-outline btn-small">
-              <Icon name="edit" size={16} /> Đổi mật khẩu
-            </a>
+          <a href="#/change-email" className="btn btn-outline btn-small">
+            <Icon name="edit" size={16} /> Đổi email
+          </a>
+        </div>
+        <div className="security-row">
+          <div>
+            <dt>Mật khẩu</dt>
+            <dd>••••••••</dd>
           </div>
-        </dl>
-      )}
-      {saved && !editing && (
-        <p className="account-saved" role="status">
-          <Icon name="check" size={16} /> {saved}
-        </p>
-      )}
+          <a href="#/change-password" className="btn btn-outline btn-small">
+            <Icon name="edit" size={16} /> Đổi mật khẩu
+          </a>
+        </div>
+      </dl>
     </section>
   )
 }

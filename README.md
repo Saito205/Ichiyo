@@ -59,9 +59,10 @@ Sản phẩm vẫn nằm trong repo; chỉ **đơn hàng** (có thông tin cá n
 6. Vào Quản trị → tab **Đơn hàng** → đăng nhập bằng tài khoản vừa tạo.
 
 ### 5. Tài khoản khách hàng
-Khách đăng ký 2 bước: email + mật khẩu → nhập **mã OTP 6 số** gửi về email (gửi lại được sau mỗi 60 giây).
-Họ tên, SĐT, địa chỉ khách tự thêm ở trang Tài khoản hoặc điền khi đặt hàng. Đăng nhập **chỉ bằng email**.
-Trang Tài khoản: sửa họ tên / SĐT, đổi email, đổi mật khẩu (cần mật khẩu hiện tại), sổ **thông tin giao hàng**
+Khách đăng ký 3 bước: email + mật khẩu → họ tên + SĐT → nhập **mã OTP 6 số** gửi về email (gửi lại được sau mỗi 60 giây).
+Địa chỉ khách tự thêm ở trang Tài khoản hoặc điền khi đặt hàng. Đăng nhập **chỉ bằng email**.
+Trang Tài khoản: sửa họ tên / SĐT, đổi email (`#/change-email`: email mới + mật khẩu hiện tại → OTP gửi tới email mới),
+đổi mật khẩu (`#/change-password`, cần mật khẩu hiện tại), sổ **thông tin giao hàng**
 (mỗi mục gồm tên + SĐT người nhận + địa chỉ, tối đa 10). Quên mật khẩu: `#/forgot-password` → nhập email
 → nhập mã OTP gửi về email → đặt mật khẩu mới (tài khoản quản lý không đặt lại ở đây).
 Mật khẩu do Supabase Auth băm bằng **bcrypt** (web không bao giờ thấy / lưu mật khẩu).
@@ -81,7 +82,8 @@ Mật khẩu do Supabase Auth băm bằng **bcrypt** (web không bao giờ thấ
    Redirect URLs: `https://ichiyo.pages.dev/**`, `https://saito205.github.io/**`, `http://localhost:5173/**`.
    Email mặc định của Supabase chỉ gửi tới thành viên project và giới hạn vài thư / giờ → để khách thật nhận được
    thư, vào Authentication → **SMTP Settings** cài SMTP riêng (Gmail app password, Resend, Brevo…).
-   Authentication → **Emails → Templates**: mẫu **Confirm signup** và **Reset Password** phải có `{{ .Token }}` (mã 6 số).
+   Authentication → **Emails → Templates**: mẫu **Confirm signup**, **Reset Password** và **Change Email Address** phải có
+   `{{ .Token }}` (mã 6 số). Tắt **Secure email change** (Sign In / Providers → Email) để chỉ cần mã gửi tới email mới.
 4. Danh sách tỉnh / huyện / xã nằm ở `public/data/vn-address-new.json` (2 cấp, từ 1/7/2025) và `vn-address-old.json` (3 cấp).
 
 Workflow `.github/workflows/supabase-keepalive.yml` gọi Supabase mỗi 3 ngày để project miễn phí không bị tạm dừng.

@@ -183,3 +183,7 @@
 @keyframes otp-pop { from { scale: .4; opacity: 0; } to { scale: 1; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .otp-wrong .otp-boxes, .otp-box svg { animation: none; } }
 .account-empty-note { color: var(--muted); font-size: .92rem; line-height: 1.6; }
+.auth-steps.three { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 480px) {
+  .auth-steps.three li { flex-direction: column; gap: 6px; padding: 10px 6px; font-size: .78rem; text-align: center; }
+}
