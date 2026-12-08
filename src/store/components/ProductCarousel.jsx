@@ -7,7 +7,8 @@ const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n))
 
 // Vị trí 3D của một thẻ theo khoảng cách d tới thẻ ở giữa (d là số thực, thay đổi liên tục khi kéo).
 // d = 0: thẻ giữa, nổi lên phía trước. d = ±1: thẻ sát bên, xoay vào trong và lùi ra sau.
-function place(d, { near, far }) {
+// reach: số thẻ hiện mỗi bên (màn rộng hiện nhiều hơn cho đỡ trống).
+function place(d, { near, far, reach }) {
   const abs = Math.abs(d)
   const dir = Math.sign(d)
   const x = dir * (abs <= 1 ? abs * near : near + (abs - 1) * far)
@@ -15,7 +16,7 @@ function place(d, { near, far }) {
   const depth = -Math.min(abs, 2) * 150
   const scale = 1 - Math.min(abs, 2) * 0.1
   const lift = -(1 - Math.min(abs, 1)) * 18
-  const opacity = abs <= 1 ? 1 - abs * 0.2 : Math.max(0, 0.8 - (abs - 1) * 0.53)
+  const opacity = abs <= 1 ? 1 - abs * 0.2 : Math.max(0, 0.8 - ((abs - 1) * 0.8) / (reach - 0.4))
   return {
     transform: `translate3d(${x}px, ${lift}px, ${depth}px) rotateY(${rotate}deg) scale(${scale})`,
     opacity,
@@ -45,14 +46,25 @@ export default function ProductCarousel({ products, onOpen }) {
   }, [empty])
 
   const compact = width < 640
+  const wide = width >= 1100
   const cardW = Math.round(clamp(width * (compact ? 0.6 : 0.3), 200, 330))
   const cardH = Math.round(cardW * 1.3)
   const metrics = {
     near: cardW * (compact ? 0.64 : 0.78),
-    far: cardW * (compact ? 0.3 : 0.42),
+    far: cardW * (compact ? 0.3 : wide ? 0.62 : 0.42),
+    reach: wide ? 3 : 2,
+  }
+  // Đủ nhiều món thì cho chạy vòng: hai bên thẻ giữa luôn có thẻ, hết danh sách quay lại đầu.
+  const loop = count >= 5
+  // Khoảng cách từ thẻ i tới thẻ giữa; khi chạy vòng thì lấy đường ngắn nhất quanh vòng.
+  const offset = (i) => {
+    const d = i - active
+    if (!loop) return d
+    const m = (((d % count) + count) % count)
+    return m > count / 2 ? m - count : m
   }
 
-  const go = (next) => setIndex(clamp(next, 0, count - 1))
+  const go = (next) => setIndex(loop ? ((next % count) + count) % count : clamp(next, 0, count - 1))
 
   const handlePointerDown = (e) => {
     if (count < 2 || (e.pointerType === 'mouse' && e.button !== 0)) return
@@ -81,7 +93,7 @@ export default function ProductCarousel({ products, onOpen }) {
     g.lastX = e.clientX
     g.lastT = e.timeStamp
     // Kéo quá hai đầu danh sách thì "nặng tay" hơn như dây thun.
-    const atEdge = (active === 0 && dx > 0) || (active === count - 1 && dx < 0)
+    const atEdge = !loop && ((active === 0 && dx > 0) || (active === count - 1 && dx < 0))
     setDragX(atEdge ? dx * 0.35 : dx)
   }
 
@@ -111,10 +123,10 @@ export default function ProductCarousel({ products, onOpen }) {
       go(active + 1)
     } else if (e.key === 'Home') {
       e.preventDefault()
-      go(0)
+      setIndex(0)
     } else if (e.key === 'End') {
       e.preventDefault()
-      go(count - 1)
+      setIndex(count - 1)
     }
   }
 
@@ -158,17 +170,23 @@ export default function ProductCarousel({ products, onOpen }) {
             onPointerCancel={handlePointerEnd}
           >
             {products.map((p, i) => {
-              const d = i - active + dragX / metrics.near
+              const d = offset(i) + dragX / metrics.near
               const abs = Math.abs(d)
               const isActive = i === active
-              const hidden = abs >= 2.6
+              const hidden = abs >= metrics.reach + 0.6
+              // Thẻ vòng từ mép này sang mép kia: đổi chỗ ngay, không bay ngang qua màn hình.
+              const jump = loop && Math.abs(offset(i)) > count / 2 - 1.5
               const price = priceRangeLabel(p)
               return (
                 <button
                   key={p.slug}
                   type="button"
                   className={`cf-card ${isActive ? 'is-active' : ''}`}
-                  style={{ ...place(d, metrics), pointerEvents: hidden ? 'none' : undefined }}
+                  style={{
+                    ...place(d, metrics),
+                    pointerEvents: hidden ? 'none' : undefined,
+                    transition: jump ? 'none' : undefined,
+                  }}
                   tabIndex={isActive ? 0 : -1}
                   aria-hidden={hidden || undefined}
                   aria-current={isActive || undefined}
@@ -195,7 +213,7 @@ export default function ProductCarousel({ products, onOpen }) {
               type="button"
               className="cf-nav"
               aria-label="Sản phẩm trước"
-              disabled={active === 0}
+              disabled={!loop && active === 0}
               onClick={() => go(active - 1)}
             >
               <Icon name="left" />
@@ -220,7 +238,7 @@ export default function ProductCarousel({ products, onOpen }) {
               type="button"
               className="cf-nav"
               aria-label="Sản phẩm tiếp theo"
-              disabled={active === count - 1}
+              disabled={!loop && active === count - 1}
               onClick={() => go(active + 1)}
             >
               <Icon name="right" />

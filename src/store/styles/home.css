@@ -34,7 +34,7 @@
 
 /* ---------- Carousel 3D (kính mờ, thẻ giữa nổi lên) ---------- */
 .cf-stage {
-  position: relative; overflow: hidden; margin-top: 8px;
+  position: relative; overflow: hidden; margin-top: 8px; isolation: isolate;
   border: 1px solid var(--line); border-radius: 36px;
   background: var(--mist);
 }
