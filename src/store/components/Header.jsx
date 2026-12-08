@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { useAuth } from '../../shared/auth.js'
 import { site } from '../../shared/content.js'
 import { CART_ADDED, useCart } from '../cart.js'
 import { routes } from '../routes.js'
@@ -95,24 +94,13 @@ function useCartShake(selector = '.nav-icon') {
 }
 
 // ---------- Thanh điều hướng dưới cùng (điện thoại) ----------
-// 5 mục cố định; vạch mỏng phía trên chạy tới mục đang mở. Màn hình lớn dùng thanh trên cùng.
-const ORDER_PAGES = ['my-orders', 'order', 'pay']
-
+// Vạch mỏng phía trên chạy tới mục đang mở. Màn hình lớn dùng thanh trên cùng.
 function BottomNav({ page }) {
-  const { status } = useAuth()
-  const signedIn = status === 'user'
-  // Giỏ hàng ở góc trên bên phải, tài khoản ở góc trên bên trái (xem Header) nên thanh dưới chỉ còn 4 mục.
+  // Giỏ hàng ở góc trên bên phải, tài khoản ở góc trên bên trái (xem Header) nên thanh dưới chỉ còn 3 mục (đơn hàng nằm trong ngăn kéo tài khoản).
   const items = [
     { key: 'home', href: '#/', label: 'Trang chủ', icon: 'home', on: page === 'home' },
     { key: 'products', href: '#/products', label: 'Sản phẩm', icon: 'products', on: page === 'products' },
     { key: 'guide', href: '#/guide', label: 'Hướng dẫn', icon: 'guide', on: page === 'guide' },
-    {
-      key: 'orders',
-      href: signedIn ? '#/my-orders' : '#/order',
-      label: 'Đơn hàng',
-      icon: 'orders',
-      on: ORDER_PAGES.includes(page),
-    },
   ]
   const active = items.findIndex((i) => i.on)
   return (

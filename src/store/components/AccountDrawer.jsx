@@ -3,10 +3,11 @@ import { createPortal } from 'react-dom'
 import { accountsEnabled, initialOf, signOut, useAuth } from '../../shared/auth.js'
 import { goHome } from '../routes.js'
 import CuteIcon from './CuteIcon.jsx'
+import Icon from './Icon.jsx'
 
 // Điện thoại: nút tròn ở góc trên bên trái.
-// - Chưa đăng nhập: icon mặt cười, bấm sang trang Đăng nhập.
-// - Đã đăng nhập: chữ cái đầu của tên; bấm mở ngăn kéo trượt từ trái (thông tin + các mục tài khoản).
+// - Chưa đăng nhập: icon mặt cười; ngăn kéo có Đăng nhập, Tạo tài khoản, Tra cứu đơn.
+// - Đã đăng nhập: chữ cái đầu của tên; ngăn kéo có thông tin + các mục tài khoản.
 // Ngăn kéo được đưa ra ngoài header (portal) vì header có backdrop-filter sẽ giam phần tử fixed bên trong.
 export default function AccountDrawer({ page }) {
   const { status, user, profile, isAdmin } = useAuth()
@@ -34,43 +35,36 @@ export default function AccountDrawer({ page }) {
 
   if (!accountsEnabled) return null
 
-  if (status !== 'user') {
-    const active = page === 'login' || page === 'register'
-    return (
-      <a
-        href="#/login"
-        className={`drawer-trigger guest ${active ? 'active' : ''}`}
-        aria-label="Đăng nhập / Đăng ký"
-        aria-busy={status === 'loading' || undefined}
-      >
-        <CuteIcon name="user" size={30} />
-      </a>
-    )
-  }
-
-  const name = profile?.full_name || user.user_metadata?.full_name || ''
-  const initial = initialOf(name, user.email)
+  const signedIn = status === 'user'
+  const name = signedIn ? profile?.full_name || user.user_metadata?.full_name || '' : ''
+  const initial = signedIn ? initialOf(name, user.email) : null
   const close = () => setOpen(false)
-  const items = [
-    { href: '#/account', icon: 'user', label: 'Tài khoản của tôi', on: ['account', 'change-password', 'change-email'].includes(page) },
-    { href: '#/my-orders', icon: 'orders', label: 'Đơn hàng của tôi', on: page === 'my-orders' },
-    { href: '#/order', icon: 'order', label: 'Tra cứu đơn hàng', on: page === 'order' },
-    { href: '#/guide', icon: 'guide', label: 'Hướng dẫn mua hàng', on: page === 'guide' },
-    ...(isAdmin ? [{ href: '#/admin', icon: 'settings', label: 'Trang quản trị' }] : []),
-  ]
+  const items = signedIn
+    ? [
+        { href: '#/account', icon: 'user', label: 'Tài khoản của tôi', on: ['account', 'change-password', 'change-email'].includes(page) },
+        { href: '#/my-orders', icon: 'orders', label: 'Đơn hàng của tôi', on: page === 'my-orders' },
+        { href: '#/order', icon: 'order', label: 'Tra cứu đơn hàng', on: page === 'order' },
+        ...(isAdmin ? [{ href: '#/admin', icon: 'settings', label: 'Trang quản trị' }] : []),
+      ]
+    : [
+        { href: '#/login', icon: 'user', label: 'Đăng nhập', on: page === 'login' },
+        { href: '#/register', icon: 'products', label: 'Tạo tài khoản', on: page === 'register' },
+        { href: '#/order', icon: 'order', label: 'Tra cứu đơn hàng', on: page === 'order' },
+      ]
 
   return (
     <>
       <button
         ref={buttonRef}
         type="button"
-        className="drawer-trigger"
+        className={`drawer-trigger ${signedIn ? '' : 'guest'}`}
+        aria-busy={status === 'loading' || undefined}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={`Mở menu tài khoản${name ? ` của ${name}` : ''}`}
+        aria-label={signedIn ? `Mở menu tài khoản${name ? ` của ${name}` : ''}` : 'Mở menu đăng nhập'}
         onClick={() => setOpen(true)}
       >
-        {initial}
+        {signedIn ? initial : <CuteIcon name="user" size={30} />}
       </button>
       {open &&
         createPortal(
@@ -79,18 +73,22 @@ export default function AccountDrawer({ page }) {
             <aside className="account-drawer" role="dialog" aria-modal="true" aria-label="Menu tài khoản" ref={panelRef}>
               <div className="drawer-who">
                 <span className="drawer-avatar" aria-hidden="true">
-                  {initial}
+                  {signedIn ? initial : <CuteIcon name="user" size={44} />}
                 </span>
-                <strong>{name || 'Bạn ơi'}</strong>
-                <span>{user.email}</span>
+                <strong>{signedIn ? name || 'Bạn ơi' : 'Chào bạn!'}</strong>
+                <span>{signedIn ? user.email : 'Đăng nhập để lưu đơn hàng và địa chỉ'}</span>
               </div>
               <nav className="drawer-list" aria-label="Tài khoản">
                 {items.map((it) => (
                   <a key={it.href} href={it.href} className={it.on ? 'on' : undefined} aria-current={it.on ? 'page' : undefined}>
-                    <CuteIcon name={it.icon} size={24} />
+                    <span className="drawer-ico">
+                      <CuteIcon name={it.icon} size={24} />
+                    </span>
                     {it.label}
+                    <Icon name="right" size={18} />
                   </a>
                 ))}
+                {signedIn && (
                 <button
                   type="button"
                   className="drawer-logout"
@@ -99,9 +97,12 @@ export default function AccountDrawer({ page }) {
                     signOut().finally(goHome)
                   }}
                 >
-                  <CuteIcon name="logout" size={24} />
+                  <span className="drawer-ico">
+                    <CuteIcon name="logout" size={24} />
+                  </span>
                   Đăng xuất
                 </button>
+                )}
               </nav>
             </aside>
           </div>,

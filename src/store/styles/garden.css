@@ -717,3 +717,46 @@
   }
   .storefront .modal-body { max-height: calc(100dvh - 40px); padding-bottom: 0; }
 }
+
+/* Ngăn kéo: danh sách dạng viên thuốc, icon trong bong bóng màu, mũi tên bên phải, không gạch chân */
+.drawer-list { gap: 6px; padding: 6px 14px 20px; }
+.drawer-list > :last-child { border-bottom: 0; }
+.storefront .drawer-list a, .storefront .drawer-list button {
+  gap: 14px; padding: 10px 12px; border: 0; border-radius: 20px; text-decoration: none; font-size: .98rem;
+}
+.drawer-list a > svg:last-child { margin-left: auto; color: #c4ccd1; transition: transform .2s, color .2s; }
+.storefront .drawer-list a:hover, .storefront .drawer-list a.on { background: #fff5f8; color: var(--green); }
+.drawer-list a:hover > svg:last-child, .drawer-list a.on > svg:last-child { color: var(--petal); transform: translateX(2px); }
+.drawer-ico { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 15px; background: var(--sun-soft); }
+.drawer-list > :nth-child(4n + 2) .drawer-ico { background: #e6f7f6; }
+.drawer-list > :nth-child(4n + 3) .drawer-ico { background: #fbeefb; }
+.drawer-list > :nth-child(4n + 4) .drawer-ico { background: #eefce7; }
+.storefront .drawer-list .drawer-logout { margin-top: 10px; color: #c2414b; }
+.drawer-list .drawer-logout .drawer-ico { background: #fff0f1; }
+.storefront .drawer-list .drawer-logout:hover { background: #fff0f1; }
+.drawer-who { padding-bottom: 18px; border-bottom: 2px dashed var(--petal-soft); margin: 0 14px 10px; padding-inline: 12px; }
+.drawer-avatar .cute-icon { width: 44px; height: 44px; }
+
+/* =====================================================================
+   Hướng dẫn mua hàng (máy tính): các bước xếp ngang thành hàng thẻ trải hết chiều rộng
+   ===================================================================== */
+@media (min-width: 901px) {
+  .guide-steps {
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 22px; max-width: none; counter-reset: none;
+  }
+  .guide-step {
+    flex-direction: column; align-items: flex-start; gap: 14px; padding: 26px 24px 28px;
+    position: relative; background: var(--tint, var(--sun-soft)) !important;
+  }
+  .guide-step:nth-child(4n + 1) { --tint: #fffde0; }
+  .guide-step:nth-child(4n + 2) { --tint: #e6f7f6; }
+  .guide-step:nth-child(4n + 3) { --tint: #fbeefb; }
+  .guide-step:nth-child(4n + 4) { --tint: #eefce7; }
+  .guide-step .step-number { font-size: 3.6rem; line-height: .9; min-width: 0; }
+  /* Mũi tên nối sang bước kế tiếp */
+  .guide-step:not(:last-child)::after {
+    content: ''; position: absolute; top: 46px; right: -19px; z-index: 1; width: 16px; height: 16px;
+    border-top: 3px solid var(--petal); border-right: 3px solid var(--petal); border-radius: 2px; transform: rotate(45deg);
+  }
+  .guide-note { max-width: none; }
+}
