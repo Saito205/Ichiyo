@@ -7,7 +7,7 @@ import ProductImage from '../components/ProductImage.jsx'
 // minh họa vườn hoa phía trên, logo tiệm nổi giữa, lời chào to kiểu "Hi!", form bo tròn mềm.
 export function AuthShell({ title, intro, hi = 'Hi!', back = '#/', children, footer }) {
   return (
-    <section className="wrap auth-page">
+    <section className="auth-page">
       <div className="auth-card">
         <div className="auth-hero">
           <AuthScene />

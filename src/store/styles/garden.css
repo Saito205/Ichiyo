@@ -379,36 +379,51 @@
 
 
 /* =====================================================================
-   Đăng nhập / đăng ký / quên & đổi mật khẩu: thẻ kiểu màn hình app —
-   vườn hoa minh họa phía trên, logo nổi giữa, chữ chào "Hi!", ô nhập mềm, nút hồng.
+   Đăng nhập / đăng ký / quên & đổi mật khẩu: giao diện cả trang kiểu app.
+   Điện thoại: vườn hoa phủ ngang phía trên, logo nổi giữa, form trắng bên dưới (ẩn thanh trên + cuối trang).
+   Máy tính: vườn hoa chiếm nửa trái cao hết màn hình, form ở nửa phải.
    ===================================================================== */
-.auth-page { padding-block: 28px 60px; }
+.storefront:has(.auth-page) .site-footer { display: none; }
+.auth-page { width: 100%; padding: 0; }
 .auth-card {
-  width: min(100%, 470px); gap: 0; padding: 0 !important; overflow: hidden;
-  border: 3px solid #fff !important; border-radius: 38px !important;
-  box-shadow: var(--g-shadow-lg); animation: pop .45s cubic-bezier(.2, .9, .3, 1.2);
+  display: grid; grid-template-rows: auto 1fr; width: 100%; min-height: calc(100dvh - 86px);
+  padding: 0 !important; gap: 0; overflow: hidden;
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: #fff;
 }
-.auth-hero { position: relative; height: 210px; background: linear-gradient(180deg, #fffbd0 0%, #fffef4 100%); }
-.auth-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.auth-hero {
+  position: relative; height: clamp(230px, 34vh, 300px); overflow: hidden;
+  background:
+    radial-gradient(circle at 12% 18%, #c8f1e8 0 70px, transparent 71px),
+    radial-gradient(circle at 92% 12%, #fdf6b2 0 60px, transparent 61px),
+    linear-gradient(180deg, #fffbd0 0%, #fffef4 100%);
+}
+.auth-scene { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; }
 .auth-back {
-  position: absolute; top: 14px; left: 14px; z-index: 2; display: grid; place-items: center; width: 42px; height: 42px;
-  border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--forest);
+  position: absolute; top: calc(14px + env(safe-area-inset-top)); left: 16px; z-index: 3;
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(255, 255, 255, .92); color: var(--forest);
   box-shadow: 0 6px 14px -8px rgba(74, 50, 56, .5); transition: transform .15s;
 }
 .auth-back svg { transform: rotate(180deg); }
 .auth-back:hover { transform: translateX(-2px); color: var(--green); }
 .auth-logo {
-  position: absolute; left: 50%; bottom: -40px; z-index: 2; display: grid; place-items: center;
-  width: 92px; height: 92px; margin-left: -46px; padding: 8px; border-radius: 28px;
-  background: #fff; box-shadow: 0 16px 30px -14px rgba(var(--primary-rgb), .55), 0 0 0 4px #fff;
+  position: absolute; left: 50%; bottom: 18px; z-index: 2; display: grid; place-items: center;
+  width: 96px; height: 96px; margin-left: -48px; padding: 8px; border-radius: 30px;
+  background: #fff; box-shadow: 0 18px 32px -14px rgba(var(--primary-rgb), .55), 0 0 0 4px #fff;
   animation: g-bob 4s ease-in-out infinite;
 }
-.auth-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 20px; }
+.auth-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 22px; }
 .auth-logo-mark { font: 800 2.4rem/1 var(--font-display); color: var(--petal); }
-.auth-body { display: grid; gap: 18px; padding: 58px clamp(22px, 5vw, 38px) 30px; background: #fff; }
+/* Form: tấm trắng bo vòm trồi lên che chân vườn hoa */
+.auth-body {
+  position: relative; z-index: 1; display: grid; align-content: start; gap: 18px;
+  width: 100%; max-width: 520px; margin: -28px auto 0; padding: 30px 22px 32px;
+  border-radius: 32px 32px 0 0; background: #fff;
+  animation: pop .45s cubic-bezier(.2, .9, .3, 1.2);
+}
 .auth-head { text-align: center; }
 .auth-hi {
-  display: inline-block; font: 800 2.7rem/1 var(--font-display); color: var(--forest); letter-spacing: -.02em;
+  display: inline-block; font: 800 2.8rem/1 var(--font-display); color: var(--forest); letter-spacing: -.02em;
   transform: rotate(-5deg); text-shadow: 3px 3px 0 var(--petal-soft);
 }
 .auth-head h1 { margin-top: 10px; font-size: 1.3rem; font-weight: 700; color: var(--forest); }
@@ -421,6 +436,14 @@
 }
 .storefront .auth-card .order-field input:focus, .storefront .auth-card .order-field select:focus {
   background: #fff; border-color: var(--petal); box-shadow: 0 0 0 4px rgba(var(--petal-rgb), .22);
+}
+/* Trình duyệt tự điền (email đã lưu) tô nền xanh: ép lại về nền của ô */
+.storefront input:-webkit-autofill, .storefront input:-webkit-autofill:hover, .storefront input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #f7f2f4 inset !important; box-shadow: 0 0 0 1000px #f7f2f4 inset !important;
+  -webkit-text-fill-color: var(--text); caret-color: var(--text); transition: background-color 9999s;
+}
+.storefront .order-form input:-webkit-autofill, .storefront .account-card input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #fff inset !important; box-shadow: 0 0 0 1000px #fff inset !important;
 }
 .auth-card .password-box input { padding-right: 56px !important; }
 .auth-card .password-toggle { right: 8px; border-radius: 50%; }
@@ -443,17 +466,33 @@
 .auth-scene .spin { animation: g-spin 16s linear infinite; transform-box: fill-box; transform-origin: center; }
 .auth-scene .twinkle { animation: g-twinkle 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .auth-scene .late, .auth-scene .late .spin { animation-delay: -2.4s; }
-.auth-scene .bob { animation: none; }
 @keyframes g-sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
 @keyframes g-spin { to { transform: rotate(360deg); } }
 @keyframes g-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.6); } }
 @keyframes g-bob { 50% { transform: translateY(-6px); } }
 
+/* Điện thoại: trang đăng nhập phủ kín màn hình, bỏ thanh logo phía trên (logo đã ở giữa vườn hoa). */
 @media (max-width: 700px) {
-  .auth-page { padding-block: 12px 28px; }
-  .auth-card { border-radius: 32px !important; }
-  .auth-hero { height: 180px; }
-  .auth-logo { width: 80px; height: 80px; margin-left: -40px; bottom: -36px; border-radius: 24px; }
-  .auth-body { padding: 50px 20px 24px; gap: 16px; }
-  .auth-hi { font-size: 2.3rem; }
+  .storefront:has(.auth-page) .site-header { display: none; }
+  .auth-card { min-height: calc(100dvh - 86px - env(safe-area-inset-bottom)); }
+}
+
+/* Máy tính: 2 nửa — vườn hoa cao hết màn hình bên trái, form bên phải. */
+@media (min-width: 900px) {
+  .auth-card { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: none; min-height: calc(100dvh - 88px); }
+  .auth-hero {
+    height: auto;
+    background:
+      radial-gradient(circle at 14% 16%, #c8f1e8 0 130px, transparent 131px),
+      radial-gradient(circle at 88% 26%, #fdf6b2 0 110px, transparent 111px),
+      radial-gradient(circle at 70% 70%, #ffe1ea 0 90px, transparent 91px),
+      linear-gradient(180deg, #fffbd0 0%, #fffef4 100%);
+  }
+  .auth-scene { top: auto; height: auto; aspect-ratio: 2 / 1; }
+  .auth-back { top: 24px; left: 28px; }
+  .auth-logo { top: 40%; bottom: auto; width: 168px; height: 168px; margin: -84px 0 0 -84px; padding: 14px; border-radius: 48px; }
+  .auth-logo img { border-radius: 36px; }
+  .auth-body { align-self: center; margin: 0 auto; padding: 48px clamp(28px, 5vw, 64px); border-radius: 0; max-width: 500px; }
+  .auth-hi { font-size: 3.6rem; }
+  .auth-head h1 { font-size: 1.6rem; }
 }
