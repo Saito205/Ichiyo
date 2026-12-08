@@ -44,6 +44,7 @@ function useTask() {
 }
 
 // ---------- Thông tin cá nhân ----------
+// profile = null: tài khoản mới đăng ký, chưa có họ tên + SĐT -> nút "Thêm" để khách tự điền.
 function ProfileCard({ profile }) {
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState(null)
@@ -51,7 +52,7 @@ function ProfileCard({ profile }) {
   const { busy, error, setError, run } = useTask()
 
   const start = () => {
-    setForm({ fullName: profile.full_name, phone: profile.phone })
+    setForm({ fullName: profile?.full_name || '', phone: profile?.phone || '' })
     setSaved('')
     setError('')
     setEditing(true)
@@ -63,7 +64,7 @@ function ProfileCard({ profile }) {
     const problem = nameProblem(form.fullName) || phoneProblem(form.phone)
     if (problem) return setError(problem)
     const ok = await run(async () => {
-      if (cleanPhone(form.phone) !== profile.phone && !(await phoneAvailable(form.phone))) {
+      if (cleanPhone(form.phone) !== profile?.phone && !(await phoneAvailable(form.phone))) {
         throw new Error('Số điện thoại này đã được tài khoản khác dùng.')
       }
       await updateProfile(form)
@@ -83,7 +84,15 @@ function ProfileCard({ profile }) {
         </div>
         {!editing && (
           <button type="button" className="btn btn-outline btn-small" onClick={start}>
-            <Icon name="edit" size={16} /> Sửa
+            {profile ? (
+              <>
+                <Icon name="edit" size={16} /> Sửa
+              </>
+            ) : (
+              <>
+                <Icon name="plus" size={16} /> Thêm
+              </>
+            )}
           </button>
         )}
       </div>
@@ -112,6 +121,10 @@ function ProfileCard({ profile }) {
             </button>
           </div>
         </form>
+      ) : !profile ? (
+        <p className="account-empty-note">
+          Bạn chưa thêm họ tên và số điện thoại. Thêm ngay để đặt hàng nhanh hơn, hoặc điền khi đặt hàng trong giỏ.
+        </p>
       ) : (
         <dl className="account-info">
           <div>
@@ -416,7 +429,7 @@ function AddressBook({ addresses, profile }) {
 }
 
 export default function Account() {
-  const { status, user, profile, addresses } = useAuth()
+  const { status, user, profile, addresses, isAdmin } = useAuth()
 
   let body
   if (!accountsEnabled) body = <div className="empty">Tiệm chưa mở chức năng tài khoản.</div>
@@ -434,7 +447,7 @@ export default function Account() {
         </div>
       </div>
     )
-  } else if (!profile) {
+  } else if (!profile && isAdmin) {
     // Tài khoản quản lý (không có hồ sơ khách): chỉ có email + mật khẩu.
     body = (
       <div className="account-grid single">
@@ -448,7 +461,7 @@ export default function Account() {
           <ProfileCard profile={profile} />
           <SecurityCard user={user} />
         </div>
-        <AddressBook addresses={addresses} profile={profile} />
+        <AddressBook addresses={addresses} profile={profile || { full_name: '', phone: '' }} />
       </div>
     )
   }

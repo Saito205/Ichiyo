@@ -145,3 +145,41 @@
 .security-row dt { color: var(--muted); font-size: .82rem; }
 .security-row dd { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }
 .account-grid.single { grid-template-columns: minmax(0, 560px); }
+
+/* Nhập mã OTP 6 số */
+.otp { --otp-ok: #16a34a; display: grid; gap: 16px; justify-items: center; text-align: center; }
+.otp-sent { color: var(--muted); font-size: .92rem; line-height: 1.6; }
+.otp-sent strong { color: var(--forest); word-break: break-all; }
+.otp-boxes { display: flex; align-items: center; justify-content: center; gap: clamp(6px, 1.6vw, 10px); }
+.otp-dash { color: var(--muted); font-size: 1.2rem; opacity: .6; }
+.otp-box { position: relative; display: grid; place-items: center; }
+.otp-box input {
+  width: clamp(40px, 11vw, 54px); height: clamp(50px, 13vw, 64px); padding: 0; border: 1.5px solid var(--line);
+  border-radius: 14px; background: var(--white); color: var(--forest); text-align: center;
+  font: 700 clamp(1.2rem, 4vw, 1.6rem) / 1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  caret-color: var(--green); transition: border-color .15s ease, box-shadow .15s ease, background .2s ease;
+}
+.otp-box.filled input { border-color: color-mix(in srgb, var(--green) 45%, var(--line)); }
+.otp-box input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 22%, transparent); }
+.otp-box input:disabled { cursor: default; }
+.otp-box svg { position: absolute; color: var(--otp-ok); pointer-events: none; animation: otp-pop .3s ease both; }
+.otp-ok .otp-box input {
+  border-color: var(--otp-ok); background: color-mix(in srgb, var(--otp-ok) 14%, var(--white)); color: transparent;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--otp-ok) 35%, transparent); opacity: 1;
+}
+.otp-wrong .otp-boxes { animation: otp-shake .35s ease; }
+.otp-wrong .otp-box input { border-color: var(--danger, #b42318); }
+.otp-checking .otp-box input { opacity: .7; }
+.otp-status { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: .92rem; font-weight: 600; }
+.otp-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .7; }
+.otp-ok .otp-status { color: var(--otp-ok); }
+.otp-status.error { color: var(--danger, #b42318); }
+.otp-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; }
+.otp-link { padding: 6px 4px; border: 0; background: none; color: var(--green); font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }
+.otp-link.muted { color: var(--muted); }
+.otp-link:disabled { color: var(--muted); opacity: .7; cursor: default; }
+.otp-tip { color: var(--muted); font-size: .78rem; opacity: .85; }
+@keyframes otp-shake { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
+@keyframes otp-pop { from { scale: .4; opacity: 0; } to { scale: 1; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .otp-wrong .otp-boxes, .otp-box svg { animation: none; } }
+.account-empty-note { color: var(--muted); font-size: .92rem; line-height: 1.6; }

@@ -106,6 +106,7 @@ function applySession(supabase, session) {
 
 // Chỉ tải thư viện Supabase khi trên máy có phiên đăng nhập cũ hoặc khách bấm đăng nhập / đăng ký.
 let started = null
+let otpRecovery = false
 function start() {
   started ??= getSupabase().then((supabase) => {
     // Không gọi Supabase ngay trong callback (thư viện khuyên tránh vì có thể bị kẹt khóa phiên).
@@ -114,7 +115,8 @@ function start() {
         applySession(supabase, session)
         if (event === 'PASSWORD_RECOVERY') {
           setState({ recovery: true })
-          window.location.replace(`${window.location.pathname}${RESET_ROUTE}`)
+          // Xác minh bằng OTP: trang Quên mật khẩu tự chuyển sang sau khi hiện xanh xác nhận.
+          if (!otpRecovery) window.location.replace(`${window.location.pathname}${RESET_ROUTE}`)
         }
       }, 0),
     )
@@ -137,6 +139,12 @@ export const subscribeAuth = subscribe
 function authError(error) {
   const message = error?.message || ''
   if (/invalid login credentials/i.test(message)) return new Error('Sai email hoặc mật khẩu.')
+  if (error?.code === 'otp_expired' || /token has expired|invalid.*(otp|token)|otp.*(expired|invalid)/i.test(message)) {
+    return new Error('Mã chưa đúng hoặc đã hết hạn. Bạn nhập lại hoặc bấm gửi lại mã nhé.')
+  }
+  if (error?.code === 'email_not_confirmed' || /email not confirmed/i.test(message)) {
+    return Object.assign(new Error('Email này chưa được xác nhận.'), { unconfirmed: true })
+  }
   if (/already (registered|exists)/i.test(message)) return new Error('Email này đã có tài khoản. Bạn đăng nhập hoặc dùng email khác nhé.')
   if (/database error/i.test(message)) return new Error('Không tạo được tài khoản: số điện thoại có thể đã được dùng hoặc thông tin chưa đúng.')
   if (/should be different/i.test(message)) return new Error('Mật khẩu mới cần khác mật khẩu cũ.')
@@ -167,31 +175,34 @@ export async function phoneAvailable(phone) {
   return data !== false
 }
 
-// Tạo tài khoản; thông tin cá nhân gửi kèm để database tạo hồ sơ (trigger handle_new_user).
-export async function signUp({ email, password }, info) {
+// Tạo tài khoản bằng email + mật khẩu. Supabase gửi mã OTP 6 số tới email; nhập đúng mã mới vào được tài khoản.
+// Trả về true nếu cần nhập OTP (bình thường), false nếu Supabase đang tắt xác nhận email (vào luôn).
+export async function signUp({ email, password }) {
   const supabase = await start()
-  const { data, error } = await supabase.auth.signUp({
-    email: email.trim().toLowerCase(),
-    password,
-    options: {
-      data: {
-        full_name: collapseSpaces(info.fullName),
-        phone: cleanPhone(info.phone),
-        address_type: info.addressType,
-        province_code: info.province.code,
-        province_name: info.province.name,
-        district_code: info.district?.code ?? '',
-        district_name: info.district?.name ?? '',
-        ward_code: info.ward.code,
-        ward_name: info.ward.name,
-        street: collapseSpaces(info.street),
-      },
-    },
-  })
+  const { data, error } = await supabase.auth.signUp({ email: email.trim().toLowerCase(), password })
   if (error) throw authError(error)
-  // Supabase trả về tài khoản "giả" (không có danh tính) khi email đã tồn tại và đang bật xác thực email.
+  // Supabase trả về tài khoản "giả" (không có danh tính) khi email đã có tài khoản xác nhận rồi.
   if (data.user && !data.user.identities?.length) throw authError({ message: 'already registered' })
-  return data
+  return !data.session
+}
+
+// Gửi lại mã xác nhận đăng ký.
+export async function resendSignupCode(email) {
+  const supabase = await start()
+  const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim().toLowerCase() })
+  if (error) throw authError(error)
+}
+
+// Nhập mã xác nhận đăng ký. password: mật khẩu khách vừa đặt (khi đăng ký lại một tài khoản bỏ dở,
+// Supabase giữ mật khẩu cũ nên đặt lại cho khớp; trùng mật khẩu cũ thì bỏ qua).
+export async function verifySignupCode(email, code, password) {
+  const supabase = await start()
+  const { error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code, type: 'email' })
+  if (error) throw authError(error)
+  if (password) {
+    const { error: pwError } = await supabase.auth.updateUser({ password })
+    if (pwError && !/should be different/i.test(pwError.message || '')) throw authError(pwError)
+  }
 }
 
 export async function signOut() {
@@ -211,12 +222,13 @@ function dataError(error) {
   return authError(error)
 }
 
+// Lưu họ tên + SĐT. Tài khoản mới đăng ký chưa có hồ sơ thì tạo mới (xem supabase/otp-auth.sql).
 export async function updateProfile({ fullName, phone }) {
   const supabase = await signedInClient()
-  const { error } = await supabase
-    .from('profiles')
-    .update({ full_name: collapseSpaces(fullName), phone: cleanPhone(phone) })
-    .eq('id', state.user.id)
+  const row = { full_name: collapseSpaces(fullName), phone: cleanPhone(phone) }
+  const { error } = state.profile
+    ? await supabase.from('profiles').update(row).eq('id', state.user.id)
+    : await supabase.from('profiles').insert({ id: state.user.id, ...row })
   if (error) throw dataError(error)
   await refreshAccount()
 }
@@ -251,13 +263,34 @@ export async function changePassword(current, next) {
   if (error) throw authError(error)
 }
 
-// Quên mật khẩu: Supabase gửi link đặt lại tới email (không cho biết email có tài khoản hay không).
-export async function requestPasswordReset(email) {
+// Quên mật khẩu: Supabase gửi mã OTP 6 số tới email (dùng cả cho nút gửi lại mã).
+export async function sendResetCode(email) {
   const supabase = await start()
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
     redirectTo: `${window.location.origin}${window.location.pathname}`,
   })
   if (error) throw authError(error)
+}
+
+// Nhập đúng mã -> có phiên đặt lại mật khẩu (recovery), sau đó sang trang đặt mật khẩu mới.
+export async function verifyResetCode(email, code) {
+  const supabase = await start()
+  otpRecovery = true
+  try {
+    const { error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code, type: 'recovery' })
+    if (error) throw authError(error)
+    setState({ recovery: true })
+  } finally {
+    setTimeout(() => (otpRecovery = false), 1000)
+  }
+}
+
+// Kiểm tra email có tài khoản khách không (tài khoản quản lý không đặt lại mật khẩu ở đây).
+export async function customerEmailExists(email) {
+  const supabase = await start()
+  const { data, error } = await supabase.rpc('customer_email_exists', { p_email: email.trim().toLowerCase() })
+  if (error) throw authError(error)
+  return data === true
 }
 
 // Đặt mật khẩu mới sau khi mở link trong email.
@@ -266,53 +299,6 @@ export async function resetPassword(next) {
   const { error } = await supabase.auth.updateUser({ password: next })
   if (error) throw authError(error)
   setState({ recovery: false })
-}
-
-// ---------- Quên mật khẩu KHÔNG OTP (bản tạm, xem supabase/reset-no-otp.sql) ----------
-// ⚠️ Chưa có email để gửi OTP: nhập email đúng là đổi được mật khẩu ngay. Chỉ dùng cho tài khoản khách.
-const RESET_EMAIL_KEY = 'ichiyo-reset-email'
-const resetError = (error) =>
-  error?.code === 'PGRST202'
-    ? new Error('Database chưa cập nhật: chạy file supabase/reset-no-otp.sql trong Supabase.')
-    : authError(error)
-export function setResetEmail(email) {
-  try {
-    window.sessionStorage.setItem(RESET_EMAIL_KEY, email.trim().toLowerCase())
-  } catch {
-    // Trình duyệt chặn lưu trữ: vẫn tiếp tục được trong phiên hiện tại.
-  }
-}
-export function getResetEmail() {
-  try {
-    return window.sessionStorage.getItem(RESET_EMAIL_KEY) || ''
-  } catch {
-    return ''
-  }
-}
-export function clearResetEmail() {
-  try {
-    window.sessionStorage.removeItem(RESET_EMAIL_KEY)
-  } catch {
-    // bỏ qua
-  }
-}
-
-// Kiểm tra email có tài khoản khách không (để sau này chèn bước gửi / nhập OTP vào giữa).
-export async function customerEmailExists(email) {
-  const supabase = await start()
-  const { data, error } = await supabase.rpc('customer_email_exists', { p_email: email.trim().toLowerCase() })
-  if (error) throw resetError(error)
-  return data === true
-}
-
-// Đặt lại mật khẩu cho email đã nhập (bản tạm, chưa qua OTP).
-export async function resetPasswordForEmail(email, password) {
-  const supabase = await start()
-  const { error } = await supabase.rpc('reset_customer_password', {
-    p_email: email.trim().toLowerCase(),
-    p_password: password,
-  })
-  if (error) throw resetError(error)
 }
 
 // Sổ thông tin giao hàng: mỗi mục gồm tên + SĐT người nhận và địa chỉ.

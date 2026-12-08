@@ -36,7 +36,7 @@ export default function OrderForm({ items, totalPrice, shipping, onPlaced }) {
     }))
   }
   // Chọn 1 mục trong sổ thông tin giao hàng (tên + SĐT + địa chỉ; chọn sẵn mục mặc định) hoặc nhập thông tin khác.
-  const saved = profile ? addresses : []
+  const saved = status === 'user' ? addresses : []
   const [choice, setChoice] = useState(null)
   const picked =
     choice === OTHER ? null : saved.find((a) => a.id === choice) || saved.find((a) => a.is_default) || saved[0]
@@ -44,8 +44,8 @@ export default function OrderForm({ items, totalPrice, shipping, onPlaced }) {
   const orderForm = useSaved
     ? {
         ...form,
-        name: picked.recipient_name || profile.full_name,
-        phone: picked.recipient_phone || profile.phone,
+        name: picked.recipient_name || profile?.full_name || '',
+        phone: picked.recipient_phone || profile?.phone || '',
         address: fullAddress(picked),
       }
     : form
@@ -111,7 +111,7 @@ export default function OrderForm({ items, totalPrice, shipping, onPlaced }) {
               </span>
             </p>
           )}
-          {profile && (
+          {status === 'user' && (
             <p className="order-account-hint">
               <Icon name="check" size={16} />
               <span>Chọn thông tin giao hàng đã lưu hoặc nhập thông tin khác. Đơn sẽ được lưu vào tài khoản.</span>
@@ -135,7 +135,7 @@ export default function OrderForm({ items, totalPrice, shipping, onPlaced }) {
                   <span>
                     {a.is_default && <span className="address-badge">Mặc định</span>}
                     <strong className="order-address-who">
-                      {a.recipient_name || profile.full_name} · {a.recipient_phone || profile.phone}
+                      {a.recipient_name || profile?.full_name} · {a.recipient_phone || profile?.phone}
                     </strong>
                     {fullAddress(a)}
                   </span>

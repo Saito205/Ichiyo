@@ -1,14 +1,20 @@
 import { useState } from 'react'
-import { accountsEnabled, customerEmailExists, isValidEmail, setResetEmail } from '../../shared/auth.js'
+import {
+  accountsEnabled,
+  customerEmailExists,
+  isValidEmail,
+  sendResetCode,
+  verifyResetCode,
+} from '../../shared/auth.js'
+import OtpVerify from '../components/OtpVerify.jsx'
 import { AuthShell } from './authShared.jsx'
 
-// Quên mật khẩu (BẢN TẠM — chưa có email để gửi OTP):
-//   Bước 1: nhập email → kiểm tra có tài khoản khách không.
-//   Bước 2 (sau này, khi có email): gửi mã OTP về email và cho khách nhập để xác minh.
-//   Bước 3: sang trang đặt mật khẩu mới cho email đó (#/reset-password).
-// Hiện bỏ qua bước OTP: email đúng là sang thẳng bước đặt mật khẩu mới.
+// Quên mật khẩu:
+//   Bước 1: nhập email → kiểm tra có tài khoản khách không → gửi mã OTP 6 số về email.
+//   Bước 2: nhập đúng mã → sang trang đặt mật khẩu mới (#/reset-password).
 export default function ForgotPassword() {
   const [email, setEmail] = useState('')
+  const [step, setStep] = useState(1)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -24,9 +30,8 @@ export default function ForgotPassword() {
         setError('Không tìm thấy tài khoản khách với email này. Kiểm tra lại giúp bạn nhé.')
         return
       }
-      // TODO: khi có email, chèn bước gửi + nhập OTP ở đây trước khi cho đặt mật khẩu mới.
-      setResetEmail(email)
-      window.location.hash = '#/reset-password'
+      await sendResetCode(email)
+      setStep(2)
     } catch (err) {
       setError(err.message)
     } finally {
@@ -34,10 +39,24 @@ export default function ForgotPassword() {
     }
   }
 
+  if (step === 2) {
+    return (
+      <AuthShell title="Nhập mã xác nhận" intro="Nhập đúng mã để đặt mật khẩu mới cho tài khoản của bạn.">
+        <OtpVerify
+          email={email.trim().toLowerCase()}
+          verify={(code) => verifyResetCode(email, code)}
+          resend={() => sendResetCode(email)}
+          onVerified={() => (window.location.hash = '#/reset-password')}
+          onBack={() => setStep(1)}
+        />
+      </AuthShell>
+    )
+  }
+
   return (
     <AuthShell
       title="Quên mật khẩu"
-      intro="Nhập email đăng nhập của bạn để đặt lại mật khẩu."
+      intro="Nhập email đăng nhập, tiệm sẽ gửi mã xác nhận 6 số để bạn đặt mật khẩu mới."
       footer={
         <>
           Nhớ ra rồi? <a href="#/login">Đăng nhập</a>
@@ -62,7 +81,7 @@ export default function ForgotPassword() {
           </p>
         )}
         <button type="submit" className="btn auth-submit" disabled={busy}>
-          {busy ? 'Đang kiểm tra…' : 'Tiếp tục'}
+          {busy ? 'Đang gửi mã…' : 'Gửi mã xác nhận'}
         </button>
       </form>
     </AuthShell>

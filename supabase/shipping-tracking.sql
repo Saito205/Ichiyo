@@ -1,5 +1,5 @@
 -- ============================================================================
--- MÃ VẬN ĐƠN — chạy SAU reset-no-otp.sql (và các file trước), trong Supabase:
+-- MÃ VẬN ĐƠN — chạy SAU admin-customers.sql (và các file trước), trong Supabase:
 -- SQL Editor → New query → dán toàn bộ → Run. (Chạy lại nhiều lần cũng không sao.)
 --
 --   * Mỗi đơn có đơn vị vận chuyển (mặc định 'spx' = Shopee Express) + mã vận đơn.

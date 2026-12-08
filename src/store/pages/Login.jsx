@@ -1,19 +1,41 @@
 import { useState } from 'react'
-import { accountsEnabled, isValidEmail, signIn, useAuth } from '../../shared/auth.js'
+import {
+  accountsEnabled,
+  isValidEmail,
+  resendSignupCode,
+  signIn,
+  useAuth,
+  verifySignupCode,
+} from '../../shared/auth.js'
+import OtpVerify from '../components/OtpVerify.jsx'
 import PasswordInput from '../components/PasswordInput.jsx'
 import { goHome } from '../routes.js'
 import { AuthShell, SignedInNotice } from './authShared.jsx'
 
-// Đăng nhập bằng email + mật khẩu.
+// Đăng nhập bằng email + mật khẩu. Tài khoản đăng ký dở (chưa nhập mã) thì gửi mã mới và cho nhập luôn.
 export default function Login() {
   const { status } = useAuth()
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [confirming, setConfirming] = useState(false)
 
   if (!accountsEnabled) return <AuthShell title="Đăng nhập">Tiệm chưa mở chức năng tài khoản.</AuthShell>
-  if (status === 'user' && !busy) return <SignedInNotice />
+  if (status === 'user' && !busy && !confirming) return <SignedInNotice />
+  if (confirming) {
+    return (
+      <AuthShell title="Xác nhận email" intro="Tài khoản này chưa xác nhận email. Nhập mã vừa gửi để hoàn tất.">
+        <OtpVerify
+          email={identifier.trim().toLowerCase()}
+          verify={(code) => verifySignupCode(identifier, code)}
+          resend={() => resendSignupCode(identifier)}
+          onVerified={goHome}
+          onBack={() => setConfirming(false)}
+        />
+      </AuthShell>
+    )
+  }
 
   const submit = async (e) => {
     e.preventDefault()
@@ -24,7 +46,11 @@ export default function Login() {
       await signIn(identifier, password)
       goHome()
     } catch (err) {
-      setError(err.message)
+      if (err.unconfirmed) {
+        // Gửi mã mới; bị giới hạn (vừa gửi chưa đủ 60s) thì vẫn cho nhập mã đã nhận trước đó.
+        await resendSignupCode(identifier).catch(() => {})
+        setConfirming(true)
+      } else setError(err.message)
       setBusy(false)
     }
   }
