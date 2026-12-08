@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
+import { accountsEnabled, useAuth } from '../../shared/auth.js'
 import { site } from '../../shared/content.js'
 import { CART_ADDED, useCart } from '../cart.js'
 import { routes } from '../routes.js'
@@ -76,11 +77,11 @@ function useNavBubble(activeIndex) {
 }
 
 // Nút giỏ hàng rung nhẹ mỗi khi có sản phẩm được thêm vào giỏ.
-function useCartShake() {
+function useCartShake(selector = '.nav-icon') {
   const ref = useRef(null)
   useEffect(() => {
     const shake = () => {
-      const icon = ref.current?.querySelector('.nav-icon')
+      const icon = ref.current?.querySelector(selector)
       if (!icon) return
       icon.classList.remove('shake')
       void icon.offsetWidth // khởi động lại hiệu ứng nếu bấm liên tục
@@ -88,8 +89,62 @@ function useCartShake() {
     }
     window.addEventListener(CART_ADDED, shake)
     return () => window.removeEventListener(CART_ADDED, shake)
-  }, [])
+  }, [selector])
   return ref
+}
+
+// ---------- Thanh điều hướng dưới cùng (điện thoại) ----------
+// 5 mục cố định; vạch mỏng phía trên chạy tới mục đang mở. Màn hình lớn dùng thanh trên cùng.
+const ORDER_PAGES = ['my-orders', 'order', 'pay']
+const ACCOUNT_PAGES = ['account', 'login', 'register', 'forgot-password', 'reset-password', 'change-password', 'change-email']
+
+function BottomNav({ page, count }) {
+  const { status } = useAuth()
+  const signedIn = status === 'user'
+  const cartRef = useCartShake('.bnav-icon')
+  const items = [
+    { key: 'home', href: '#/', label: 'Trang chủ', icon: 'home', on: page === 'home' },
+    { key: 'products', href: '#/products', label: 'Sản phẩm', icon: 'products', on: page === 'products' },
+    { key: 'cart', href: '#/cart', label: 'Giỏ hàng', icon: 'cart', on: page === 'cart', count },
+    {
+      key: 'orders',
+      href: signedIn ? '#/my-orders' : '#/order',
+      label: 'Đơn hàng',
+      icon: 'orders',
+      on: ORDER_PAGES.includes(page),
+    },
+    ...(accountsEnabled
+      ? [{ key: 'account', href: signedIn ? '#/account' : '#/login', label: signedIn ? 'Tài khoản' : 'Đăng nhập', icon: 'user', on: ACCOUNT_PAGES.includes(page) }]
+      : [{ key: 'guide', href: '#/guide', label: 'Hướng dẫn', icon: 'guide', on: page === 'guide' }]),
+  ]
+  const active = items.findIndex((i) => i.on)
+  return (
+    <nav className="bottom-nav" aria-label="Điều hướng" style={{ '--count': items.length, '--i': Math.max(active, 0) }}>
+      <span className="bnav-bar" data-hidden={active === -1} aria-hidden="true" />
+      {items.map((item) => (
+        <a
+          key={item.key}
+          href={item.href}
+          className={`bnav-item ${item.on ? 'active' : ''}`}
+          aria-current={item.on ? 'page' : undefined}
+          aria-label={item.count > 0 ? `${item.label}, ${item.count} sản phẩm` : undefined}
+          ref={item.key === 'cart' ? cartRef : undefined}
+        >
+          <span className="bnav-icon">
+            <Icon name={item.icon} size={24} />
+            {item.count > 0 && (
+              <span className="nav-badge" aria-hidden="true">
+                {item.count > 99 ? '99+' : item.count}
+              </span>
+            )}
+          </span>
+          <span className="bnav-label" aria-hidden={item.count > 0 || undefined}>
+            {item.label}
+          </span>
+        </a>
+      ))}
+    </nav>
+  )
 }
 
 function NavLink({ route, page, count = 0, showLabel = true }) {
@@ -126,6 +181,7 @@ export default function Header({ page = 'home' }) {
   const { navRef, bubbleRef } = useNavBubble(navRoutes.findIndex((r) => r.key === page))
 
   return (
+    <>
     <header className="site-header">
       <div className="wrap header-inner">
         <a href="#/" className="logo" aria-label={`Trang chủ ${name}`}>
@@ -152,5 +208,8 @@ export default function Header({ page = 'home' }) {
         </div>
       </div>
     </header>
+    {/* Để ngoài <header>: header có backdrop-filter nên phần tử fixed bên trong sẽ bị giữ trong header. */}
+    <BottomNav page={page} count={count} />
+    </>
   )
 }

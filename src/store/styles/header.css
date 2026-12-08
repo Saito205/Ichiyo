@@ -193,3 +193,46 @@
   .header-cart .nav-icon.shake, .header-cart .nav-icon.shake .nav-badge { animation: none; }
 }
 .account-dropdown .account-admin { color: var(--green); font-weight: 600; }
+
+/* ---------- Thanh điều hướng dưới cùng (điện thoại) ---------- */
+/* Màn hình lớn: ẩn. Điện thoại: thanh trên chỉ còn logo, các mục chuyển xuống đáy màn hình (dễ bấm bằng ngón cái). */
+.bottom-nav { display: none; }
+@media (max-width: 700px) {
+  .site-header { min-height: 0; }
+  .header-inner { grid-template-columns: 1fr; justify-items: center; padding-block: 8px; }
+  .site-header .site-nav, .site-header .header-cart { display: none; }
+  .logo { justify-self: center; }
+  .logo-image { max-height: 40px; }
+
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--header-bg, #fff); border-top: 1px solid var(--line);
+    box-shadow: 0 -6px 20px -14px rgba(var(--heading-rgb, 14, 59, 44), 0.35);
+  }
+  /* Vạch mỏng phía trên mục đang mở, chạy ngang khi đổi mục */
+  .bnav-bar {
+    position: absolute; top: -1px; height: 3px; width: 36px; border-radius: 0 0 3px 3px;
+    left: calc((100% / var(--count)) * var(--i) + (100% / var(--count) - 36px) / 2);
+    background: var(--green);
+    transition: left .3s cubic-bezier(.3, .9, .3, 1), opacity .2s ease;
+  }
+  .bnav-bar[data-hidden="true"] { opacity: 0; }
+  .bnav-item {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-height: 64px; padding: 8px 2px 6px; color: var(--muted); text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .bnav-item.active { color: var(--green); }
+  .bnav-icon { position: relative; display: grid; place-items: center; }
+  .bnav-icon .nav-badge { top: -6px; right: -12px; }
+  .bnav-label { font-size: .72rem; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+  .bnav-item.active .bnav-label { font-weight: 700; }
+  .bnav-icon.shake { animation: cart-shake .6s ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bnav-bar { transition: none; }
+  .bnav-icon.shake { animation: none; }
+}

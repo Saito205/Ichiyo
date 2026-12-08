@@ -148,3 +148,13 @@
   .shopping-help { padding: 24px; margin-bottom: 40px; }
   .shopping-help .btn { font-size: .88rem; padding: 12px 20px; }
 }
+
+/* Điện thoại: hero gọn để khách thấy sản phẩm sớm hơn (logo đã có ở header). */
+@media (max-width: 700px) {
+  .hero { padding: 16px 0 24px; }
+  .hero-grid { gap: 14px; }
+  .hero-img { max-height: 96px; }
+  .hero h1 { font-size: 1.75rem; }
+  .hero-text { margin: 12px 0 20px; font-size: .95rem; }
+  .hero-actions .btn { flex: 1 1 auto; justify-content: center; }
+}

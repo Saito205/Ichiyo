@@ -103,3 +103,16 @@
 .card.sold-out .card-media img { filter: grayscale(.85); opacity: .7; }
 .card-cart:disabled { opacity: .45; cursor: not-allowed; transform: none; background: var(--white); }
 .card-qty-btn:disabled { opacity: .35; cursor: not-allowed; background: var(--mist); color: var(--green); }
+
+/* Điện thoại: bộ lọc gọn (không khung, ô danh mục + sắp xếp cùng 1 hàng, ẩn nhãn chữ thừa). */
+@media (max-width: 700px) {
+  .products-page .page-intro { display: none; }
+  .catalog-filters { padding: 0; border: 0; background: none; }
+  .filter-top { gap: 10px; }
+  .select-field > span, .sort-field > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .select-field select { min-height: 44px; padding-block: 10px; }
+  .results-heading { flex-wrap: nowrap; gap: 10px; margin-top: 12px; }
+  .results-heading .count { font-size: .82rem; white-space: nowrap; }
+}

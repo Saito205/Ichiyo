@@ -102,3 +102,24 @@
 @media (max-width: 700px) {
   .lightbox-prev, .lightbox-next { display: none; } /* trên điện thoại dùng thao tác vuốt */
 }
+
+/* Điện thoại: cửa sổ sản phẩm thành tấm trượt từ dưới lên, ảnh nhỏ cuộn ngang. */
+@media (max-width: 700px) {
+  .modal {
+    width: 100%; max-width: 100%; max-height: 92dvh;
+    margin: auto 0 0; border-radius: 22px 22px 0 0;
+  }
+  .modal[open] { animation: sheet-up 0.26s ease-out; }
+  .modal-body { max-height: 92dvh; padding-bottom: env(safe-area-inset-bottom); }
+  .modal-body { grid-template-columns: minmax(0, 1fr); overflow-x: hidden; }
+  .modal-media { min-width: 0; padding: 10px 10px 4px; gap: 10px; }
+  .modal-stage { border-radius: 16px; }
+  .thumbs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .thumbs::-webkit-scrollbar { display: none; }
+  .thumb { flex: none; width: 56px; height: 56px; }
+  .modal-info { padding: 16px 18px 24px; }
+  .modal-info h2 { font-size: 1.35rem; }
+  .modal-actions > .btn { flex: 1 1 100%; justify-content: center; min-height: 48px; }
+}
+@keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .modal[open] { animation: none; } }

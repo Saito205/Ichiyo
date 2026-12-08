@@ -187,3 +187,28 @@
 @media (max-width: 480px) {
   .auth-steps.three li { flex-direction: column; gap: 6px; padding: 10px 6px; font-size: .78rem; text-align: center; }
 }
+
+/* Lối tắt (đơn hàng / quản trị / đăng xuất): trên máy tính đã có trong menu tài khoản ở header,
+   nên chỉ hiện trên điện thoại, nơi header không còn menu đó. */
+.account-links { display: none; }
+@media (max-width: 700px) {
+  .account-links {
+    display: grid;
+    margin-bottom: 18px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    overflow: hidden;
+  }
+  .account-links a, .account-links button {
+    display: flex; align-items: center; gap: 12px;
+    min-height: 52px; padding: 0 16px;
+    border: 0; border-top: 1px solid var(--line);
+    background: none; color: var(--text); font: inherit; font-weight: 600; text-align: left;
+    text-decoration: none; cursor: pointer;
+  }
+  .account-links > :first-child { border-top: 0; }
+  .account-links svg { color: var(--green); }
+  .account-links button { color: #b42318; }
+  .account-links button svg { color: currentColor; }
+}
