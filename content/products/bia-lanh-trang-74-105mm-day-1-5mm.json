@@ -14,7 +14,7 @@
   "categoryId": "bo-suu-tap-a",
   "price": 4000,
   "createdAt": "",
-  "updatedAt": "2026-12-08T15:37:46.213Z",
+  "updatedAt": "2026-12-08T15:41:28.653Z",
   "variants": [
     {
       "id": "vmw3v5wiear5f",
@@ -30,5 +30,5 @@
     }
   ],
   "weight": "",
-  "soldOut": true
+  "soldOut": false
 }
