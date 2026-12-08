@@ -14,17 +14,21 @@
   "categoryId": "bo-suu-tap-a",
   "price": 4000,
   "createdAt": "",
-  "updatedAt": "2026-11-24T04:06:20.621Z",
+  "updatedAt": "2026-12-08T15:24:39.501Z",
   "variants": [
     {
       "id": "vmw3v5wiear5f",
       "label": "2 cặp",
-      "price": 4000
+      "price": 4000,
+      "soldOut": false
     },
     {
       "id": "vmwgdxudav48b",
       "label": "10 cặp",
-      "price": 15000
+      "price": 15000,
+      "soldOut": false
     }
-  ]
+  ],
+  "weight": "",
+  "soldOut": false
 }
