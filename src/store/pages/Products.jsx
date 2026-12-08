@@ -15,15 +15,8 @@ export default function Products({ onOpen }) {
   const { query, categoryId, sort } = filters
   const filtered = filterProducts(products, filters, categories)
   const paged = paginate(filtered, page)
-  // Các điều kiện lọc đang áp dụng, hiện thành thẻ có nút × để bỏ từng cái.
-  const chips = [
-    query.trim() && { key: 'query', label: `“${query.trim()}”`, clear: { query: '' } },
-    categoryId && {
-      key: 'category',
-      label: categories.find((c) => c.id === categoryId)?.name || 'Danh mục',
-      clear: { categoryId: '' },
-    },
-  ].filter(Boolean)
+  // Từ khóa đang tìm hiện thành thẻ có nút × (danh mục đã hiện sẵn trong ô chọn nên không lặp lại).
+  const chips = [query.trim() && { key: 'query', label: `“${query.trim()}”`, clear: { query: '' } }].filter(Boolean)
 
   // Mỗi lần đổi tìm kiếm / danh mục / sắp xếp thì quay về trang 1.
   const updateFilters = (change) => {
@@ -65,11 +58,6 @@ export default function Products({ onOpen }) {
               <Icon name="close" size={14} />
             </button>
           ))}
-          {chips.length > 1 && (
-            <button type="button" className="reset-filters" onClick={() => updateFilters(() => noFilters)}>
-              Bỏ tất cả
-            </button>
-          )}
         </div>
       )}
       <div className="results-heading" ref={results} tabIndex={-1}>
