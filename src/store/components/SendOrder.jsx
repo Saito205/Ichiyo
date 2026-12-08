@@ -44,8 +44,8 @@ export default function SendOrder({ items, count, totalPrice, shipping, alternat
       clearTimeout(timer.current)
       setMessage(
         ok
-          ? 'Đã sao chép đơn hàng! Dán (giữ ô chat → Dán) vào tin nhắn gửi tiệm nhé.'
-          : 'Không sao chép được. Bạn hãy chụp màn hình giỏ hàng gửi tiệm nhé.',
+          ? 'Đã sao chép. Dán vào tin nhắn gửi tiệm.'
+          : 'Không sao chép được. Chụp màn hình giỏ hàng gửi tiệm nhé.',
       )
       timer.current = setTimeout(() => setMessage(''), 8000)
     })
@@ -55,7 +55,7 @@ export default function SendOrder({ items, count, totalPrice, shipping, alternat
     <div className="send-order">
       <div className="send-order-text">
         <h2>{alternative ? 'Hoặc nhắn tin cho tiệm' : 'Gửi đơn cho tiệm'}</h2>
-        <p>Bấm sao chép rồi dán vào tin nhắn gửi tiệm. Tiệm sẽ xác nhận giá và cách thanh toán.</p>
+        <p>Sao chép rồi dán vào tin nhắn gửi tiệm.</p>
       </div>
       <div className="send-order-actions">
         <button type="button" className={alternative ? 'btn btn-outline' : 'btn'} onClick={copy}>

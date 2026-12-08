@@ -27,7 +27,7 @@ export default function ForgotPassword() {
     setError('')
     try {
       if (!(await customerEmailExists(email))) {
-        setError('Không tìm thấy tài khoản khách với email này. Kiểm tra lại giúp bạn nhé.')
+        setError('Không có tài khoản nào dùng email này.')
         return
       }
       await sendResetCode(email)
@@ -56,7 +56,7 @@ export default function ForgotPassword() {
   return (
     <AuthShell
       title="Quên mật khẩu"
-      intro="Nhập email đăng nhập, tiệm sẽ gửi mã xác nhận 6 số để bạn đặt mật khẩu mới."
+      intro="Nhập email đăng nhập để nhận mã 6 số đặt lại mật khẩu."
       footer={
         <>
           Nhớ ra rồi? <a href="#/login">Đăng nhập</a>

@@ -60,7 +60,7 @@ export default function Login() {
       title="Đăng nhập"
       intro={
         /[?&]reason=cart/.test(window.location.hash)
-          ? 'Bạn cần đăng nhập để thêm sản phẩm vào giỏ hàng. Mỗi tài khoản có một giỏ hàng riêng.'
+          ? 'Đăng nhập để thêm vào giỏ hàng.'
           : 'Đăng nhập để lưu đơn hàng và địa chỉ nhận hàng của bạn.'
       }
       footer={

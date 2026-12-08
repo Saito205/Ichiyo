@@ -57,6 +57,8 @@ export async function placeOrder({ name, phone, address, note, items, total, pay
   let { data, error } = await supabase.rpc('place_order', { ...args, p_payment: payment })
   // Database chưa chạy supabase/payments.sql: đơn COD vẫn đặt được bằng hàm cũ.
   if (error?.code === 'PGRST202' && payment === 'cod') ({ data, error } = await supabase.rpc('place_order', args))
+  // Hết / thiếu hàng (khách khác vừa mua): tải lại tồn kho để giỏ hiện đúng số còn.
+  if (error && /Không đủ hàng/.test(error.message || '')) import('./stock.js').then((m) => m.loadStock({ force: true }))
   if (error) throw friendlyError(error)
   return data
 }

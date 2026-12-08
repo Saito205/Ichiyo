@@ -3,6 +3,7 @@ import { products } from '../../shared/content.js'
 import { accountsEnabled, useAuth } from '../../shared/auth.js'
 import { ordersEnabled } from '../../shared/orders.js'
 import { cartShipping, findVariant, formatPrice, isSoldOut, stockOf, unitPriceOf } from '../../shared/price.js'
+import { loadStock } from '../../shared/stock.js'
 import { cartSnapshot, restoreCart, useCart } from '../cart.js'
 import Icon from '../components/Icon.jsx'
 import OrderForm, { OrderPlaced } from '../components/OrderForm.jsx'
@@ -38,7 +39,7 @@ function CartItem({ item, index, onOpen, onMinus, onPlus, onSet, onRemove }) {
           </span>
         )}
         {soldOut && <span className="cart-sold-out">Hết hàng</span>}
-        {!soldOut && atMax && <span className="cart-stock-note">Tiệm chỉ còn {stock} sản phẩm</span>}
+        {!soldOut && atMax && <span className="cart-stock-note">Chỉ còn {stock}</span>}
         {priceLabel && (
           <div className="cart-item-price">
             <span>{priceLabel}</span>
@@ -155,7 +156,7 @@ export default function Cart({ onOpen }) {
           <h2>{status === 'loading' ? 'Đang tải giỏ hàng…' : 'Đăng nhập để xem giỏ hàng'}</h2>
           {status !== 'loading' && (
             <>
-              <p>Mỗi tài khoản có một giỏ hàng riêng. Đăng nhập hoặc tạo tài khoản để bắt đầu mua sắm.</p>
+              <p>Mỗi tài khoản có giỏ hàng riêng.</p>
               <div className="empty-actions">
                 <a href="#/login" className="btn">
                   Đăng nhập
@@ -170,7 +171,7 @@ export default function Cart({ onOpen }) {
       ) : items.length === 0 ? (
         <div className="empty">
           <h2>Giỏ hàng đang trống</h2>
-          <p>Bấm “Thêm vào giỏ” ở sản phẩm bạn thích để lưu lại đây.</p>
+          <p>Bấm “Thêm vào giỏ” ở sản phẩm bạn thích.</p>
           <a href="#/products" className="btn">
             Xem sản phẩm <Icon name="arrow" size={18} />
           </a>
@@ -184,7 +185,7 @@ export default function Cart({ onOpen }) {
             <button
               type="button"
               className="reset-filters"
-              onClick={() => withUndo(`Đã xóa ${items.length} mặt hàng khỏi giỏ`, clear)}
+              onClick={() => withUndo(`Đã xóa ${items.length} mặt hàng`, clear)}
             >
               <Icon name="trash" size={16} />
               Xóa tất cả
@@ -199,12 +200,12 @@ export default function Cart({ onOpen }) {
                 onOpen={onOpen}
                 onMinus={() =>
                   p.quantity === 1
-                    ? withUndo(`Đã xóa “${p.title}” khỏi giỏ`, () => decrement(p.slug, p.variantId))
+                    ? withUndo(`Đã xóa “${p.title}”`, () => decrement(p.slug, p.variantId))
                     : decrement(p.slug, p.variantId)
                 }
                 onPlus={() => increment(p.slug, p.variantId)}
                 onSet={(qty) => setQuantity(p.slug, qty, p.variantId)}
-                onRemove={() => withUndo(`Đã xóa “${p.title}” khỏi giỏ`, () => remove(p.slug, p.variantId))}
+                onRemove={() => withUndo(`Đã xóa “${p.title}”`, () => remove(p.slug, p.variantId))}
               />
             ))}
           </ol>
@@ -235,6 +236,7 @@ export default function Cart({ onOpen }) {
               shipping={shipping}
               onPlaced={(order) => {
                 clear()
+                loadStock({ force: true })
                 setPlaced(order)
                 window.scrollTo({ top: 0, behavior: 'instant' })
               }}

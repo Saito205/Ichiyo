@@ -65,7 +65,7 @@ export default function OrderForm({ items, totalPrice, shipping, onPlaced }) {
     const problem = soldOut.length
       ? `Bỏ món đang hết hàng khỏi giỏ trước khi đặt: ${soldOut.map((p) => p.title).join(', ')}.`
       : overStock.length
-        ? `Tiệm không còn đủ hàng: ${overStock.map((p) => `${p.title} (còn ${p.stock})`).join(', ')}. Hãy giảm số lượng rồi đặt lại.`
+        ? `Không đủ hàng: ${overStock.map((p) => `${p.title} (còn ${p.stock})`).join(', ')}. Giảm số lượng rồi đặt lại.`
         : validate(orderForm)
     setError(problem)
     if (problem) return
@@ -119,7 +119,7 @@ export default function OrderForm({ items, totalPrice, shipping, onPlaced }) {
           {status === 'user' && (
             <p className="order-account-hint">
               <Icon name="check" size={16} />
-              <span>Chọn thông tin giao hàng đã lưu hoặc nhập thông tin khác. Đơn sẽ được lưu vào tài khoản.</span>
+              <span>Chọn địa chỉ đã lưu hoặc nhập địa chỉ khác.</span>
             </p>
           )}
         </div>
@@ -229,14 +229,14 @@ export function OrderPlaced({ code, total, shipping, payment }) {
       )}
       {payment === 'qr' ? (
         <>
-          <p>Quét mã bên dưới để chuyển khoản. Tiệm xác nhận đơn khi nhận được tiền.</p>
+          <p>Quét mã để chuyển khoản. Tiệm xác nhận khi nhận được tiền.</p>
           <div className="order-placed-pay">
             <QrPayment code={code} />
           </div>
         </>
       ) : (
         <>
-          <p>Đơn đang chờ tiệm xác nhận. Bạn lưu lại mã đơn để tra cứu khi cần nhé.</p>
+          <p>Đơn đang chờ tiệm xác nhận. Lưu mã đơn để tra cứu.</p>
           <SendCodeNotice code={code} />
         </>
       )}

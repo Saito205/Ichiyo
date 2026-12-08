@@ -23,7 +23,7 @@ export default function OrderLookup() {
     try {
       const order = await getOrder(form.code, form.phone)
       setFound(order ? { order, phone: form.phone } : null)
-      if (!order) setError('Không tìm thấy đơn. Kiểm tra lại mã đơn và số điện thoại nhé.')
+      if (!order) setError('Không tìm thấy đơn. Kiểm tra lại mã đơn và số điện thoại.')
     } catch (err) {
       setFound(null)
       setError(err.message)

@@ -148,7 +148,7 @@ export default function ProductModal({ product, onClose }) {
           {priceLabel && <div className="modal-price">{priceLabel}</div>}
           {!soldOut && stock !== null && (
             <p className={`modal-stock ${stock <= 5 ? 'low' : ''}`}>
-              Còn {stock} sản phẩm{stock <= 5 ? ' — sắp hết' : ''}
+              Còn {stock}{stock <= 5 ? ' — sắp hết' : ' sản phẩm'}
             </p>
           )}
           {withVariants && (
@@ -172,7 +172,7 @@ export default function ProductModal({ product, onClose }) {
           {soldOut && (
             <p className="sold-out-note" role="status">
               {withVariants && !product.soldOut ? 'Phân loại này đã hết hàng.' : 'Sản phẩm này đã hết hàng.'}{' '}
-              Bạn có thể nhắn tiệm để hỏi khi nào có hàng lại nhé.
+              Nhắn tiệm để hỏi ngày có hàng lại.
             </p>
           )}
 

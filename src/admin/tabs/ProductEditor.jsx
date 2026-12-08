@@ -296,7 +296,7 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
                 />
               </label>
               <label className="qt-field">
-                <span className="qt-label">Số lượng tồn kho — khách thấy “Còn … sản phẩm”</span>
+                <span className="qt-label">Tồn kho — tự trừ khi khách đặt, tự cộng khi hủy đơn</span>
                 <input
                   className="qt-input"
                   inputMode="numeric"

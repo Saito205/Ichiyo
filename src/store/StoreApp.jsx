@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { findProduct, site } from '../shared/content.js'
+import { loadStock, useStockVersion } from '../shared/stock.js'
 import useHash from '../shared/useHash.js'
 import Footer from './components/Footer.jsx'
 import Header from './components/Header.jsx'
@@ -57,6 +58,13 @@ export default function StoreApp() {
   const hash = useHash()
   const route = routeFromHash(hash)
   const themeStyle = useStorefrontTheme(site.theme)
+  // Tồn kho từ máy chủ: đổi số thì cả cửa hàng vẽ lại (thẻ sản phẩm, giỏ, cửa sổ chi tiết).
+  useStockVersion()
+
+  // Tải tồn kho khi mở web / chuyển trang; vào giỏ hàng thì luôn lấy số mới nhất (khách khác có thể vừa đặt).
+  useEffect(() => {
+    loadStock({ force: route.key === 'cart' })
+  }, [route.key])
 
   useEffect(() => {
     document.title = `${route.label} | ${site.name || 'Ichiyo'}`

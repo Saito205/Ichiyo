@@ -78,6 +78,7 @@ export function normalizeVariants(raw) {
         label: v.label,
         price: parsePrice(v.price),
         soldOut: v.soldOut || v.stock === 0,
+        manualSoldOut: v.soldOut, // tiệm tự tick "Hết hàng" (khác với hết do tồn kho = 0)
         weight: v.weight,
         stock: v.stock,
       }

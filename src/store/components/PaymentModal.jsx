@@ -8,7 +8,7 @@ import Icon from './Icon.jsx'
 
 const hints = {
   cod: 'Trả tiền mặt khi nhận hàng. Tiệm duyệt đơn sau khi bạn gửi mã đơn.',
-  qr: 'Hiện mã VietQR (điền sẵn số tiền + mã đơn) ngay sau khi đặt. Tiệm xác nhận đơn khi nhận được tiền.',
+  qr: 'Mã VietQR điền sẵn số tiền và mã đơn. Tiệm xác nhận khi nhận được tiền.',
 }
 
 // Zalo / Facebook của tiệm (lấy từ Cài đặt → Liên hệ); kênh nào trống thì không hiện.
@@ -103,7 +103,7 @@ export default function PaymentModal({ total, busy, error, onConfirm, onClose })
             </label>
           ))}
         </fieldset>
-        {method === 'cod' && <p className="pay-cod-warn">Sau khi đặt, bạn gửi mã đơn cho tiệm qua Zalo hoặc Facebook để tiệm xác nhận đơn.</p>}
+        {method === 'cod' && <p className="pay-cod-warn">Đặt xong, gửi mã đơn cho tiệm qua Zalo hoặc Facebook.</p>}
         {error && (
           <p className="order-error" role="alert">
             {error}

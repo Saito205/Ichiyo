@@ -249,7 +249,7 @@ export default function ProductCarousel({ products, onOpen }) {
           </p>
         </div>
       ) : (
-        <p className="empty">Tiệm đang chuẩn bị những sản phẩm mới. Bạn ghé lại sau nhé!</p>
+        <p className="empty">Sản phẩm mới sắp về. Bạn ghé lại sau nhé!</p>
       )}
     </section>
   )

@@ -70,7 +70,7 @@ function ProfileCard({ profile }) {
     })
     if (ok) {
       setEditing(false)
-      setSaved('Đã lưu thông tin của bạn.')
+      setSaved('Đã lưu.')
     }
   }
 
@@ -207,7 +207,7 @@ function AddressForm({ initial, profile, onDone }) {
     if (found) return
     const clean = { ...value, recipientName: collapseSpaces(value.recipientName) }
     if (await run(() => saveAddress(clean, initial?.id)))
-      onDone(initial ? 'Đã cập nhật thông tin giao hàng.' : 'Đã thêm thông tin giao hàng mới.')
+      onDone(initial ? 'Đã lưu địa chỉ.' : 'Đã thêm địa chỉ.')
   }
 
   return (
@@ -313,7 +313,7 @@ function AddressBook({ addresses, profile }) {
                       type="button"
                       className="text-link"
                       disabled={busy || editing !== null}
-                      onClick={() => act(() => setDefaultAddress(a.id), 'Đã đổi mục mặc định.')}
+                      onClick={() => act(() => setDefaultAddress(a.id), 'Đã đặt làm mặc định.')}
                     >
                       Đặt làm mặc định
                     </button>

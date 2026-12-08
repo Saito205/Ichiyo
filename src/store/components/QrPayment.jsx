@@ -166,7 +166,7 @@ export default function QrPayment({ code }) {
             Lưu ảnh mã QR
           </a>
         )}
-        <small className="qrpay-tip">Đang dùng điện thoại? Lưu ảnh rồi chọn ảnh này trong mục quét QR của app ngân hàng.</small>
+        <small className="qrpay-tip">Trên điện thoại: lưu ảnh, rồi mở ảnh trong mục quét QR của app ngân hàng.</small>
       </div>
 
       <div className="qrpay-info">
@@ -187,7 +187,7 @@ export default function QrPayment({ code }) {
           <CopyRow label="Số tiền" value={order.total} display={formatPrice(order.total)} />
           <CopyRow label="Nội dung" value={note} />
         </dl>
-        <p className="pay-cod-warn">Giữ nguyên số tiền và nội dung chuyển khoản để tiệm nhận ra đơn của bạn.</p>
+        <p className="pay-cod-warn">Giữ nguyên số tiền và nội dung chuyển khoản.</p>
 
         {order.paid_claimed_at ? (
           <div className="qrpay-claimed" role="status">

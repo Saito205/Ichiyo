@@ -32,8 +32,25 @@ export const products = rawProducts.map((p) => {
     variants,
     stock,
     soldOut: !!p.soldOut || stock === 0,
+    manualSoldOut: !!p.soldOut,
   }
 })
+
+// Gắn số tồn kho lấy từ máy chủ (shared/stock.js) vào sản phẩm: key "slug|variantId" -> số còn.
+// Món không có trong bảng = không theo dõi số lượng. Tồn kho 0 = hết hàng.
+export function applyStock(stockMap) {
+  for (const p of products) {
+    if (p.variants.length) {
+      for (const v of p.variants) {
+        v.stock = stockMap.get(`${p.slug}|${v.id}`) ?? null
+        v.soldOut = v.manualSoldOut || v.stock === 0
+      }
+    } else {
+      p.stock = stockMap.get(`${p.slug}|`) ?? null
+      p.soldOut = p.manualSoldOut || p.stock === 0
+    }
+  }
+}
 
 // Mã cũ của các sản phẩm đã đổi tên file: link cũ và giỏ hàng cũ vẫn tìm được đúng sản phẩm.
 const RENAMED = {

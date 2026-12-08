@@ -96,7 +96,7 @@ export default function OtpVerify({ email, verify, resend, onVerified, onBack })
       setWait(RESEND_SECONDS)
       setDigits(blank())
       setStatus('idle')
-      setNote('Đã gửi mã mới, bạn kiểm tra email nhé.')
+      setNote('Đã gửi mã mới vào email.')
       focusBox(0)
     } catch (err) {
       setMessage(err.message)
