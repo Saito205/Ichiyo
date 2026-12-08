@@ -34,7 +34,8 @@ function PageView({ page, linkedSlug, pageHref }) {
   const close = () => (linked ? window.location.replace(pageHref) : setPicked(null))
   return (
     <>
-      <main id="main-content">
+      {/* key theo trang: đổi trang thì <main> dựng lại và chạy hiệu ứng hiện dần (page-enter) */}
+      <main id="main-content" key={page} className="page-enter">
         {linkedSlug && !linked && (
           <div className="wrap">
             <p className="missing-product" role="alert">

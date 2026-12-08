@@ -40,7 +40,6 @@ export default function Home({ onOpen }) {
             </div>
           </div>
           <div className="hero-art">
-            <span className="hero-disc" aria-hidden="true" />
             {site.heroImage ? (
               <div className="hero-frame">
                 <ProductImage className="hero-img" src={site.heroImage} sizes="(max-width: 700px) 60vw, 40vw" />
