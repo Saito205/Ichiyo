@@ -124,6 +124,12 @@ export const clearCart = () => {
   if (items.length) write([])
 }
 
+// Ảnh chụp giỏ hiện tại (để "Hoàn tác" sau khi xóa) và hàm đưa giỏ về đúng ảnh chụp đó, giữ nguyên thứ tự.
+export const cartSnapshot = () => items
+export const restoreCart = (snapshot) => {
+  if (KEY && Array.isArray(snapshot)) write(snapshot)
+}
+
 // Dòng giỏ hợp lệ khi sản phẩm còn tồn tại và phân loại khớp với dữ liệu hiện tại.
 function isValid(item) {
   const product = findProduct(item.slug)

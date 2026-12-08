@@ -116,3 +116,13 @@
   .results-heading { flex-wrap: nowrap; gap: 10px; margin-top: 12px; }
   .results-heading .count { font-size: .82rem; white-space: nowrap; }
 }
+
+/* Thẻ bộ lọc đang áp dụng: thấy ngay đang lọc gì, bấm × để bỏ từng cái. */
+.filter-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.filter-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 10px 0 14px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--mint); color: var(--forest);
+  font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer;
+}
+.filter-chip:hover { border-color: var(--green); }
+.filter-chip svg { color: var(--muted); }

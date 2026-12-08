@@ -15,7 +15,15 @@ export default function Products({ onOpen }) {
   const { query, categoryId, sort } = filters
   const filtered = filterProducts(products, filters, categories)
   const paged = paginate(filtered, page)
-  const active = query || categoryId
+  // Các điều kiện lọc đang áp dụng, hiện thành thẻ có nút × để bỏ từng cái.
+  const chips = [
+    query.trim() && { key: 'query', label: `“${query.trim()}”`, clear: { query: '' } },
+    categoryId && {
+      key: 'category',
+      label: categories.find((c) => c.id === categoryId)?.name || 'Danh mục',
+      clear: { categoryId: '' },
+    },
+  ].filter(Boolean)
 
   // Mỗi lần đổi tìm kiếm / danh mục / sắp xếp thì quay về trang 1.
   const updateFilters = (change) => {
@@ -43,17 +51,32 @@ export default function Products({ onOpen }) {
         categoryId={categoryId}
         onCategory={(id) => updateFilters(() => ({ categoryId: id }))}
       />
+      {chips.length > 0 && (
+        <div className="filter-chips" aria-label="Bộ lọc đang áp dụng">
+          {chips.map((c) => (
+            <button
+              key={c.key}
+              type="button"
+              className="filter-chip"
+              aria-label={`Bỏ lọc ${c.label}`}
+              onClick={() => updateFilters(() => c.clear)}
+            >
+              {c.label}
+              <Icon name="close" size={14} />
+            </button>
+          ))}
+          {chips.length > 1 && (
+            <button type="button" className="reset-filters" onClick={() => updateFilters(() => noFilters)}>
+              Bỏ tất cả
+            </button>
+          )}
+        </div>
+      )}
       <div className="results-heading" ref={results} tabIndex={-1}>
         <p className="count" role="status">
           {filtered.length ? `${first}–${last} / ${filtered.length} sản phẩm` : '0 sản phẩm'}
         </p>
         <div className="results-tools">
-          {active && (
-            <button type="button" className="reset-filters" onClick={() => updateFilters(() => noFilters)}>
-              <Icon name="close" size={16} />
-              Bỏ lọc
-            </button>
-          )}
           <label className="sort-field">
             <span>Sắp xếp</span>
             <select value={sort} onChange={(e) => updateFilters(() => ({ sort: e.target.value }))}>

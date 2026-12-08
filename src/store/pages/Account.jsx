@@ -104,7 +104,7 @@ function ProfileCard({ profile }) {
           </label>
           <label className="order-field">
             <span>Số điện thoại</span>
-            <input type="tel" inputMode="tel" autoComplete="tel" maxLength={15} {...field('phone')} />
+            <input type="tel" inputMode="tel" autoComplete="tel" maxLength={15} placeholder="Ví dụ: 0912 345 678" {...field('phone')} />
           </label>
           {error && (
             <p className="order-error" role="alert">
@@ -219,7 +219,7 @@ function AddressForm({ initial, profile, onDone }) {
         </label>
         <label className="order-field">
           <span>SĐT người nhận</span>
-          <input type="tel" inputMode="tel" autoComplete="tel" maxLength={15} {...recipient('recipientPhone')} />
+          <input type="tel" inputMode="tel" autoComplete="tel" maxLength={15} placeholder="Ví dụ: 0912 345 678" {...recipient('recipientPhone')} />
         </label>
       </div>
       <AddressPicker

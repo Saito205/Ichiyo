@@ -73,3 +73,24 @@
 }
 .cart-sold-out { align-self: flex-start; padding: 2px 10px; border-radius: 999px; background: var(--danger-soft, #fef3f2); color: var(--danger, #b42318); font-size: .8rem; font-weight: 700; }
 .empty-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+
+/* Báo vừa xóa + nút Hoàn tác (thay cho hộp hỏi "Bạn chắc chứ?"). */
+.undo-toast {
+  position: fixed; left: 50%; bottom: 24px; z-index: 60; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100% - 24px);
+  padding: 10px 10px 10px 16px; border-radius: 14px;
+  background: var(--footer-bg, var(--forest)); color: var(--footer-text, #fff);
+  box-shadow: 0 16px 34px -14px rgba(var(--heading-rgb, 14, 59, 44), .6);
+  font-size: .92rem; animation: toast-in .2s ease-out;
+}
+.undo-toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.undo-toast button {
+  flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: 10px;
+  background: rgba(255, 255, 255, .16); color: inherit; font: inherit; font-weight: 700; cursor: pointer;
+}
+.undo-toast button:hover { background: rgba(255, 255, 255, .26); }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 10px); } }
+@media (max-width: 700px) {
+  .undo-toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) { .undo-toast { animation: none; } }

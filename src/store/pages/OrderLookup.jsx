@@ -67,6 +67,7 @@ export default function OrderLookup() {
                 value={form.phone}
                 onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
                 maxLength={15}
+                placeholder="Số đã dùng khi đặt hàng"
               />
             </label>
             <button type="submit" className="btn" disabled={busy}>

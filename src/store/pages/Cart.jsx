@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { products } from '../../shared/content.js'
 import { accountsEnabled, useAuth } from '../../shared/auth.js'
 import { ordersEnabled } from '../../shared/orders.js'
 import { cartShipping, findVariant, formatPrice, isSoldOut, unitPriceOf } from '../../shared/price.js'
-import { useCart } from '../cart.js'
+import { cartSnapshot, restoreCart, useCart } from '../cart.js'
 import Icon from '../components/Icon.jsx'
 import OrderForm, { OrderPlaced } from '../components/OrderForm.jsx'
 import ProductImage from '../components/ProductImage.jsx'
@@ -78,10 +78,39 @@ function CartItem({ item, index, onOpen, onMinus, onPlus, onSet, onRemove }) {
   )
 }
 
+// Thanh báo "Đã xóa … · Hoàn tác" ở cuối màn hình, tự ẩn sau vài giây.
+function UndoToast({ undo, onUndo, onClose }) {
+  const timer = useRef(null)
+  useEffect(() => {
+    if (!undo) return
+    clearTimeout(timer.current)
+    timer.current = setTimeout(onClose, 6000)
+    return () => clearTimeout(timer.current)
+  }, [undo, onClose])
+  if (!undo) return null
+  return (
+    <div className="undo-toast" role="status">
+      <Icon name="check" size={18} />
+      <span>{undo.text}</span>
+      <button type="button" onClick={onUndo}>
+        Hoàn tác
+      </button>
+    </div>
+  )
+}
+
 export default function Cart({ onOpen }) {
   const { items: cartItems, count, increment, decrement, setQuantity, remove, clear } = useCart()
   const { status } = useAuth()
   const [placed, setPlaced] = useState(null) // đơn vừa đặt thành công
+  const [undo, setUndo] = useState(null) // { text, snapshot }: lần xóa gần nhất, để khách bấm Hoàn tác
+  const closeUndo = useCallback(() => setUndo(null), [])
+  // Xóa nhưng giữ lại ảnh chụp giỏ trước đó để có thể hoàn tác.
+  const withUndo = (text, action) => {
+    const snapshot = cartSnapshot()
+    action()
+    setUndo({ text, snapshot })
+  }
   // Ghép từng dòng giỏ với thông tin sản phẩm hiện tại.
   const items = cartItems
     .map(({ slug, variantId, quantity }) => {
@@ -148,7 +177,7 @@ export default function Cart({ onOpen }) {
             <button
               type="button"
               className="reset-filters"
-              onClick={() => window.confirm('Xóa tất cả sản phẩm khỏi giỏ?') && clear()}
+              onClick={() => withUndo(`Đã xóa ${items.length} mặt hàng khỏi giỏ`, clear)}
             >
               <Icon name="trash" size={16} />
               Xóa tất cả
@@ -161,10 +190,14 @@ export default function Cart({ onOpen }) {
                 item={p}
                 index={i}
                 onOpen={onOpen}
-                onMinus={() => decrement(p.slug, p.variantId)}
+                onMinus={() =>
+                  p.quantity === 1
+                    ? withUndo(`Đã xóa “${p.title}” khỏi giỏ`, () => decrement(p.slug, p.variantId))
+                    : decrement(p.slug, p.variantId)
+                }
                 onPlus={() => increment(p.slug, p.variantId)}
                 onSet={(qty) => setQuantity(p.slug, qty, p.variantId)}
-                onRemove={() => remove(p.slug, p.variantId)}
+                onRemove={() => withUndo(`Đã xóa “${p.title}” khỏi giỏ`, () => remove(p.slug, p.variantId))}
               />
             ))}
           </ol>
@@ -203,6 +236,14 @@ export default function Cart({ onOpen }) {
           <SendOrder items={items} count={count} totalPrice={totalPrice} shipping={shipping} alternative={ordersEnabled} />
         </>
       )}
+      <UndoToast
+        undo={placed ? null : undo}
+        onClose={closeUndo}
+        onUndo={() => {
+          restoreCart(undo.snapshot)
+          setUndo(null)
+        }}
+      />
     </section>
   )
 }

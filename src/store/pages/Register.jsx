@@ -200,6 +200,7 @@ export default function Register() {
               inputMode="tel"
               autoComplete="tel"
               maxLength={15}
+              placeholder="Ví dụ: 0912 345 678"
               value={info.phone}
               aria-invalid={invalid('phone') ? 'true' : undefined}
               onChange={(e) => setField(setInfo, 'phone')(e.target.value)}

@@ -156,7 +156,7 @@ export default function OrderForm({ items, totalPrice, shipping, onPlaced }) {
               </label>
               <label className="order-field">
                 <span>Số điện thoại</span>
-                <input type="tel" inputMode="tel" autoComplete="tel" maxLength={15} required {...field('phone')} />
+                <input type="tel" inputMode="tel" autoComplete="tel" maxLength={15} placeholder="Ví dụ: 0912 345 678" required {...field('phone')} />
               </label>
             </>
           )}
