@@ -128,7 +128,7 @@ export default function Header({ page = 'home' }) {
   return (
     <header className="site-header">
       <div className="wrap header-inner">
-        <a href="#/" className="logo" aria-label={`${name} — Trang chủ`}>
+        <a href="#/" className="logo" aria-label={`Trang chủ ${name}`}>
           {site.logo ? (
             <ProductImage className="logo-image" src={site.logo} alt={name} thumb />
           ) : (

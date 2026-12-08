@@ -33,9 +33,8 @@ export default function Products({ onOpen }) {
   return (
     <section className="wrap products-page">
       <div className="page-heading">
-        <span className="eyebrow">Tìm món bạn thích</span>
         <h1>Tất cả sản phẩm</h1>
-        <p className="page-intro">Những món đồ nhỏ, dành cho những điều bạn nâng niu.</p>
+        <p className="page-intro">Tìm theo tên, lọc theo danh mục hoặc sắp xếp theo giá.</p>
       </div>
       <CatalogFilters
         query={query}

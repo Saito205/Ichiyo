@@ -4,7 +4,6 @@ export function AuthShell({ title, intro, children, footer }) {
     <section className="wrap auth-page">
       <div className="auth-card">
         <div className="auth-head">
-          <span className="eyebrow">Tài khoản</span>
           <h1>{title}</h1>
           {intro && <p>{intro}</p>}
         </div>

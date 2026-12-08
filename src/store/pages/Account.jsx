@@ -402,7 +402,6 @@ export default function Account() {
   return (
     <section className="wrap account-page">
       <div className="page-heading">
-        <span className="eyebrow">Tài khoản</span>
         <h1>Tài khoản của tôi</h1>
       </div>
       {body}

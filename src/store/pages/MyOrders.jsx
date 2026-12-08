@@ -110,7 +110,6 @@ export default function MyOrders() {
   return (
     <section className="wrap lookup-page">
       <div className="page-heading">
-        <span className="eyebrow">Tài khoản</span>
         <h1>Đơn hàng của tôi</h1>
       </div>
       {body}

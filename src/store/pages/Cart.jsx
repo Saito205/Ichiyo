@@ -104,12 +104,11 @@ export default function Cart({ onOpen }) {
   return (
     <section className="wrap cart-page">
       <div className="page-heading">
-        <span className="eyebrow">Danh sách muốn mua</span>
         <h1>Giỏ hàng</h1>
         <p className="page-intro">
           {ordersEnabled
-            ? 'Chọn những món bạn thích, chỉnh số lượng, rồi điền thông tin nhận hàng để đặt hàng nhé.'
-            : 'Chọn những món bạn thích, chỉnh số lượng, rồi bấm “Sao chép đơn hàng” để gửi cho tiệm một lượt nhé.'}
+            ? 'Chỉnh số lượng, điền địa chỉ nhận hàng rồi bấm Đặt hàng.'
+            : 'Chỉnh số lượng rồi bấm “Sao chép đơn hàng” để gửi cho tiệm.'}
         </p>
       </div>
 

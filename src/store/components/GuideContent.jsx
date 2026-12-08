@@ -5,7 +5,6 @@ export default function GuideContent({ guide }) {
   return (
     <article className="guide-content">
       <div className="page-heading">
-        <span className="eyebrow">Mua sắm cùng Ichiyo</span>
         <h1>{guide.title}</h1>
         {guide.intro && <p className="page-intro">{guide.intro}</p>}
       </div>
@@ -13,7 +12,7 @@ export default function GuideContent({ guide }) {
         {guide.steps.map((step, i) => (
           <li key={step.id} className="guide-step">
             <span className="step-number" aria-hidden="true">
-              {String(i + 1).padStart(2, '0')}
+              {i + 1}
             </span>
             <div>
               <h2>{step.title}</h2>

@@ -130,7 +130,6 @@ export default function ProductCarousel({ products, onOpen }) {
     <section className="wrap home-products" aria-labelledby="home-products-title">
       <div className="section-head">
         <div>
-          <span className="eyebrow">Ghé xem một chút</span>
           <h2 id="home-products-title">Nổi bật & mới về</h2>
           <p className="section-subtitle">Những món nổi bật và sản phẩm mới của tiệm.</p>
         </div>

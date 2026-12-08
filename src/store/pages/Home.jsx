@@ -14,10 +14,7 @@ export default function Home({ onOpen }) {
         <div className="wrap hero-grid">
           <div className="hero-copy">
             {site.tagline && (
-              <p className="hero-tag">
-                <span className="dot" />
-                {site.tagline}
-              </p>
+              <p className="hero-tag">{site.tagline}</p>
             )}
             <h1>{site.heroTitle || `Chào mừng đến với ${site.name || 'Ichiyo'}`}</h1>
             {site.heroText && <p className="hero-text">{site.heroText}</p>}
@@ -54,9 +51,8 @@ export default function Home({ onOpen }) {
       )}
       <section className="wrap shopping-help">
         <div>
-          <span className="eyebrow">Lần đầu ghé tiệm?</span>
-          <h2>Mua hàng cùng Ichiyo thật dễ.</h2>
-          <p>Xem các bước chọn món, liên hệ và xác nhận đơn hàng.</p>
+          <h2>Lần đầu mua ở tiệm?</h2>
+          <p>Chọn món, đặt hàng trong giỏ, thanh toán COD hoặc chuyển khoản QR. Xem từng bước ở trang hướng dẫn.</p>
         </div>
         <a href="#/guide" className="btn">
           Hướng dẫn mua hàng <Icon name="arrow" size={18} />

@@ -1,16 +1,20 @@
 /* Trang hướng dẫn mua hàng (cũng dùng trong phần xem trước của trang quản trị). */
-.guide-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
-.guide-step { display: flex; align-items: flex-start; gap: 22px; padding: 30px; border: 1px solid var(--line); border-radius: 22px; background: var(--mist); }
-.step-number { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--green); color: var(--on-primary, #fff); font-size: 1.15rem; font-weight: 700; }
-.guide-step h2 { font-size: 1.15rem; color: var(--forest); margin: 0 0 10px; }
+/* Các bước là 1 trình tự, không phải các thẻ ngang hàng: danh sách dọc có số + đường nối. */
+.guide-steps { list-style: none; padding: 0; margin: 0; max-width: 760px; display: grid; }
+.guide-step { position: relative; display: flex; align-items: flex-start; gap: 20px; padding-bottom: 30px; }
+.guide-step:not(:last-child)::before {
+  content: ''; position: absolute; left: 17px; top: 40px; bottom: 6px; width: 2px; background: var(--line);
+}
+.step-number {
+  flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  border: 2px solid var(--green); color: var(--green); background: var(--white); font-size: 1rem; font-weight: 700;
+}
+.guide-step h2 { font-size: 1.15rem; color: var(--forest); margin: 4px 0 8px; }
 .guide-step p, .guide-note p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .guide-step p { color: var(--muted); font-size: .95rem; }
 .guide-note { display: flex; gap: 14px; align-items: flex-start; padding: 22px 26px; margin-top: 26px; border: 1px solid var(--line); border-radius: 18px; color: var(--forest); }
 .guide-note svg { flex: none; margin-top: 3px; }
 
-@media (max-width: 950px) {
-  .guide-step { padding: 22px; gap: 16px; }
-}
 @media (max-width: 700px) {
-  .guide-steps { grid-template-columns: 1fr; }
+  .guide-step { gap: 14px; }
 }

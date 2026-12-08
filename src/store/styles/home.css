@@ -3,12 +3,7 @@
 /* ---------- Ảnh bìa ---------- */
 .hero { background: var(--mist); border-radius: 0 0 36px 36px; padding: clamp(40px, 5vw, 80px) 0; overflow: hidden; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: clamp(30px, 6vw, 100px); align-items: center; }
-.hero-tag {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 6px 14px 6px 12px; margin-bottom: 20px;
-  background: var(--white); border: 1px solid var(--line); border-radius: 999px;
-  color: var(--green); font-size: 0.9rem; font-weight: 600;
-}
+.hero-tag { margin-bottom: 14px; color: var(--green); font-size: 1rem; font-weight: 600; }
 .hero h1 {
   max-width: 20ch; font-size: clamp(2rem, 4vw, 4.4rem); font-weight: 800;
   line-height: 1.12; letter-spacing: -0.025em; color: var(--forest);
@@ -21,7 +16,7 @@
 /* Hình minh họa khi chưa có ảnh trang chủ */
 .art { position: relative; width: min(100%, 440px); aspect-ratio: 1; justify-self: center; border-radius: 50%; background: var(--mint); }
 .leaf { position: absolute; border-radius: 0 100% 0 100%; }
-.leaf.a { inset: 8% 30% 34% 6%; background: linear-gradient(140deg, var(--leaf), var(--forest)); }
+.leaf.a { inset: 8% 30% 34% 6%; background: var(--green); }
 .leaf.b { inset: 40% 6% 8% 34%; background: var(--white); box-shadow: var(--shadow); }
 .art-mark {
   position: absolute; inset: 0; display: grid; place-items: center;
@@ -41,9 +36,7 @@
 .cf-stage {
   position: relative; overflow: hidden; margin-top: 8px;
   border: 1px solid var(--line); border-radius: 36px;
-  background:
-    radial-gradient(60% 55% at 50% 100%, rgba(var(--accent-rgb, 30, 158, 99), 0.2), transparent 72%),
-    linear-gradient(180deg, var(--mist), var(--mint));
+  background: var(--mist);
 }
 .cf-viewport {
   position: absolute; inset: 0 0 86px 0;
