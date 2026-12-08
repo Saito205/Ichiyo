@@ -29,6 +29,11 @@ create table if not exists public.order_email_log (
 alter table public.order_email_log enable row level security;
 revoke all on public.order_email_log from anon, authenticated;
 
+-- Edge Function dùng vai trò service_role: chỉ cần đọc đơn + cài đặt và ghi nhật ký thư.
+grant select on public.orders to service_role;
+grant select on public.notify_settings to service_role;
+grant select, insert, delete on public.order_email_log to service_role;
+
 create or replace function public.notify_order_email()
 returns trigger
 language plpgsql security definer set search_path = ''
