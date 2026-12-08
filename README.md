@@ -76,6 +76,8 @@ Mật khẩu do Supabase Auth băm bằng **bcrypt** (web không bao giờ thấ
    sửa / xóa thông tin giao hàng; xóa tài khoản không xóa đơn hàng),
    rồi `supabase/shipping-tracking.sql` → **Run** (mã vận đơn SPX: bắt buộc nhập mới gửi được đơn, khách xem được mã),
    rồi `supabase/otp-auth.sql` → **Run** (đăng ký / quên mật khẩu bằng OTP, khách tự tạo hồ sơ, bỏ hàm đổi mật khẩu không OTP).
+   Sau cùng (khi web đã build xong ít nhất 1 lần) dán `supabase/stock.sql` → **Run** (tồn kho tự trừ / tự cộng) và
+   `supabase/price-check.sql` → **Run** (database tự tính lại giá + phí ship từ `generated/prices.json`, chặn đơn bị sửa giá).
 2. **Authentication → Sign In / Providers → Email**: bật **Allow new users to sign up**, bật **Confirm email**,
    **Email OTP Length** = 6. Tài khoản quản lý đơn vẫn chỉ là người có trong bảng `admins`.
 3. **Quên mật khẩu**: Authentication → **URL Configuration** → Site URL `https://ichiyo.pages.dev`, thêm vào
