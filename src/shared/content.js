@@ -1,7 +1,6 @@
 // Nạp nội dung website từ thư mục content/ (đóng gói sẵn lúc build).
 // Trang quản trị sửa các file này qua GitHub → website build lại → dữ liệu mới xuất hiện ở đây.
 import { categoryFor, normalizeCatalog } from './catalog.js'
-import { normalizeCurrency } from './currency.js'
 import { normalizeGuide } from './guide.js'
 import { normalizeVariants } from './price.js'
 
@@ -20,9 +19,6 @@ export const catalog = normalizeCatalog(
 )
 export const categories = catalog.categories
 export const guide = normalizeGuide(first(import.meta.glob('/content/guide.json', { eager: true })))
-export const currency = normalizeCurrency(
-  first(import.meta.glob('/content/currency.json', { eager: true })),
-)
 
 export const products = rawProducts.map((p) => {
   const category = categoryFor(p, categories)

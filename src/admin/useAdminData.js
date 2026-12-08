@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { normalizeCatalog, planCatalogUpdate } from '../shared/catalog.js'
-import { normalizeCurrency, validateCurrency } from '../shared/currency.js'
 import { normalizeGuide } from '../shared/guide.js'
 import { uniqueId } from '../shared/text.js'
 import { REPO } from './api/config.js'
@@ -15,14 +14,13 @@ const productPath = (slug) => `content/products/${slug}.json`
 
 // Tải toàn bộ nội dung đang có trên GitHub (bản mới nhất, kể cả khi web chưa build xong).
 export async function loadData() {
-  const [repo, me, list, site, rawCatalog, rawGuide, rawCurrency] = await Promise.all([
+  const [repo, me, list, site, rawCatalog, rawGuide] = await Promise.all([
     gh.getRepo(),
     gh.getUser(),
     gh.loadProducts(),
     gh.loadSite(),
     gh.loadCatalog(),
     gh.loadGuide(),
-    gh.loadCurrency(),
   ])
   if (!repo.permissions?.push) throw new Error(`Tài khoản này không có quyền ghi vào ${REPO}.`)
   return {
@@ -31,7 +29,6 @@ export async function loadData() {
     site,
     catalog: normalizeCatalog(rawCatalog, list),
     guide: normalizeGuide(rawGuide),
-    currency: normalizeCurrency(rawCurrency),
   }
 }
 
@@ -111,11 +108,5 @@ export function useAdminActions(data, setData, onSaved) {
     setData((prev) => ({ ...prev, guide }))
   })
 
-  const saveCurrency = write('Đã lưu tiền tệ.', async (currency) => {
-    validateCurrency(currency)
-    await commit('Cập nhật tiền tệ và công thức quy đổi', [gh.jsonFile('content/currency.json', currency)])
-    setData((prev) => ({ ...prev, currency }))
-  })
-
-  return { saving, saveProduct, deleteProduct, saveSite, saveCatalog, saveGuide, saveCurrency }
+  return { saving, saveProduct, deleteProduct, saveSite, saveCatalog, saveGuide }
 }

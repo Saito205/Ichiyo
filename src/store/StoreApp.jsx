@@ -7,7 +7,6 @@ import ProductModal from './components/ProductModal.jsx'
 import Cart from './pages/Cart.jsx'
 import ChangeEmail from './pages/ChangeEmail.jsx'
 import ChangePassword from './pages/ChangePassword.jsx'
-import Currency from './pages/Currency.jsx'
 import Guide from './pages/Guide.jsx'
 import Home from './pages/Home.jsx'
 import Account from './pages/Account.jsx'
@@ -22,7 +21,7 @@ import ResetPassword from './pages/ResetPassword.jsx'
 import { productSlugFromHash, routeFromHash } from './routes.js'
 import useStorefrontTheme from './useStorefrontTheme.js'
 
-const pages = { home: Home, products: Products, currency: Currency, guide: Guide, cart: Cart, order: OrderLookup, 'my-orders': MyOrders, pay: Pay, login: Login, register: Register, account: Account, 'forgot-password': ForgotPassword, 'reset-password': ResetPassword, 'change-password': ChangePassword, 'change-email': ChangeEmail }
+const pages = { home: Home, products: Products, guide: Guide, cart: Cart, order: OrderLookup, 'my-orders': MyOrders, pay: Pay, login: Login, register: Register, account: Account, 'forgot-password': ForgotPassword, 'reset-password': ResetPassword, 'change-password': ChangePassword, 'change-email': ChangeEmail }
 
 // Nội dung một trang + cửa sổ chi tiết sản phẩm (mở được từ mọi trang có sản phẩm).
 // Mở bằng link riêng (#/products/<mã>) thì sản phẩm lấy từ đường dẫn; đóng lại thì bỏ mã khỏi đường dẫn.

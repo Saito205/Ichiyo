@@ -7,7 +7,6 @@ import { clearToken, getToken, login, setToken } from './api/auth.js'
 import * as gh from './api/github.js'
 import './styles/index.css'
 import CategoriesTab from './tabs/CategoriesTab.jsx'
-import CurrencyTab from './tabs/CurrencyTab.jsx'
 import CustomersTab from './tabs/CustomersTab.jsx'
 import GuideTab from './tabs/GuideTab.jsx'
 import OrdersTab from './tabs/OrdersTab.jsx'
@@ -16,7 +15,7 @@ import ProductsTab from './tabs/ProductsTab.jsx'
 import SettingsTab from './tabs/SettingsTab.jsx'
 import { loadData, useAdminActions } from './useAdminData.js'
 
-// heading: tiêu đề lớn phía trên tab (Danh mục, Hướng dẫn, Tiền tệ đã có tiêu đề riêng bên trong).
+// heading: tiêu đề lớn phía trên tab (Danh mục, Hướng dẫn đã có tiêu đề riêng bên trong).
 const tabs = [
   { id: 'overview', label: 'Tổng quan', icon: 'home', heading: ['Tổng quan', 'Số liệu nhanh về cửa hàng của bạn.'] },
   { id: 'orders', label: 'Đơn hàng', icon: 'receipt', heading: ['Đơn hàng', 'Đơn khách đặt trên website. Đổi trạng thái để khách theo dõi khi tra cứu.'] },
@@ -24,7 +23,6 @@ const tabs = [
   { id: 'products', label: 'Sản phẩm', icon: 'box', heading: ['Sản phẩm', 'Thêm, chỉnh sửa và quản lý toàn bộ sản phẩm.'] },
   { id: 'categories', label: 'Danh mục', icon: 'tag' },
   { id: 'guide', label: 'Hướng dẫn', icon: 'book' },
-  { id: 'currency', label: 'Tiền tệ', icon: 'currency' },
   { id: 'settings', label: 'Cài đặt', icon: 'sliders', heading: ['Cài đặt', 'Thông tin chung và liên hệ hiển thị trên website.'] },
 ]
 
@@ -160,8 +158,6 @@ export default function Admin() {
         return <CategoriesTab key={revision} {...common} catalog={data.catalog} products={data.products} onSave={actions.saveCatalog} />
       case 'guide':
         return <GuideTab key={revision} {...common} guide={data.guide} onSave={actions.saveGuide} />
-      case 'currency':
-        return <CurrencyTab key={revision} {...common} config={data.currency} onSave={actions.saveCurrency} />
       default:
         return (
           <SettingsTab key={revision} {...common} site={data.site} onSave={actions.saveSite} onError={(m) => notify(m, 'error')} />

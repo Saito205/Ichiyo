@@ -6,7 +6,7 @@ ngay trong repo → không bao giờ mất khi thoát trình duyệt.
 
 ## Cách hoạt động
 1. Vào `https://saito205.github.io/Ichiyo/admin/` (tự chuyển tới `#/admin`) → đăng nhập GitHub.
-2. Thêm / sửa / xoá sản phẩm, danh mục, hướng dẫn, tiền tệ, cài đặt → bấm **Lưu** → trang quản trị tạo 1 commit vào nhánh `main`.
+2. Thêm / sửa / xoá sản phẩm, danh mục, hướng dẫn, cài đặt → bấm **Lưu** → trang quản trị tạo 1 commit vào nhánh `main`.
 3. GitHub Actions tự build và deploy lại (khoảng 1–2 phút) → web cập nhật.
 
 ## Cài đặt (làm 1 lần)
@@ -126,7 +126,6 @@ content/                     NỘI DUNG (trang quản trị sửa các file này
   site.json                  thông tin chung, liên hệ, màu sắc
   catalog.json               danh mục
   guide.json                 trang hướng dẫn mua hàng
-  currency.json              các loại tiền & công thức quy đổi
   products/*.json            mỗi sản phẩm 1 file
 public/uploads/              ảnh tải lên từ trang quản trị
 public/admin/index.html      chuyển /admin/ sang #/admin
@@ -154,7 +153,6 @@ src/
     content.js               nạp dữ liệu từ content/
     catalog.js               danh mục, tìm / lọc, sắp xếp, phân trang
     price.js                 giá tiền & phân loại sản phẩm
-    currency.js              bộ tính công thức quy đổi tiền (an toàn, không dùng eval)
     guide.js, theme.js       hướng dẫn mặc định; bảng màu website
     text.js                  bỏ dấu, tạo slug, tách đoạn văn
     useHash.js               theo dõi đường dẫn #/...
@@ -167,7 +165,7 @@ src/
     routes.js                danh sách các trang (thêm trang mới ở đây)
     cart.js                  giỏ hàng (lưu trong localStorage)
     useStorefrontTheme.js    áp bảng màu (kể cả bản xem thử từ trang quản trị)
-    pages/                   Home, Products, Cart, Currency, Guide, OrderLookup (tra cứu đơn), Login, Register
+    pages/                   Home, Products, Cart, Guide, OrderLookup (tra cứu đơn), Login, Register
     components/              Header, Footer, ProductCard, ProductModal, ProductCarousel,
                              CatalogFilters, Pagination, QtyStepper, ProductImage, Icon, GuideContent,
                              SendOrder, OrderForm, Lightbox, AccountMenu, AddressPicker, PasswordInput
@@ -178,7 +176,7 @@ src/
     AdminTopBar.jsx, LoginScreen.jsx
     api/                     config (repo, nhánh, Worker), đăng nhập, GitHub API, xử lý ảnh
     tabs/                    Tổng quan, Đơn hàng, Sản phẩm (+ ProductEditor), Danh mục, Hướng dẫn,
-                             Tiền tệ, Cài đặt (+ ThemeEditor)
+                             Cài đặt (+ ThemeEditor)
     components/              AdminIcon, ImageField, ProductRow
     hooks/useDraft.js        bản nháp form: thay đổi chưa lưu, đang lưu, lỗi
     styles/                  CSS trang quản trị

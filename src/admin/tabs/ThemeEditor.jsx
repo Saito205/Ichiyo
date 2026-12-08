@@ -15,7 +15,6 @@ const previewRoutes = [
   ['products', 'Sản phẩm'],
   ['guide', 'Hướng dẫn'],
   ['cart', 'Giỏ hàng'],
-  ['currency', 'Đổi tiền'],
 ]
 
 // Bản thu nhỏ của website với bảng màu đang chọn.
