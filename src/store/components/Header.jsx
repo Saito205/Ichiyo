@@ -189,7 +189,7 @@ export default function Header({ page = 'home' }) {
           )}
         </a>
         <nav className="site-nav" aria-label="Điều hướng chính" ref={navRef}>
-          <span className="nav-bubble" ref={bubbleRef} data-hidden="true" aria-hidden="true" />
+          <span className="nav-bubble" ref={bubbleRef} aria-hidden="true" />
           {navRoutes.map((r) => (
             <NavLink key={r.key} route={r} page={page} />
           ))}
