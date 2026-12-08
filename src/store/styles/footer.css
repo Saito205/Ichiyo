@@ -9,13 +9,3 @@
 .contacts a { transition: background 0.15s; }
 .contacts a:hover { background: rgba(var(--footerText-rgb, 207, 230, 218), .12); }
 .copyright { font-size: 0.88rem; color: var(--footer-text, #cfe6da); }
-/* Nút Tra cứu đơn hàng: viên thuốc sáng màu, nổi hơn các nút liên hệ */
-.footer-links { margin: 0 0 18px; }
-.site-footer .footer-lookup {
-  display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 999px;
-  background: var(--footer-text, #cfe6da); color: var(--footer-bg, var(--forest));
-  font-weight: 700; font-size: .95rem; text-decoration: none;
-  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .6); transition: transform .15s, box-shadow .15s;
-}
-.site-footer .footer-lookup:hover { transform: translateY(-1px); box-shadow: 0 14px 28px -14px rgba(0, 0, 0, .7); }
-.site-footer .footer-lookup:focus-visible { outline: 3px solid var(--footer-text, #cfe6da); outline-offset: 3px; }

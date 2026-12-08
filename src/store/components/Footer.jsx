@@ -1,5 +1,4 @@
 import { site } from '../../shared/content.js'
-import { ordersEnabled } from '../../shared/orders.js'
 import { safeUrl } from '../../shared/url.js'
 import Icon from './Icon.jsx'
 
@@ -43,13 +42,6 @@ export default function Footer() {
               </li>
             )}
           </ul>
-        )}
-        {ordersEnabled && (
-          <p className="footer-links">
-            <a href="#/order" className="footer-lookup">
-              <Icon name="search" size={18} /> Tra cứu đơn hàng
-            </a>
-          </p>
         )}
         {site.footer && <p className="copyright">{site.footer}</p>}
       </div>

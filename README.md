@@ -85,6 +85,12 @@ Mật khẩu do Supabase Auth băm bằng **bcrypt** (web không bao giờ thấ
    Authentication → **Emails → Templates**: mẫu **Confirm signup**, **Reset Password** và **Change Email Address** phải có
    `{{ .Token }}` (mã 6 số). Tắt **Secure email change** (Sign In / Providers → Email) để chỉ cần mã gửi tới email mới.
 4. Danh sách tỉnh / huyện / xã nằm ở `public/data/vn-address-new.json` (2 cấp, từ 1/7/2025) và `vn-address-old.json` (3 cấp).
+5. **Email thông báo đơn hàng** (có đơn mới / khách xin hủy → email cho tiệm; đã gửi đơn kèm mã vận đơn / đơn bị hủy → email cho khách):
+   1. Supabase → **Edge Functions** → Deploy new function → tên `order-email`, dán `supabase/functions/order-email/index.ts`,
+      rồi trong cài đặt function **tắt Verify JWT** (function tự kiểm tra đơn trong database nên không cần).
+   2. Edge Functions → **Secrets**: thêm `SMTP_USER` (địa chỉ Gmail gửi thư) và `SMTP_PASS` (mật khẩu ứng dụng 16 ký tự).
+   3. SQL Editor: dán `supabase/order-emails.sql`, đổi `EMAIL_CUA_TIEM` thành email nhận thông báo của tiệm → **Run**.
+   Thư gửi lỗi xem ở Edge Functions → order-email → **Logs**; đơn vẫn lưu bình thường dù thư lỗi.
 
 Workflow `.github/workflows/supabase-keepalive.yml` gọi Supabase mỗi 3 ngày để project miễn phí không bị tạm dừng.
 
@@ -129,6 +135,8 @@ supabase/shipping-info.sql   tên + SĐT người nhận trong sổ giao hàng, 
 supabase/admin-customers.sql tab Khách hàng trong trang quản trị (chạy sau shipping-info.sql)
 supabase/shipping-tracking.sql đơn vị vận chuyển + mã vận đơn, bắt buộc khi gửi đơn (sau admin-customers.sql)
 supabase/otp-auth.sql        đăng ký / quên mật khẩu bằng OTP qua email, khách tự tạo hồ sơ (sau shipping-tracking.sql)
+supabase/order-emails.sql    trigger gửi email thông báo đơn hàng qua Edge Function (sau otp-auth.sql)
+supabase/functions/order-email/index.ts  Edge Function gửi email đơn hàng qua Gmail SMTP
 public/data/vn-address-*.json  đơn vị hành chính Việt Nam (địa chỉ mới 2 cấp / cũ 3 cấp)
 .env                         địa chỉ + khóa công khai của Supabase
 
