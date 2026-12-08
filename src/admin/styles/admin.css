@@ -531,3 +531,24 @@ label:focus-within > .qt-file + * , .qt-btn:focus-within, .qt-add-img:focus-with
 @media (max-width: 700px) { .qt-pay-fields { grid-template-columns: 1fr; gap: 12px; } }
 .qt-order-paywait { padding: 10px 14px; border-radius: 12px; background: #f3e8ff; color: #6d28d9; font-size: .9rem; font-weight: 600; }
 .qt-order-paywait.claimed { background: #e1f5e9; color: #1a8549; }
+
+/* ---------- Hủy đơn (tiệm) + menu "…" chứa nút xóa ---------- */
+.qt-order-actions-left { display: flex; align-items: center; gap: 8px; }
+.qt-more { position: relative; }
+.qt-more > summary { list-style: none; cursor: pointer; font-size: 1.2rem; line-height: 1; }
+.qt-more > summary::-webkit-details-marker { display: none; }
+.qt-more-menu {
+  position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5; min-width: 220px; padding: 6px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--white); box-shadow: 0 10px 30px rgba(0, 0, 0, .12);
+}
+.qt-more-menu button {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px;
+  background: none; color: var(--danger, #b42318); font: inherit; font-weight: 600; text-align: left; white-space: nowrap; cursor: pointer;
+}
+.qt-more-menu button:hover:not(:disabled) { background: var(--danger-soft, #fdecea); }
+.qt-cancel-dialog { width: min(520px, calc(100% - 24px)); }
+.qt-cancel-dialog .qt-dialog-foot { justify-content: flex-end; }
+.qt-cancel-dialog textarea { resize: vertical; }
+.qt-btn.qt-btn-danger-solid { background: var(--danger, #b42318); border-color: var(--danger, #b42318); color: #fff; }
+.qt-btn.qt-btn-danger-solid:hover:not(:disabled) { background: var(--danger, #b42318); filter: brightness(.92); }
+.qt-order-cancelled { padding: 10px 14px; border-radius: 12px; background: #eeeeee; color: #555; font-size: .9rem; font-weight: 600; }

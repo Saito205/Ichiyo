@@ -95,6 +95,8 @@ Mật khẩu do Supabase Auth băm bằng **bcrypt** (web không bao giờ thấ
    rồi trang quản trị → **Đơn hàng** → **Tài khoản nhận tiền** nhập số tài khoản Vietcombank + tên chủ tài khoản.
    Khách chọn QR → đơn "Chờ thanh toán" + mã QR điền sẵn số tiền, nội dung = mã đơn (trang `#/pay/<mã đơn>`).
    Khách bấm "Tôi đã chuyển khoản" → email báo tiệm; tiệm xem app ngân hàng rồi bấm **Đã nhận tiền** → email báo khách.
+7. **Tiệm hủy đơn**: chạy `supabase/shop-cancel.sql` + deploy lại `order-email`. Nút **Hủy đơn** bắt buộc ghi lý do
+   (khách thấy trong đơn + email). Xóa vĩnh viễn đơn nằm trong menu **⋯** của từng đơn (phải gõ XOA để xác nhận).
 
 Workflow `.github/workflows/supabase-keepalive.yml` gọi Supabase mỗi 3 ngày để project miễn phí không bị tạm dừng.
 
@@ -141,6 +143,7 @@ supabase/shipping-tracking.sql đơn vị vận chuyển + mã vận đơn, bắ
 supabase/otp-auth.sql        đăng ký / quên mật khẩu bằng OTP qua email, khách tự tạo hồ sơ (sau shipping-tracking.sql)
 supabase/order-emails.sql    trigger gửi email thông báo đơn hàng qua Edge Function (sau otp-auth.sql)
 supabase/qr-payment.sql      thanh toán VietQR: trạng thái Chờ thanh toán, tài khoản nhận tiền (sau order-emails.sql)
+supabase/shop-cancel.sql     tiệm hủy đơn kèm lý do bắt buộc (sau qr-payment.sql)
 supabase/functions/order-email/index.ts  Edge Function gửi email đơn hàng qua Gmail SMTP
 public/data/vn-address-*.json  đơn vị hành chính Việt Nam (địa chỉ mới 2 cấp / cũ 3 cấp)
 .env                         địa chỉ + khóa công khai của Supabase

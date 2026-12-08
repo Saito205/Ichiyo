@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ORDER_STATUSES, carrierLabel, ordersEnabled, statusLabel } from '../../shared/orders.js'
 import { formatPrice, normalizeVariants, shippingOf, unitPriceOf } from '../../shared/price.js'
 import { searchText } from '../../shared/text.js'
+import useModalDialog from '../../shared/useModalDialog.js'
 import { adminRpc } from '../api/supabase.js'
 import AdminIcon from '../components/AdminIcon.jsx'
 
@@ -148,7 +149,80 @@ function PaymentSettings({ call, onNotify }) {
   )
 }
 
-function OrderCard({ order, priceOf, onStatus, onNote, onShip, onDelete }) {
+// Tiệm hủy đơn: bắt buộc ghi lý do (khách thấy lý do trong đơn và trong email báo hủy).
+function CancelDialog({ order, onCancel, onClose }) {
+  const ref = useModalDialog()
+  const input = useRef(null)
+  // Mở hộp thoại xong thì đặt con trỏ vào ô lý do (showModal tự focus nút đóng đầu tiên).
+  useEffect(() => input.current?.focus(), [])
+  const [reason, setReason] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const value = reason.trim()
+  const submit = async (e) => {
+    e.preventDefault()
+    if (value.length < 3) return setError('Hãy ghi lý do hủy đơn (ít nhất 3 ký tự).')
+    setBusy(true)
+    setError('')
+    const message = await onCancel(order, value)
+    if (message) {
+      setError(message)
+      setBusy(false)
+    } else ref.current.close()
+  }
+  return (
+    <dialog
+      ref={ref}
+      className="qt-dialog qt-cancel-dialog"
+      aria-label={`Hủy đơn ${order.code}`}
+      onClose={onClose}
+      onCancel={(e) => {
+        e.preventDefault()
+        if (!busy) ref.current.close()
+      }}
+    >
+      <form onSubmit={submit}>
+        <div className="qt-dialog-head">
+          <h2>Hủy đơn {order.code}</h2>
+          <button type="button" className="qt-icon-btn" aria-label="Đóng" disabled={busy} onClick={() => ref.current.close()}>
+            <AdminIcon name="close" />
+          </button>
+        </div>
+        <div className="qt-dialog-body">
+          <p className="qt-hint">
+            {order.customer_name} · {formatPrice(order.total)}
+            {order.payment_method === 'qr' && order.status !== 'cho_thanh_toan' ? ' · Đơn đã chuyển khoản: nhớ hoàn tiền cho khách.' : ''}
+          </p>
+          <label className="qt-field">
+            <span className="qt-label">Lý do hủy (bắt buộc, khách sẽ thấy)</span>
+            <textarea
+              className="qt-input"
+              rows={4}
+              maxLength={300}
+              required
+              ref={input}
+              value={reason}
+              placeholder="Ví dụ: hết hàng, khách không chuyển khoản sau 24 giờ…"
+              onChange={(e) => setReason(e.target.value)}
+            />
+          </label>
+        </div>
+        <div className="qt-dialog-foot">
+          {error && <p className="qt-error">{error}</p>}
+          <button type="button" className="qt-btn ghost" disabled={busy} onClick={() => ref.current.close()}>
+            Không hủy
+          </button>
+          <button type="submit" className="qt-btn qt-btn-danger-solid" disabled={busy || !value}>
+            {busy ? 'Đang hủy…' : 'Hủy đơn'}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  )
+}
+
+function OrderCard({ order, priceOf, onStatus, onNote, onShip, onCancel, onDelete }) {
+  const [cancelling, setCancelling] = useState(false)
   const [note, setNote] = useState(order.shop_note)
   const [busy, setBusy] = useState(false)
   const run = async (task) => {
@@ -177,7 +251,7 @@ function OrderCard({ order, priceOf, onStatus, onNote, onShip, onDelete }) {
           value={order.status}
           disabled={busy}
           aria-label={`Trạng thái đơn ${order.code}`}
-          onChange={(e) => run(() => onStatus(order, e.target.value))}
+          onChange={(e) => (e.target.value === 'da_huy' ? setCancelling(true) : run(() => onStatus(order, e.target.value)))}
         >
           {ORDER_STATUSES.map(([key, label]) => (
             <option key={key} value={key}>
@@ -216,6 +290,12 @@ function OrderCard({ order, priceOf, onStatus, onNote, onShip, onDelete }) {
             {order.paid_claimed_at
               ? `Khách báo đã chuyển khoản lúc ${dateTime(order.paid_claimed_at)}. Kiểm tra app ngân hàng: ${formatPrice(order.total)}, nội dung ${order.code}. Tiền về rồi thì bấm "Đã nhận tiền".`
               : `Chờ khách chuyển khoản ${formatPrice(order.total)} (nội dung ${order.code}).`}
+          </p>
+        )}
+
+        {order.status === 'da_huy' && (order.shop_cancel_reason || order.cancel_reason) && (
+          <p className="qt-order-cancelled">
+            {order.shop_cancel_reason ? `Tiệm hủy: ${order.shop_cancel_reason}` : `Khách xin hủy: ${order.cancel_reason}`}
           </p>
         )}
 
@@ -271,9 +351,27 @@ function OrderCard({ order, priceOf, onStatus, onNote, onShip, onDelete }) {
           <textarea className="qt-input" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
         <div className="qt-order-actions">
-          <button type="button" className="qt-btn danger" disabled={busy} onClick={() => run(() => onDelete(order))}>
-            <AdminIcon name="trash" /> Xóa đơn
-          </button>
+          <div className="qt-order-actions-left">
+            {order.status !== 'da_huy' && (
+              <button type="button" className="qt-btn danger" disabled={busy} onClick={() => setCancelling(true)}>
+                <AdminIcon name="close" /> Hủy đơn
+              </button>
+            )}
+            {/* Xóa hẳn đơn: giấu trong menu "…" để không bấm nhầm (muốn giữ lịch sử thì dùng Hủy đơn). */}
+            <details
+              className="qt-more"
+              onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && e.currentTarget.removeAttribute('open')}
+            >
+              <summary className="qt-icon-btn" aria-label={`Thêm thao tác cho đơn ${order.code}`} title="Thêm">
+                ⋯
+              </summary>
+              <div className="qt-more-menu">
+                <button type="button" disabled={busy} onClick={() => run(() => onDelete(order))}>
+                  <AdminIcon name="trash" /> Xóa vĩnh viễn đơn này
+                </button>
+              </div>
+            </details>
+          </div>
           <div className="qt-order-actions-right">
             <button
               type="button"
@@ -296,6 +394,7 @@ function OrderCard({ order, priceOf, onStatus, onNote, onShip, onDelete }) {
           </div>
         </div>
       </div>
+      {cancelling && <CancelDialog order={order} onCancel={onCancel} onClose={() => setCancelling(false)} />}
     </article>
   )
 }
@@ -382,8 +481,27 @@ export default function OrdersTab({ products, onNotify }) {
     setOrders((list) => list.map((o) => (o.id === order.id ? { ...o, status: 'da_gui', carrier: 'spx', tracking_code: tracking } : o)))
     onNotify(shipped ? `Đã lưu mã vận đơn cho đơn ${order.code}.` : `Đơn ${order.code}: Đã gửi đơn (mã ${tracking}).`)
   }
+  // Trả về chuỗi lỗi (hiện trong hộp thoại) hoặc '' khi thành công.
+  const cancel = async (order, reason) => {
+    try {
+      await call('admin_cancel_order', { p_id: order.id, p_reason: reason })
+    } catch (e) {
+      return /admin_cancel_order|Database chưa cập nhật/.test(e.message)
+        ? 'Database chưa cập nhật: chạy file supabase/shop-cancel.sql trong Supabase.'
+        : e.message
+    }
+    setOrders((list) => list.map((o) => (o.id === order.id ? { ...o, status: 'da_huy', shop_cancel_reason: reason } : o)))
+    onNotify(`Đã hủy đơn ${order.code}.`)
+    return ''
+  }
   const remove = async (order) => {
-    if (!window.confirm(`Xóa hẳn đơn ${order.code}? Không khôi phục được. (Muốn giữ lại thì chọn trạng thái "Đã hủy".)`)) return
+    const answer = window.prompt(
+      `Xóa vĩnh viễn đơn ${order.code}? Không khôi phục được, khách cũng không xem lại được đơn.
+(Muốn giữ lịch sử thì dùng "Hủy đơn".)
+
+Gõ XOA để xác nhận:`,
+    )
+    if (answer?.trim().toUpperCase() !== 'XOA') return
     try {
       await call('admin_delete_order', { p_id: order.id })
     } catch (e) {
@@ -459,6 +577,7 @@ export default function OrdersTab({ products, onNotify }) {
               }
               onShip={ship}
               onNote={(order, shop_note) => update(order, { shop_note }, `Đã lưu lời nhắn cho đơn ${order.code}.`)}
+              onCancel={cancel}
               onDelete={remove}
             />
           ))}

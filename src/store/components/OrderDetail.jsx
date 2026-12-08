@@ -149,7 +149,12 @@ export default function OrderDetail({ order, phone, onChanged }) {
   const waitingCod = order.status === 'cho_xac_nhan' && (order.payment_method || 'cod') === 'cod'
   return (
     <>
-      {order.status === 'da_huy' && <p className="lookup-cancelled">Đơn này đã được hủy.</p>}
+      {order.status === 'da_huy' && (
+        <div className="lookup-cancelled">
+          <strong>Đơn này đã được hủy.</strong>
+          {order.shop_cancel_reason && <p>Lý do tiệm hủy: {order.shop_cancel_reason}</p>}
+        </div>
+      )}
       {order.status === 'cho_duyet_huy' && (
         <div className="lookup-cancelled pending">
           <strong>Bạn đã xin hủy đơn, đang chờ tiệm duyệt.</strong>

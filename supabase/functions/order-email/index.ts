@@ -62,6 +62,7 @@ type Order = {
   tracking_code: string | null
   user_id: string | null
   paid_claimed_at: string | null
+  shop_cancel_reason: string | null
   created_at: string
 }
 
@@ -209,7 +210,8 @@ function buildMail(event: string, order: Order, shopEmail: string, customerEmail
         'Đơn hàng đã được hủy',
         `<p>Chào ${esc(order.customer_name)}, đơn <b>${esc(order.code)}</b> của bạn đã được ${SHOP_NAME} hủy.</p>` +
           infoList([
-            ['Lý do bạn xin hủy', esc(order.cancel_reason)],
+            ['Lý do tiệm hủy', esc(order.shop_cancel_reason)],
+            ['Lý do bạn xin hủy', esc(order.shop_cancel_reason ? '' : order.cancel_reason)],
             ['Lời nhắn của tiệm', esc(order.shop_note)],
           ]) +
           orderDetails(order, '') +
