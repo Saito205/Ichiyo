@@ -14,7 +14,19 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 const SITE_URL = Deno.env.get('SITE_URL') || 'https://ichiyo.pages.dev'
 const SHOP_NAME = 'Tiệm Tạp Hóa Ichiyo'
 
-const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+// Khóa máy chủ do Supabase tự cấp cho function (khóa cũ service_role, hoặc khóa mới sb_secret_…).
+function serverKey() {
+  const legacy = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+  if (legacy) return legacy
+  try {
+    const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}')
+    return keys.default || Object.values(keys)[0]
+  } catch {
+    return ''
+  }
+}
+
+const db = createClient(Deno.env.get('SUPABASE_URL')!, serverKey() as string, {
   auth: { persistSession: false, autoRefreshToken: false },
 })
 
