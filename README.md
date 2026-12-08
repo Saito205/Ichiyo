@@ -59,7 +59,7 @@ Sản phẩm vẫn nằm trong repo; chỉ **đơn hàng** (có thông tin cá n
 6. Vào Quản trị → tab **Đơn hàng** → đăng nhập bằng tài khoản vừa tạo.
 
 ### 5. Tài khoản khách hàng
-Khách đăng ký 3 bước: email + mật khẩu → họ tên + SĐT → nhập **mã OTP 6 số** gửi về email (gửi lại được sau mỗi 60 giây).
+Khách đăng ký 3 bước: email + mật khẩu → nhập **mã OTP 6 số** gửi về email (gửi lại được sau mỗi 60 giây) → họ tên + SĐT.
 Địa chỉ khách tự thêm ở trang Tài khoản hoặc điền khi đặt hàng. Đăng nhập **chỉ bằng email**.
 Trang Tài khoản: sửa họ tên / SĐT, đổi email (`#/change-email`: email mới + mật khẩu hiện tại → OTP gửi tới email mới),
 đổi mật khẩu (`#/change-password`, cần mật khẩu hiện tại), sổ **thông tin giao hàng**

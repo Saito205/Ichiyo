@@ -195,24 +195,13 @@ export async function resendSignupCode(email) {
 
 // Nhập mã xác nhận đăng ký. password: mật khẩu khách vừa đặt (khi đăng ký lại một tài khoản bỏ dở,
 // Supabase giữ mật khẩu cũ nên đặt lại cho khớp; trùng mật khẩu cũ thì bỏ qua).
-// info: { fullName, phone } nhập lúc đăng ký -> tạo hồ sơ ngay sau khi xác nhận (lỗi thì khách tự thêm sau ở trang Tài khoản).
-export async function verifySignupCode(email, code, password, info) {
+export async function verifySignupCode(email, code, password) {
   const supabase = await start()
-  const { data, error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code, type: 'email' })
+  const { error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code, type: 'email' })
   if (error) throw authError(error)
   if (password) {
     const { error: pwError } = await supabase.auth.updateUser({ password })
     if (pwError && !/should be different/i.test(pwError.message || '')) throw authError(pwError)
-  }
-  const user = data?.user
-  if (user && info?.fullName) {
-    const { error: profileError } = await supabase
-      .from('profiles')
-      .insert({ id: user.id, full_name: collapseSpaces(info.fullName), phone: cleanPhone(info.phone) })
-    if (!profileError) {
-      await new Promise((resolve) => setTimeout(resolve, 0)) // đợi phiên mới được ghi vào state
-      if (state.user?.id === user.id) await loadProfile(supabase, user)
-    }
   }
 }
 

@@ -9,6 +9,7 @@ import {
   phoneProblem,
   resendSignupCode,
   signUp,
+  updateProfile,
   useAuth,
   verifySignupCode,
 } from '../../shared/auth.js'
@@ -18,7 +19,7 @@ import PasswordInput from '../components/PasswordInput.jsx'
 import { goHome } from '../routes.js'
 import { AuthShell, SignedInNotice } from './authShared.jsx'
 
-// Đăng ký 3 bước: 1) email + mật khẩu  2) họ tên + SĐT  3) nhập mã OTP 6 số gửi về email.
+// Đăng ký 3 bước: 1) email + mật khẩu  2) nhập mã OTP 6 số gửi về email  3) họ tên + SĐT (tạo hồ sơ).
 // Địa chỉ nhận hàng: khách tự thêm ở trang Tài khoản hoặc điền khi đặt hàng trong giỏ.
 
 function accountProblem({ email, password, confirm }) {
@@ -37,7 +38,7 @@ function infoProblem(info) {
   return null
 }
 
-const STEPS = ['Tài khoản', 'Thông tin', 'Xác nhận email']
+const STEPS = ['Tài khoản', 'Xác nhận email', 'Thông tin']
 
 function Steps({ step }) {
   return (
@@ -61,8 +62,8 @@ export default function Register() {
   const [busy, setBusy] = useState(false)
 
   if (!accountsEnabled) return <AuthShell title="Đăng ký">Tiệm chưa mở chức năng tài khoản.</AuthShell>
-  // Đang ở bước OTP thì giữ nguyên màn hình (để hiện xanh xác nhận) dù phiên đăng nhập đã có.
-  if (status === 'user' && !busy && step < 3) return <SignedInNotice />
+  // Từ bước OTP trở đi giữ nguyên màn hình (hiện xanh xác nhận, rồi điền thông tin) dù đã có phiên đăng nhập.
+  if (status === 'user' && !busy && step === 1) return <SignedInNotice />
 
   const invalid = (key) => problem?.[0] === key
   const setField = (setter, key) => (value) => setter((prev) => ({ ...prev, [key]: value }))
@@ -71,7 +72,7 @@ export default function Register() {
     try {
       await task()
     } catch (err) {
-      setProblem(['', err.message])
+      setProblem([step === 1 && /email/i.test(err.message) ? 'email' : '', err.message])
     } finally {
       setBusy(false)
     }
@@ -87,7 +88,8 @@ export default function Register() {
         setProblem(['email', 'Email này đã có tài khoản. Bạn đăng nhập hoặc dùng email khác nhé.'])
         return
       }
-      setStep(2)
+      const needsCode = await signUp(account)
+      setStep(needsCode ? 2 : 3)
     })
   }
 
@@ -101,19 +103,8 @@ export default function Register() {
         setProblem(['phone', 'Số điện thoại này đã có tài khoản.'])
         return
       }
-      try {
-        const needsCode = await signUp(account)
-        if (needsCode) setStep(3)
-        else goHome()
-      } catch (err) {
-        // Email vừa bị người khác dùng: quay về bước 1 để sửa.
-        if (/email/i.test(err.message)) {
-          setStep(1)
-          setProblem(['email', err.message])
-          return
-        }
-        throw err
-      }
+      await updateProfile(info)
+      goHome()
     })
   }
 
@@ -129,11 +120,13 @@ export default function Register() {
 
   return (
     <AuthShell
-      title={step === 3 ? 'Xác nhận email' : 'Đăng ký tài khoản'}
+      title={['Đăng ký tài khoản', 'Xác nhận email', 'Thông tin của bạn'][step - 1]}
       intro={
-        step === 3
-          ? 'Nhập mã xác nhận để hoàn tất đăng ký.'
-          : 'Lưu sẵn thông tin nhận hàng để đặt hàng nhanh hơn và xem lại các đơn đã đặt.'
+        [
+          'Lưu sẵn thông tin nhận hàng để đặt hàng nhanh hơn và xem lại các đơn đã đặt.',
+          'Nhập mã xác nhận để tiếp tục đăng ký.',
+          'Email đã được xác nhận. Điền họ tên và số điện thoại để tiệm liên hệ khi giao hàng.',
+        ][step - 1]
       }
       footer={
         step === 1 && (
@@ -174,11 +167,20 @@ export default function Register() {
           />
           {error}
           <button type="submit" className="btn auth-submit" disabled={busy}>
-            {busy ? 'Đang kiểm tra…' : 'Tiếp tục'} {!busy && <Icon name="arrow" size={18} />}
+            {busy ? 'Đang gửi mã…' : 'Tiếp tục'} {!busy && <Icon name="arrow" size={18} />}
           </button>
         </form>
       )}
       {step === 2 && (
+        <OtpVerify
+          email={account.email.trim().toLowerCase()}
+          verify={(code) => verifySignupCode(account.email, code, account.password)}
+          resend={() => resendSignupCode(account.email)}
+          onVerified={() => setStep(3)}
+          onBack={back(1)}
+        />
+      )}
+      {step === 3 && (
         <form key="info" className="auth-form" onSubmit={submit} noValidate>
           <label className="order-field">
             <span>Họ và tên</span>
@@ -205,24 +207,10 @@ export default function Register() {
           </label>
           <p className="auth-hint">Địa chỉ nhận hàng bạn thêm sau ở trang Tài khoản hoặc khi đặt hàng.</p>
           {error}
-          <div className="auth-actions">
-            <button type="button" className="btn btn-outline" disabled={busy} onClick={back(1)}>
-              <Icon name="left" size={18} /> Quay lại
-            </button>
-            <button type="submit" className="btn auth-submit" disabled={busy}>
-              {busy ? 'Đang gửi mã…' : 'Tiếp tục'} {!busy && <Icon name="arrow" size={18} />}
-            </button>
-          </div>
+          <button type="submit" className="btn auth-submit" disabled={busy}>
+            {busy ? 'Đang lưu…' : 'Hoàn tất'}
+          </button>
         </form>
-      )}
-      {step === 3 && (
-        <OtpVerify
-          email={account.email.trim().toLowerCase()}
-          verify={(code) => verifySignupCode(account.email, code, account.password, info)}
-          resend={() => resendSignupCode(account.email)}
-          onVerified={goHome}
-          onBack={back(1)}
-        />
       )}
     </AuthShell>
   )
