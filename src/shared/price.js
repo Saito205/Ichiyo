@@ -12,9 +12,9 @@ export function parsePrice(value) {
 
 // "45000" -> "45.000 ₫". Chuỗi chữ (ví dụ "Liên hệ") được giữ nguyên.
 // ---------- Phí ship theo cân nặng (khách chỉ thấy số tiền, không thấy cân nặng) ----------
-// Tổng hàng tới 30 kg: 14.000 ₫. Mỗi kg vượt quá 30 kg (phần lẻ tính tròn lên 1 kg): cộng 5.000 ₫.
+// Tổng hàng tới 3 kg: 14.000 ₫. Mỗi kg vượt quá 3 kg (phần lẻ tính tròn lên 1 kg): cộng 5.000 ₫.
 export const BASE_SHIPPING_FEE = 14000
-export const BASE_SHIPPING_KG = 30
+export const BASE_SHIPPING_KG = 3
 export const EXTRA_KG_FEE = 5000
 // Sản phẩm / phân loại chưa nhập cân nặng thì tính 1 kg.
 export const DEFAULT_WEIGHT_KG = 1
@@ -48,7 +48,14 @@ export function formatPrice(value) {
   return ''
 }
 
-// Phân loại của sản phẩm: [{ id, label, price, soldOut }]. Không có thì sản phẩm chỉ có 1 loại, 1 giá.
+// Tồn kho: trống = tiệm không theo dõi số lượng (bán thoải mái); số nguyên >= 0 = còn bấy nhiêu món.
+export function parseStock(value) {
+  if (value === null || value === undefined || String(value).trim() === '') return null
+  const n = Number(String(value).trim())
+  return Number.isInteger(n) && n >= 0 ? n : null
+}
+
+// Phân loại của sản phẩm: [{ id, label, price, soldOut, stock }]. Tồn kho = 0 tự tính là hết hàng. Không có thì sản phẩm chỉ có 1 loại, 1 giá.
 export function normalizeVariants(raw) {
   const taken = new Set()
   return (Array.isArray(raw) ? raw : [])
@@ -58,6 +65,7 @@ export function normalizeVariants(raw) {
       price: v?.price,
       soldOut: !!v?.soldOut,
       weight: parseWeight(v?.weight),
+      stock: parseStock(v?.stock),
     }))
     .filter((v) => v.label)
     .map((v) => {
@@ -65,7 +73,14 @@ export function normalizeVariants(raw) {
       let id = base
       for (let n = 2; taken.has(id); n++) id = `${base}-${n}`
       taken.add(id)
-      return { id, label: v.label, price: parsePrice(v.price), soldOut: v.soldOut, weight: v.weight }
+      return {
+        id,
+        label: v.label,
+        price: parsePrice(v.price),
+        soldOut: v.soldOut || v.stock === 0,
+        weight: v.weight,
+        stock: v.stock,
+      }
     })
 }
 
@@ -98,6 +113,18 @@ export function isSoldOut(product, variantId = '') {
 // Không còn mua được loại nào (dùng cho nhãn "Hết hàng" trên thẻ sản phẩm).
 export const isFullySoldOut = (product) =>
   !!product?.soldOut || (hasVariants(product) && product.variants.every((v) => v.soldOut))
+
+// Số món còn lại của sản phẩm / phân loại đang chọn; null = không theo dõi tồn kho.
+export function stockOf(product, variantId = '') {
+  if (!hasVariants(product)) return parseStock(product?.stock)
+  return findVariant(product, variantId)?.stock ?? null
+}
+// Tổng tồn kho của cả sản phẩm (cộng các phân loại); null nếu có loại không theo dõi.
+export function totalStock(product) {
+  if (!hasVariants(product)) return parseStock(product?.stock)
+  const list = product.variants.map((v) => v.stock)
+  return list.every((n) => n !== null && n !== undefined) ? list.reduce((a, b) => a + b, 0) : null
+}
 
 // Giá thấp nhất để sắp xếp; sản phẩm không có giá trả về null.
 export function lowestPrice(product) {

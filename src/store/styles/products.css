@@ -126,3 +126,14 @@
 }
 .filter-chip:hover { border-color: var(--green); }
 .filter-chip svg { color: var(--muted); }
+
+/* Tồn kho trên thẻ sản phẩm + thẻ hết hàng: vẫn hiện nhưng xám lại. */
+.card-stock { display: block; margin-top: 4px; font-size: .8rem; font-weight: 600; color: var(--muted); }
+.card-stock.low { color: #b54708; }
+.card-stock.out { color: var(--danger, #b42318); }
+.card.sold-out { background: #f4f4f4; border-color: #e2e2e2; }
+.card.sold-out .card-body h3, .card.sold-out .card-cat, .card.sold-out .card-price, .card.sold-out .card-body p { color: #8a8a8a; }
+.card.sold-out .card-media { background: #e4e4e4; }
+.card.sold-out .card-media img { filter: grayscale(1); opacity: .6; }
+.card.sold-out .badge-sold-out { background: #5f5f5f; color: #fff; }
+.card.sold-out .card-cart { opacity: .5; }

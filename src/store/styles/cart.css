@@ -94,3 +94,4 @@
   .undo-toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) { .undo-toast { animation: none; } }
+.cart-stock-note { align-self: flex-start; font-size: .8rem; font-weight: 600; color: #b54708; }

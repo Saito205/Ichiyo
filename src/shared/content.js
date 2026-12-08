@@ -2,7 +2,7 @@
 // Trang quản trị sửa các file này qua GitHub → website build lại → dữ liệu mới xuất hiện ở đây.
 import { categoryFor, normalizeCatalog } from './catalog.js'
 import { normalizeGuide } from './guide.js'
-import { normalizeVariants } from './price.js'
+import { normalizeVariants, parseStock } from './price.js'
 
 const first = (files) => Object.values(files)[0]?.default
 
@@ -22,11 +22,16 @@ export const guide = normalizeGuide(first(import.meta.glob('/content/guide.json'
 
 export const products = rawProducts.map((p) => {
   const category = categoryFor(p, categories)
+  const variants = normalizeVariants(p.variants)
+  // Sản phẩm không phân loại: tồn kho 0 cũng tính là hết hàng.
+  const stock = variants.length ? null : parseStock(p.stock)
   return {
     ...p,
     categoryId: category?.id || '',
     category: category?.name || p.category || '',
-    variants: normalizeVariants(p.variants),
+    variants,
+    stock,
+    soldOut: !!p.soldOut || stock === 0,
   }
 })
 

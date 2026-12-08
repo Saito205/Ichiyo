@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { products } from '../../shared/content.js'
 import { accountsEnabled, useAuth } from '../../shared/auth.js'
 import { ordersEnabled } from '../../shared/orders.js'
-import { cartShipping, findVariant, formatPrice, isSoldOut, unitPriceOf } from '../../shared/price.js'
+import { cartShipping, findVariant, formatPrice, isSoldOut, stockOf, unitPriceOf } from '../../shared/price.js'
 import { cartSnapshot, restoreCart, useCart } from '../cart.js'
 import Icon from '../components/Icon.jsx'
 import OrderForm, { OrderPlaced } from '../components/OrderForm.jsx'
@@ -11,7 +11,8 @@ import QtyStepper from '../components/QtyStepper.jsx'
 import SendOrder from '../components/SendOrder.jsx'
 
 function CartItem({ item, index, onOpen, onMinus, onPlus, onSet, onRemove }) {
-  const { variant, quantity, unitPrice, soldOut } = item
+  const { variant, quantity, unitPrice, soldOut, stock } = item
+  const atMax = soldOut || (stock !== null && quantity >= stock)
   const priceLabel = variant ? formatPrice(unitPrice) : formatPrice(item.price)
   const name = variant ? `${item.title} (${variant.label})` : item.title
 
@@ -37,6 +38,7 @@ function CartItem({ item, index, onOpen, onMinus, onPlus, onSet, onRemove }) {
           </span>
         )}
         {soldOut && <span className="cart-sold-out">Hết hàng</span>}
+        {!soldOut && atMax && <span className="cart-stock-note">Tiệm chỉ còn {stock} sản phẩm</span>}
         {priceLabel && (
           <div className="cart-item-price">
             <span>{priceLabel}</span>
@@ -62,7 +64,11 @@ function CartItem({ item, index, onOpen, onMinus, onPlus, onSet, onRemove }) {
             label: quantity === 1 ? `Xóa ${name} khỏi giỏ` : `Giảm số lượng ${name}`,
             title: quantity === 1 ? 'Xóa khỏi giỏ' : 'Giảm số lượng',
           }}
-          plus={{ label: `Tăng số lượng ${name}`, title: soldOut ? 'Hết hàng' : 'Tăng số lượng', disabled: soldOut }}
+          plus={{
+            label: `Tăng số lượng ${name}`,
+            title: soldOut ? 'Hết hàng' : atMax ? `Tiệm chỉ còn ${stock}` : 'Tăng số lượng',
+            disabled: atMax,
+          }}
         />
         <button
           type="button"
@@ -124,6 +130,7 @@ export default function Cart({ onOpen }) {
         variant,
         unitPrice: unitPriceOf(product, variantId),
         soldOut: isSoldOut(product, variantId),
+        stock: stockOf(product, variantId),
       }
     })
     .filter(Boolean)

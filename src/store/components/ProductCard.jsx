@@ -1,4 +1,4 @@
-import { hasVariants, isFullySoldOut, priceRangeLabel } from '../../shared/price.js'
+import { hasVariants, isFullySoldOut, priceRangeLabel, stockOf, totalStock } from '../../shared/price.js'
 import { useCart } from '../cart.js'
 import Icon from './Icon.jsx'
 import ProductImage, { FeaturedBadge, SoldOutBadge } from './ProductImage.jsx'
@@ -34,6 +34,8 @@ function CardCartButton({ product }) {
 
   const qty = getQuantity(slug)
   const soldOut = isFullySoldOut(product)
+  const stock = stockOf(product)
+  const atMax = soldOut || (stock !== null && qty >= stock)
   if (qty > 0) {
     return (
       <QtyStepper
@@ -47,7 +49,11 @@ function CardCartButton({ product }) {
           label: qty === 1 ? `Xóa ${title} khỏi giỏ` : `Giảm số lượng ${title}`,
           title: qty === 1 ? 'Xóa khỏi giỏ' : 'Giảm số lượng',
         }}
-        plus={{ label: `Tăng số lượng ${title}`, title: soldOut ? 'Hết hàng' : 'Tăng số lượng', disabled: soldOut }}
+        plus={{
+          label: `Tăng số lượng ${title}`,
+          title: soldOut ? 'Hết hàng' : atMax ? `Tiệm chỉ còn ${stock}` : 'Tăng số lượng',
+          disabled: atMax,
+        }}
       />
     )
   }
@@ -68,6 +74,7 @@ function CardCartButton({ product }) {
 export default function ProductCard({ product, onOpen }) {
   const priceLabel = priceRangeLabel(product)
   const soldOut = isFullySoldOut(product)
+  const stock = totalStock(product)
   return (
     <article className={`card ${soldOut ? 'sold-out' : ''}`}>
       <button
@@ -84,6 +91,11 @@ export default function ProductCard({ product, onOpen }) {
           {product.category && <span className="card-cat">{product.category}</span>}
           <h3>{product.title}</h3>
           {priceLabel && <div className="card-price">{priceLabel}</div>}
+          {soldOut ? (
+            <span className="card-stock out">Hết hàng</span>
+          ) : (
+            stock !== null && <span className={`card-stock ${stock <= 5 ? 'low' : ''}`}>Còn {stock} sản phẩm</span>
+          )}
           {product.summary && <p>{product.summary}</p>}
         </div>
       </button>

@@ -51,6 +51,8 @@ export default function OrderForm({ items, totalPrice, shipping, onPlaced }) {
       }
     : form
   const soldOut = items.filter((p) => p.soldOut)
+  // Giỏ cũ có thể nhiều hơn số tiệm còn (tiệm vừa cập nhật tồn kho).
+  const overStock = items.filter((p) => !p.soldOut && p.stock !== null && p.stock !== undefined && p.quantity > p.stock)
   const field = (key) => ({
     value: form[key],
     onChange: (e) => setForm((prev) => ({ ...prev, [key]: e.target.value })),
@@ -62,7 +64,9 @@ export default function OrderForm({ items, totalPrice, shipping, onPlaced }) {
     if (busy) return
     const problem = soldOut.length
       ? `Bỏ món đang hết hàng khỏi giỏ trước khi đặt: ${soldOut.map((p) => p.title).join(', ')}.`
-      : validate(orderForm)
+      : overStock.length
+        ? `Tiệm không còn đủ hàng: ${overStock.map((p) => `${p.title} (còn ${p.stock})`).join(', ')}. Hãy giảm số lượng rồi đặt lại.`
+        : validate(orderForm)
     setError(problem)
     if (problem) return
     setPayError('')

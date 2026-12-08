@@ -6,6 +6,7 @@ import {
   hasVariants,
   isSoldOut,
   priceRangeLabel,
+  stockOf,
   unitPriceOf,
 } from '../../shared/price.js'
 import { paragraphs } from '../../shared/text.js'
@@ -118,6 +119,8 @@ export default function ProductModal({ product, onClose }) {
   const [variantId, setVariantId] = useState(() => initialVariant(product))
   const cartQty = getQuantity(product.slug, variantId)
   const soldOut = isSoldOut(product, variantId)
+  const stock = stockOf(product, variantId) // null = không theo dõi
+  const maxQty = stock === null ? MAX_QTY : stock
   const priceLabel = withVariants
     ? formatPrice(unitPriceOf(product, variantId)) || priceRangeLabel(product)
     : formatPrice(product.price)
@@ -143,6 +146,11 @@ export default function ProductModal({ product, onClose }) {
           {product.category && <span className="card-cat">{product.category}</span>}
           <h2>{product.title}</h2>
           {priceLabel && <div className="modal-price">{priceLabel}</div>}
+          {!soldOut && stock !== null && (
+            <p className={`modal-stock ${stock <= 5 ? 'low' : ''}`}>
+              Còn {stock} sản phẩm{stock <= 5 ? ' — sắp hết' : ''}
+            </p>
+          )}
           {withVariants && (
             <VariantPicker
               product={product}
@@ -181,7 +189,7 @@ export default function ProductModal({ product, onClose }) {
                   onPlus={() => increment(product.slug, variantId)}
                   onSet={(n) => setQuantity(product.slug, n, variantId)}
                   minus={{ label: 'Giảm số lượng' }}
-                  plus={{ label: 'Tăng số lượng', disabled: soldOut }}
+                  plus={{ label: 'Tăng số lượng', disabled: soldOut || cartQty >= maxQty }}
                 />
                 <button
                   type="button"
@@ -201,10 +209,10 @@ export default function ProductModal({ product, onClose }) {
                     value={pickQty}
                     label="Chọn số lượng muốn thêm"
                     onMinus={() => setPickQty((q) => Math.max(1, q - 1))}
-                    onPlus={() => setPickQty((q) => Math.min(MAX_QTY, q + 1))}
-                    onSet={setPickQty}
+                    onPlus={() => setPickQty((q) => Math.min(maxQty, q + 1))}
+                    onSet={(n) => setPickQty(Math.min(maxQty, n))}
                     minus={{ label: 'Giảm số lượng', disabled: pickQty <= 1 }}
-                    plus={{ label: 'Tăng số lượng' }}
+                    plus={{ label: 'Tăng số lượng', disabled: pickQty >= maxQty }}
                   />
                   <button
                     type="button"

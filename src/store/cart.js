@@ -1,7 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { accountsEnabled, getAuthState, subscribeAuth } from '../shared/auth.js'
 import { currentSlug, findProduct } from '../shared/content.js'
-import { hasVariants } from '../shared/price.js'
+import { hasVariants, stockOf } from '../shared/price.js'
 
 // Giỏ hàng lưu danh sách { slug, variantId, quantity } trong localStorage, MỖI TÀI KHOẢN MỘT GIỎ RIÊNG
 // (khóa "ichiyo-cart:<id tài khoản>"). Chưa đăng nhập thì giỏ trống và không thêm được.
@@ -98,7 +98,10 @@ export function requireLogin() {
 // Mọi thay đổi giỏ đều đi qua hàm này: số lượng <= 0 nghĩa là xóa dòng.
 export function setCartQuantity(slug, qty, variantId = '') {
   if (!requireLogin()) return
-  const amount = Math.floor(Number(qty) || 0)
+  let amount = Math.floor(Number(qty) || 0)
+  // Không cho bỏ vào giỏ nhiều hơn số tiệm còn.
+  const stock = stockOf(findProduct(slug), variantId)
+  if (stock !== null && amount > stock) amount = stock
   const existing = items.find((i) => same(i, slug, variantId))
   if (amount <= 0) {
     if (existing) write(items.filter((i) => i !== existing))

@@ -181,7 +181,7 @@ export default function ProductCarousel({ products, onOpen }) {
                 <button
                   key={p.slug}
                   type="button"
-                  className={`cf-card ${isActive ? 'is-active' : ''}`}
+                  className={`cf-card ${isActive ? 'is-active' : ''} ${isFullySoldOut(p) ? 'sold-out' : ''}`}
                   style={{
                     ...place(d, metrics),
                     pointerEvents: hidden ? 'none' : undefined,

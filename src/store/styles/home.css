@@ -158,3 +158,6 @@
   .hero-text { margin: 12px 0 20px; font-size: .95rem; }
   .hero-actions .btn { flex: 1 1 auto; justify-content: center; }
 }
+/* Carousel: món hết hàng xám lại nhưng vẫn hiện. */
+.cf-card.sold-out .cf-media img { filter: grayscale(1); opacity: .6; }
+.cf-card.sold-out .cf-info { background: #5f5f5f; }

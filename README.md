@@ -105,7 +105,7 @@ Workflow `.github/workflows/supabase-keepalive.yml` gọi Supabase mỗi 3 ngày
 - Mỗi sản phẩm có link riêng: `…/#/products/<mã-sản-phẩm>` (nút “Sao chép link” trong cửa sổ chi tiết).
 - Bấm ảnh lớn để xem toàn màn hình: vuốt đổi ảnh, chạm để phóng to.
 - Phí ship tính theo cân nặng (admin nhập kg cho từng sản phẩm / phân loại, chưa nhập thì tính 1kg; khách chỉ thấy phí ship):
-  tổng ≤ 30kg: 14.000đ; mỗi kg vượt thêm (làm tròn lên) +5.000đ.
+  tổng ≤ 3kg: 14.000đ; mỗi kg vượt thêm (làm tròn lên) +5.000đ.
 - Đặt hàng ngay trong giỏ (tên, SĐT, địa chỉ) → nhận mã đơn; trang **Tra cứu đơn hàng** (`#/order`, link ở chân trang).
 - Tài khoản: nút bên phải giỏ hàng → Đăng nhập / Đăng ký; đã đăng nhập thì hiện avatar chữ cái đầu tên + menu.
   Đặt hàng khi đã đăng nhập: tự điền tên, SĐT, địa chỉ và gắn đơn vào tài khoản.

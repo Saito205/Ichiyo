@@ -10,6 +10,7 @@ const emptyProduct = (order) => ({
   title: '',
   price: '',
   weight: '',
+  stock: '',
   variants: [],
   category: '',
   categoryId: '',

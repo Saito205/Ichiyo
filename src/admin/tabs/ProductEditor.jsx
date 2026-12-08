@@ -15,15 +15,26 @@ const toForm = (data, categories) => ({
   ...data,
   price: data.price ?? '',
   weight: data.weight ?? '',
+  stock: data.stock ?? '',
   categoryId: categoryFor(data, categories)?.id || '',
   variants: (data.variants || []).map((v) => ({
     id: v.id || newVariantId(),
     label: v.label ?? '',
     price: v.price ?? '',
     weight: v.weight ?? '',
+    stock: v.stock ?? '',
     soldOut: !!v.soldOut,
   })),
 })
+
+// Tồn kho: trống = không theo dõi số lượng; có nhập thì phải là số nguyên >= 0.
+function cleanStock(value, name) {
+  const raw = String(value ?? '').trim()
+  if (!raw) return ''
+  const n = Number(raw.replace(/[.,\s]/g, ''))
+  if (!Number.isInteger(n) || n < 0 || n > 1000000) throw new Error(`Tồn kho ${name} chưa đúng: nhập số nguyên, ví dụ 0, 5, 120.`)
+  return n
+}
 
 // Cân nặng (kg): trống = chưa nhập (tính 1 kg khi tính ship); có nhập thì phải là số > 0.
 function cleanWeight(value, name) {
@@ -43,6 +54,7 @@ function cleanVariants(variants) {
       label: String(v.label).trim(),
       price: String(v.price ?? '').trim(),
       weight: v.weight,
+      stock: v.stock,
       soldOut: !!v.soldOut,
     }))
     .filter((v) => v.label || v.price)
@@ -55,7 +67,15 @@ function cleanVariants(variants) {
   if (new Set(labels).size !== labels.length) throw new Error('Tên các phân loại bị trùng nhau.')
   return rows.map((v) => {
     const weight = cleanWeight(v.weight, `của phân loại "${v.label}"`)
-    return { id: v.id, label: v.label, price: toPriceNumber(v.price), ...(weight ? { weight } : {}), soldOut: v.soldOut }
+    const stock = cleanStock(v.stock, `của phân loại "${v.label}"`)
+    return {
+      id: v.id,
+      label: v.label,
+      price: toPriceNumber(v.price),
+      ...(weight ? { weight } : {}),
+      stock,
+      soldOut: v.soldOut,
+    }
   })
 }
 
@@ -99,7 +119,7 @@ function VariantsEditor({ variants, productWeight, onChange }) {
                 />
               </label>
               <label className="qt-field">
-                <span className="qt-label">Kg (không bắt buộc)</span>
+                <span className="qt-label">Kg</span>
                 <input
                   className="qt-input"
                   inputMode="decimal"
@@ -107,6 +127,17 @@ function VariantsEditor({ variants, productWeight, onChange }) {
                   title="Để trống thì dùng cân nặng của sản phẩm"
                   value={v.weight}
                   onChange={(e) => setVariant(v.id, { weight: e.target.value })}
+                />
+              </label>
+              <label className="qt-field">
+                <span className="qt-label">Tồn kho</span>
+                <input
+                  className="qt-input"
+                  inputMode="numeric"
+                  placeholder="∞"
+                  title="Số món còn lại. Nhập 0 = hết hàng; để trống = không theo dõi"
+                  value={v.stock}
+                  onChange={(e) => setVariant(v.id, { stock: e.target.value })}
                 />
               </label>
               <label className="qt-check variant-sold-out" title="Phân loại này tạm hết hàng">
@@ -133,7 +164,7 @@ function VariantsEditor({ variants, productWeight, onChange }) {
       <button
         type="button"
         className="qt-btn ghost"
-        onClick={() => onChange([...variants, { id: newVariantId(), label: '', price: '', weight: '', soldOut: false }])}
+        onClick={() => onChange([...variants, { id: newVariantId(), label: '', price: '', weight: '', stock: '', soldOut: false }])}
       >
         <AdminIcon name="plus" /> Thêm phân loại
       </button>
@@ -176,10 +207,11 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
   const submit = (e) => {
     e.preventDefault()
     if (!form.title.trim()) return setError('Hãy nhập tên sản phẩm.')
-    let savedVariants, link, weight
+    let savedVariants, link, weight, stock
     try {
       link = checkUrl(form.link, 'Liên kết ngoài')
       weight = cleanWeight(form.weight, 'của sản phẩm')
+      stock = cleanStock(form.stock, 'của sản phẩm')
       savedVariants = cleanVariants(variants)
     } catch (err) {
       return setError(err.message)
@@ -192,6 +224,8 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
         price: savedVariants.length ? Math.min(...savedVariants.map((v) => v.price)) : cleanPrice(form.price),
         variants: savedVariants,
         weight: weight ?? '',
+        // Có phân loại thì tồn kho nằm ở từng phân loại.
+        stock: savedVariants.length ? '' : stock,
         categoryId: category?.id || '',
         category: category?.name || '',
         summary: (form.summary || '').trim(),
@@ -251,15 +285,29 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
               </label>
             </div>
 
-            <label className="qt-field">
-              <span className="qt-label">Cân nặng 1 sản phẩm (kg) — dùng để tính phí ship, khách không thấy</span>
-              <input
-                className="qt-input"
-                inputMode="decimal"
-                placeholder={`Ví dụ: 0.2 (để trống thì tính ${DEFAULT_WEIGHT_KG} kg)`}
-                {...text('weight')}
-              />
-            </label>
+            <div className="qt-row">
+              <label className="qt-field">
+                <span className="qt-label">Cân nặng 1 sản phẩm (kg) — để tính phí ship, khách không thấy</span>
+                <input
+                  className="qt-input"
+                  inputMode="decimal"
+                  placeholder={`Ví dụ: 0.2 (để trống thì tính ${DEFAULT_WEIGHT_KG} kg)`}
+                  {...text('weight')}
+                />
+              </label>
+              <label className="qt-field">
+                <span className="qt-label">Số lượng tồn kho — khách thấy “Còn … sản phẩm”</span>
+                <input
+                  className="qt-input"
+                  inputMode="numeric"
+                  placeholder={
+                    variants.length ? 'Nhập tồn kho ở từng phân loại bên dưới' : 'Ví dụ: 20 (0 = hết hàng, trống = không giới hạn)'
+                  }
+                  disabled={variants.length > 0}
+                  {...text('stock')}
+                />
+              </label>
+            </div>
 
             <VariantsEditor variants={variants} productWeight={form.weight} onChange={set('variants')} />
 
