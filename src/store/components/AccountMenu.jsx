@@ -3,11 +3,9 @@ import { accountsEnabled, initialOf, signOut, useAuth } from '../../shared/auth.
 import { goHome } from '../routes.js'
 import CuteIcon from './CuteIcon.jsx'
 
-const ACCOUNT_PAGES = ['account', 'change-password', 'change-email']
-
-// Nút bên phải giỏ hàng: chưa đăng nhập → "Đăng nhập"; đã đăng nhập → vòng tròn chữ cái đầu của tên + menu.
-// variant="bottom": nút trên thanh điều hướng dưới (điện thoại), menu bật lên phía trên thanh.
-export default function AccountMenu({ page, variant = 'top' }) {
+// Máy tính: nút bên phải giỏ hàng. Chưa đăng nhập → icon "Đăng nhập"; đã đăng nhập → vòng tròn chữ cái đầu + menu thả xuống.
+// (Điện thoại dùng AccountDrawer ở góc trên bên trái.)
+export default function AccountMenu({ page }) {
   const { status, user, profile, isAdmin } = useAuth()
   const [open, setOpen] = useState(false)
   const boxRef = useRef(null)
@@ -48,25 +46,18 @@ export default function AccountMenu({ page, variant = 'top' }) {
   }
 
   const name = profile?.full_name || user.user_metadata?.full_name || ''
-  const bottom = variant === 'bottom'
   return (
-    <div className={`account-menu ${bottom ? 'account-menu-bottom' : ''}`} ref={boxRef}>
+    <div className="account-menu" ref={boxRef}>
       <button
         type="button"
-        className={bottom ? `bnav-item ${page && ACCOUNT_PAGES.includes(page) ? 'active' : ''}` : 'account-avatar'}
+        className="account-avatar"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Tài khoản${name ? ` của ${name}` : ''}`}
         title={name || user.email}
         onClick={() => setOpen((o) => !o)}
       >
-        {bottom ? (
-          <span className="bnav-icon">
-            <CuteIcon name="user" size={28} />
-          </span>
-        ) : (
-          initialOf(name, user.email)
-        )}
+        {initialOf(name, user.email)}
       </button>
       {open && (
         <div className="account-dropdown" role="menu">

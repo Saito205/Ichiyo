@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { accountsEnabled, useAuth } from '../../shared/auth.js'
+import { useAuth } from '../../shared/auth.js'
 import { site } from '../../shared/content.js'
 import { CART_ADDED, useCart } from '../cart.js'
 import { routes } from '../routes.js'
+import AccountDrawer from './AccountDrawer.jsx'
 import AccountMenu from './AccountMenu.jsx'
 import CuteIcon from './CuteIcon.jsx'
 import ProductImage from './ProductImage.jsx'
@@ -96,16 +97,15 @@ function useCartShake(selector = '.nav-icon') {
 // ---------- Thanh điều hướng dưới cùng (điện thoại) ----------
 // 5 mục cố định; vạch mỏng phía trên chạy tới mục đang mở. Màn hình lớn dùng thanh trên cùng.
 const ORDER_PAGES = ['my-orders', 'order', 'pay']
-const ACCOUNT_PAGES = ['account', 'login', 'register', 'forgot-password', 'reset-password', 'change-password', 'change-email']
 
-function BottomNav({ page, count }) {
+function BottomNav({ page }) {
   const { status } = useAuth()
   const signedIn = status === 'user'
-  const cartRef = useCartShake('.bnav-icon')
+  // Giỏ hàng ở góc trên bên phải, tài khoản ở góc trên bên trái (xem Header) nên thanh dưới chỉ còn 4 mục.
   const items = [
     { key: 'home', href: '#/', label: 'Trang chủ', icon: 'home', on: page === 'home' },
     { key: 'products', href: '#/products', label: 'Sản phẩm', icon: 'products', on: page === 'products' },
-    { key: 'cart', href: '#/cart', label: 'Giỏ hàng', icon: 'cart', on: page === 'cart', count },
+    { key: 'guide', href: '#/guide', label: 'Hướng dẫn', icon: 'guide', on: page === 'guide' },
     {
       key: 'orders',
       href: signedIn ? '#/my-orders' : '#/order',
@@ -113,38 +113,25 @@ function BottomNav({ page, count }) {
       icon: 'orders',
       on: ORDER_PAGES.includes(page),
     },
-    ...(accountsEnabled
-      ? [{ key: 'account', href: '#/login', label: signedIn ? 'Tài khoản' : 'Đăng nhập', icon: 'user', on: ACCOUNT_PAGES.includes(page), menu: signedIn }]
-      : [{ key: 'guide', href: '#/guide', label: 'Hướng dẫn', icon: 'guide', on: page === 'guide' }]),
   ]
   const active = items.findIndex((i) => i.on)
   return (
     <nav className="bottom-nav" aria-label="Điều hướng" style={{ '--count': items.length, '--i': Math.max(active, 0) }}>
       <span className="bnav-bar" data-hidden={active === -1} aria-hidden="true" />
-      {items.map((item) =>
-        item.menu ? (
-          <AccountMenu key={item.key} page={page} variant="bottom" />
-        ) : (
+      {items.map((item) => (
         <a
           key={item.key}
           href={item.href}
           className={`bnav-item ${item.on ? 'active' : ''}`}
           aria-current={item.on ? 'page' : undefined}
-          aria-label={item.count > 0 ? `${item.label}, ${item.count} sản phẩm` : item.label}
+          aria-label={item.label}
           title={item.label}
-          ref={item.key === 'cart' ? cartRef : undefined}
         >
           <span className="bnav-icon">
             <CuteIcon name={item.icon} size={30} />
-            {item.count > 0 && (
-              <span className="nav-badge" aria-hidden="true">
-                {item.count > 99 ? '99+' : item.count}
-              </span>
-            )}
           </span>
         </a>
-        ),
-      )}
+      ))}
     </nav>
   )
 }
@@ -186,6 +173,9 @@ export default function Header({ page = 'home' }) {
     <>
     <header className="site-header">
       <div className="wrap header-inner">
+        <div className="header-drawer">
+          <AccountDrawer page={page} />
+        </div>
         <a href="#/" className="logo" aria-label={`Trang chủ ${name}`}>
           {site.logo ? (
             <ProductImage className="logo-image" src={site.logo} alt={name} thumb />
@@ -211,7 +201,7 @@ export default function Header({ page = 'home' }) {
       </div>
     </header>
     {/* Để ngoài <header>: header có backdrop-filter nên phần tử fixed bên trong sẽ bị giữ trong header. */}
-    <BottomNav page={page} count={count} />
+    <BottomNav page={page} />
     </>
   )
 }
