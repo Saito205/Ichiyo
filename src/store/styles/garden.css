@@ -761,10 +761,13 @@
   .guide-note { max-width: none; }
 }
 
-/* Chuyển trang: nội dung trang mới hiện dần, trồi nhẹ lên */
-.page-enter { animation: page-enter .42s cubic-bezier(.2, .8, .3, 1) both; }
-@keyframes page-enter {
-  from { opacity: 0; transform: translateY(14px); filter: blur(3px); }
-  to { opacity: 1; transform: none; filter: none; }
+/* Chuyển trang: nền mờ vào thật nhanh, rồi từng khối nảy lên lần lượt (lớp pop-in do usePagePop gắn) */
+.page-enter { animation: page-enter .18s ease-out both; }
+@keyframes page-enter { from { opacity: 0; } }
+.pop-in { animation: pop-in .5s cubic-bezier(.3, 1.5, .5, 1) var(--pop-delay, 0ms) backwards; }
+@keyframes pop-in {
+  0% { opacity: 0; transform: translateY(26px) scale(.9); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
 }
-@media (prefers-reduced-motion: reduce) { .page-enter { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .page-enter, .pop-in { animation: none; } }

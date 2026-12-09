@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { findProduct, site } from '../shared/content.js'
 import { loadStock, useStockVersion } from '../shared/stock.js'
 import useHash from '../shared/useHash.js'
@@ -20,6 +20,7 @@ import Products from './pages/Products.jsx'
 import Register from './pages/Register.jsx'
 import ResetPassword from './pages/ResetPassword.jsx'
 import { productSlugFromHash, routeFromHash } from './routes.js'
+import usePagePop from './usePagePop.js'
 import useStorefrontTheme from './useStorefrontTheme.js'
 
 const pages = { home: Home, products: Products, guide: Guide, cart: Cart, order: OrderLookup, 'my-orders': MyOrders, pay: Pay, login: Login, register: Register, account: Account, 'forgot-password': ForgotPassword, 'reset-password': ResetPassword, 'change-password': ChangePassword, 'change-email': ChangeEmail }
@@ -28,14 +29,16 @@ const pages = { home: Home, products: Products, guide: Guide, cart: Cart, order:
 // Mở bằng link riêng (#/products/<mã>) thì sản phẩm lấy từ đường dẫn; đóng lại thì bỏ mã khỏi đường dẫn.
 function PageView({ page, linkedSlug, pageHref }) {
   const [picked, setPicked] = useState(null)
+  const mainRef = useRef(null)
+  usePagePop(mainRef, page)
   const Page = pages[page]
   const linked = linkedSlug ? findProduct(linkedSlug) : null
   const selected = linked || picked
   const close = () => (linked ? window.location.replace(pageHref) : setPicked(null))
   return (
     <>
-      {/* key theo trang: đổi trang thì <main> dựng lại và chạy hiệu ứng hiện dần (page-enter) */}
-      <main id="main-content" key={page} className="page-enter">
+      {/* key theo trang: đổi trang thì <main> dựng lại và chạy hiệu ứng hiện dần (page-enter) và các khối nảy lên lần lượt (usePagePop) */}
+      <main id="main-content" key={page} className="page-enter" ref={mainRef}>
         {linkedSlug && !linked && (
           <div className="wrap">
             <p className="missing-product" role="alert">
