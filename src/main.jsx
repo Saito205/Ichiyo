@@ -26,3 +26,21 @@ if (framed && import.meta.env.PROD) {
     </StrictMode>,
   )
 }
+
+// Ẩn màn hình chờ (index.html) khi trang đã vẽ xong và font đã tải (tối đa 2,5 giây để không chờ mãi).
+// Giữ ít nhất 0,5 giây để logo không chớp lên rồi tắt ngay.
+const splash = document.getElementById('splash')
+if (splash) {
+  const shownAt = performance.timeOrigin ? Date.now() - performance.now() : Date.now()
+  const fontsReady = document.fonts?.ready ?? Promise.resolve()
+  Promise.race([fontsReady, new Promise((r) => setTimeout(r, 2500))]).then(() => {
+    const wait = Math.max(0, 500 - (Date.now() - shownAt))
+    setTimeout(() => {
+      requestAnimationFrame(() => {
+        splash.classList.add('out')
+        splash.addEventListener('transitionend', () => splash.remove(), { once: true })
+        setTimeout(() => splash.remove(), 600)
+      })
+    }, wait)
+  })
+}
