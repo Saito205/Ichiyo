@@ -1,26 +1,42 @@
 import { site } from '../../shared/content.js'
-import { AuthScene } from '../components/Garden.jsx'
+import { AuthScene, Sparkle } from '../components/Garden.jsx'
 import Icon from '../components/Icon.jsx'
 import ProductImage from '../components/ProductImage.jsx'
 
-// Khung chung cho Đăng nhập / Đăng ký / Quên mật khẩu / Đổi mật khẩu / Đổi email:
-// minh họa vườn hoa phía trên, logo tiệm nổi giữa, lời chào to kiểu "Hi!", form bo tròn mềm.
-export function AuthShell({ title, intro, hi = 'Hi!', back = '#/', children, footer }) {
+// Khung chung cho Đăng nhập / Đăng ký / Quên mật khẩu / Đổi mật khẩu / Đổi email (theo bản Figma "Vườn nắng"):
+// máy tính chia đôi (vườn hoa + logo bên trái, form bên phải), điện thoại vườn hoa phía trên, form bo vòm bên dưới.
+// done: màn báo thành công (huy hiệu dấu tích xanh thay cho lời chào).
+const BACK_LABELS = { '#/': 'Về trang chủ', '#/account': 'Về tài khoản', '#/login': 'Về đăng nhập' }
+
+export function AuthShell({ title, intro, hi = 'Hi!', back = '#/', children, footer, done = false }) {
+  const backLabel = BACK_LABELS[back] || 'Quay lại'
   return (
     <section className="auth-page">
       <div className="auth-card">
         <div className="auth-hero">
           <AuthScene />
-          <a href={back} className="auth-back" aria-label="Quay lại">
-            <Icon name="arrow" size={20} />
+          <a href={back} className="auth-back" aria-label={backLabel}>
+            <Icon name="arrow" size={18} />
+            <span>{backLabel}</span>
           </a>
           <span className="auth-logo" aria-hidden="true">
-            {site.logo ? <ProductImage src={site.logo} sizes="96px" /> : <span className="auth-logo-mark">一</span>}
+            {site.logo ? <ProductImage src={site.logo} sizes="(min-width: 900px) 320px, 180px" /> : <span className="auth-logo-mark">一</span>}
           </span>
+          {site.tagline && <p className="auth-tagline">{site.tagline} ✿</p>}
         </div>
         <div className="auth-body">
+          {done && (
+            <span className="auth-done" aria-hidden="true">
+              <Icon name="check" size={44} />
+            </span>
+          )}
           <div className="auth-head">
-            <span className="auth-hi" aria-hidden="true">{hi}</span>
+            {!done && (
+              <span className="auth-hi" aria-hidden="true">
+                {hi}
+                <Sparkle size={24} />
+              </span>
+            )}
             <h1>{title}</h1>
             {intro && <p>{intro}</p>}
           </div>

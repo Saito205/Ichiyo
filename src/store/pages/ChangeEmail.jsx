@@ -25,7 +25,7 @@ export default function ChangeEmail() {
   if (status === 'loading') return <AuthShell back="#/account" title="Đổi email">Đang tải…</AuthShell>
   if (done) {
     return (
-      <AuthShell back="#/account" title="Đã đổi email" intro={`Từ giờ bạn đăng nhập bằng ${user?.email || email.trim().toLowerCase()}.`}>
+      <AuthShell done back="#/account" title="Đã đổi email" intro={`Từ giờ bạn đăng nhập bằng ${user?.email || email.trim().toLowerCase()}.`}>
         <a href="#/account" className="btn auth-submit">
           Về trang tài khoản
         </a>
@@ -46,7 +46,7 @@ export default function ChangeEmail() {
 
   if (step === 2) {
     return (
-      <AuthShell back="#/account" title="Xác nhận email mới" intro="Nhập mã xác nhận để hoàn tất đổi email.">
+      <AuthShell hi="Check!" back="#/account" title="Xác nhận email mới" intro="Nhập mã xác nhận để hoàn tất đổi email.">
         <OtpVerify
           email={next}
           verify={(code) => verifyEmailChange(next, code)}

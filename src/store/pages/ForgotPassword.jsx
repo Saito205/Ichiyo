@@ -41,7 +41,7 @@ export default function ForgotPassword() {
 
   if (step === 2) {
     return (
-      <AuthShell title="Nhập mã xác nhận" intro="Nhập đúng mã để đặt mật khẩu mới cho tài khoản của bạn.">
+      <AuthShell hi="Check!" back="#/login" title="Nhập mã xác nhận" intro="Nhập đúng mã để đặt mật khẩu mới cho tài khoản của bạn.">
         <OtpVerify
           email={email.trim().toLowerCase()}
           verify={(code) => verifyResetCode(email, code)}

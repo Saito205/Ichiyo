@@ -16,7 +16,7 @@ export default function ChangePassword() {
   if (status === 'loading') return <AuthShell back="#/account" title="Đổi mật khẩu">Đang tải…</AuthShell>
   if (done) {
     return (
-      <AuthShell back="#/account" title="Đã đổi mật khẩu" intro="Lần đăng nhập sau bạn dùng mật khẩu mới nhé.">
+      <AuthShell done back="#/account" title="Đã đổi mật khẩu" intro="Lần đăng nhập sau bạn dùng mật khẩu mới nhé.">
         <a href="#/account" className="btn auth-submit">
           Về trang tài khoản
         </a>

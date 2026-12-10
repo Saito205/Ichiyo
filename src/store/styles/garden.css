@@ -771,3 +771,92 @@
   100% { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { .page-enter, .pop-in { animation: none; } }
+
+/* =====================================================================
+   Trang tài khoản & đăng nhập theo bản Figma "Vườn nắng":
+   - Máy tính: cả màn hình chia đôi, không còn thanh trên; trái là vườn hoa + logo + khẩu hiệu,
+     nút "← Về trang chủ" dạng viên thuốc; phải là form canh trái.
+   - Điện thoại: vườn hoa phía trên (logo ở giữa phía trên), form trắng bo vòm bên dưới.
+   - Lời chào tiếng Anh màu hồng + ngôi sao; các bước đăng ký là viên thuốc; ô mã 6 số bo tròn;
+     màn thành công có huy hiệu dấu tích xanh.
+   ===================================================================== */
+.storefront .auth-back { text-decoration: none; }
+.storefront .auth-back span { display: none; }
+.storefront .auth-logo {
+  top: calc(34px + env(safe-area-inset-top)); bottom: auto; width: 180px; height: 86px; margin-left: -90px; padding: 0;
+  border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 6px 10px rgba(229, 81, 127, .18));
+}
+.storefront .auth-logo img { border-radius: 0; }
+.storefront .auth-tagline { display: none; }
+.storefront .auth-body { gap: 16px; padding-top: 28px; }
+.storefront .auth-head { display: grid; justify-items: start; gap: 4px; text-align: left; }
+.storefront .auth-hi {
+  display: inline-flex; align-items: center; gap: 6px; transform: none;
+  font-size: 2.6rem; color: #e5517f; text-shadow: 2px 2px 0 #ffd6e2;
+}
+.storefront .auth-hi .g-sparkle { width: 22px; height: 22px; margin-top: -10px; animation: g-twinkle 2.6s ease-in-out infinite; }
+.storefront .auth-head h1 { margin-top: 2px; font-size: 1.65rem; font-weight: 800; line-height: 1.15; }
+.storefront .auth-head p { margin-top: 2px; }
+.storefront .auth-switch { padding-top: 4px; border-top: 0; text-align: center; color: var(--muted); }
+.storefront .auth-forgot { text-align: right; font-size: .85rem; font-weight: 700; }
+.storefront .auth-hint { font-size: .8rem; font-weight: 600; }
+
+/* Huy hiệu thành công */
+.auth-done {
+  display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%;
+  background: #eefce7; color: #11bd9a; box-shadow: 0 0 0 5px #fff, 0 16px 30px -16px rgba(17, 189, 154, .8);
+  animation: pop .45s cubic-bezier(.2, .9, .3, 1.4);
+}
+.auth-done svg { stroke-width: 3; }
+
+/* Các bước đăng ký: viên thuốc nối nhau */
+.storefront .auth-steps, .storefront .auth-steps.three { display: flex; flex-wrap: wrap; gap: 8px; }
+.storefront .auth-steps li, .storefront .auth-steps.three li {
+  flex-direction: row; gap: 6px; padding: 4px 12px 4px 4px; border-radius: 999px; text-align: left;
+  background: #fff; box-shadow: inset 0 0 0 2px #f3ecef; color: var(--muted); font-size: .8rem; font-weight: 700;
+}
+.storefront .auth-steps li span { width: 26px; height: 26px; border: 0; background: #f7f2f4; color: var(--muted); font-size: .78rem; }
+.storefront .auth-steps li.done { color: var(--forest); }
+.storefront .auth-steps li.done span { background: #e5517f; color: #fff; }
+.storefront .auth-steps li[aria-current="step"] { background: #fff5f8; box-shadow: inset 0 0 0 2px #ff92b4; }
+
+/* Ô nhập mã 6 số */
+.storefront .auth-card .otp { justify-items: start; text-align: left; gap: 14px; }
+.storefront .auth-card .otp-boxes { justify-content: flex-start; gap: clamp(6px, 2vw, 12px); }
+.storefront .auth-card .otp-dash { display: none; }
+.storefront .auth-card .otp-box input {
+  width: clamp(42px, 12vw, 54px); height: clamp(52px, 14vw, 62px); border: 2px solid #f3ecef; border-radius: 18px;
+  background: #f7f2f4; color: #e5517f; font: 800 clamp(1.3rem, 4.4vw, 1.6rem) / 1 var(--font-en); caret-color: #e5517f;
+}
+.storefront .auth-card .otp-box.filled input { background: #fff5f8; border-color: #ffd6e2; }
+.storefront .auth-card .otp-box input:focus { background: #fff; border-color: #e5517f; box-shadow: 0 0 0 4px rgba(255, 146, 180, .25); }
+.storefront .auth-card .otp-ok .otp-box input { border-color: #11bd9a; background: #eefce7; color: transparent; }
+.storefront .auth-card .otp-actions { justify-content: flex-start; }
+.storefront .auth-card .otp-link { color: #0e8f76; }
+.storefront .auth-card .otp-link.muted, .storefront .auth-card .otp-link:disabled { color: var(--muted); }
+
+/* Máy tính: phủ kín màn hình, bỏ thanh trên; logo to + khẩu hiệu, nút quay lại có chữ */
+@media (min-width: 900px) {
+  .storefront:has(.auth-page) .site-header { display: none; }
+  .storefront .auth-card { grid-template-columns: 1fr 1fr; min-height: 100dvh; }
+  .storefront .auth-hero {
+    background:
+      radial-gradient(circle at 8% 62%, #9ae1de 0 120px, transparent 121px),
+      radial-gradient(circle at 96% 58%, #fbfb99 0 110px, transparent 111px),
+      linear-gradient(180deg, #e6f7f6 0%, #fefbd9 100%);
+  }
+  .storefront .auth-back {
+    top: 28px; left: 32px; width: auto; height: auto; gap: 8px; display: inline-flex; align-items: center;
+    padding: 10px 18px 10px 14px; border-radius: 999px; font-weight: 800; font-size: .92rem;
+  }
+  .storefront .auth-back span { display: inline; }
+  .storefront .auth-logo { top: 13%; width: min(320px, 60%); height: auto; aspect-ratio: 1600 / 754; margin: 0; left: 50%; translate: -50% 0; }
+  .storefront .auth-tagline {
+    display: block; position: absolute; left: 0; right: 0; top: calc(13% + min(320px, 60%) * 754 / 1600 + 18px); z-index: 2;
+    padding: 0 24px; text-align: center; font: 700 1.3rem/1.3 var(--font-display); color: var(--forest);
+  }
+  .storefront .auth-body { max-width: 560px; padding: 64px clamp(32px, 6vw, 96px); gap: 18px; }
+  .storefront .auth-hi { font-size: 3.4rem; }
+  .storefront .auth-head h1 { font-size: 2.1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .auth-done, .storefront .auth-hi .g-sparkle { animation: none; } }

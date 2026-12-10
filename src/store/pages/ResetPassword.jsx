@@ -17,7 +17,7 @@ export default function ResetPassword() {
   if (status === 'loading') return <AuthShell title="Đặt lại mật khẩu">Đang kiểm tra…</AuthShell>
   if (done) {
     return (
-      <AuthShell title="Đã đổi mật khẩu" intro="Từ giờ bạn đăng nhập bằng mật khẩu mới nhé.">
+      <AuthShell done title="Đã đổi mật khẩu" intro="Từ giờ bạn đăng nhập bằng mật khẩu mới nhé.">
         <a href="#/" className="btn auth-submit">
           Tiếp tục mua sắm
         </a>
@@ -28,6 +28,7 @@ export default function ResetPassword() {
     const expired = /[?&]expired=1/.test(window.location.hash)
     return (
       <AuthShell
+        hi="Oops!"
         title="Chưa đặt lại được mật khẩu"
         intro={
           expired
@@ -59,7 +60,7 @@ export default function ResetPassword() {
   }
 
   return (
-    <AuthShell title="Đặt mật khẩu mới" intro="Mật khẩu cần ít nhất 8 ký tự, có cả chữ và số.">
+    <AuthShell hi="New!" title="Đặt mật khẩu mới" intro="Mật khẩu cần ít nhất 8 ký tự, có cả chữ và số.">
       <form className="auth-form" onSubmit={submit} noValidate>
         <PasswordInput label="Mật khẩu mới" value={password} onChange={setPassword} autoComplete="new-password" />
         <PasswordInput label="Nhập lại mật khẩu mới" value={confirm} onChange={setConfirm} autoComplete="new-password" />

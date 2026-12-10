@@ -119,7 +119,8 @@ export default function Register() {
   }
 
   return (
-    <AuthShell hi="Hello!"
+    <AuthShell
+      hi={['Hi!', 'Check!', 'Yay!'][step - 1]}
       title={['Đăng ký tài khoản', 'Xác nhận email', 'Thông tin của bạn'][step - 1]}
       intro={
         [

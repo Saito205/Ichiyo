@@ -25,7 +25,7 @@ export default function Login() {
   if (status === 'user' && !busy && !confirming) return <SignedInNotice />
   if (confirming) {
     return (
-      <AuthShell title="Xác nhận email" intro="Tài khoản này chưa xác nhận email. Nhập mã vừa gửi để hoàn tất.">
+      <AuthShell hi="Check!" title="Xác nhận email" intro="Tài khoản này chưa xác nhận email. Nhập mã vừa gửi để hoàn tất.">
         <OtpVerify
           email={identifier.trim().toLowerCase()}
           verify={(code) => verifySignupCode(identifier, code)}
