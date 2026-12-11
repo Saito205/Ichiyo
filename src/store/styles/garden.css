@@ -818,3 +818,27 @@
   .storefront .auth-head h1 { font-size: 2.1rem; }
 }
 @media (prefers-reduced-motion: reduce) { .auth-done, .storefront .auth-hi .g-sparkle { animation: none; } }
+
+/* =====================================================================
+   Trang "Không tìm thấy" (404)
+   ===================================================================== */
+.not-found { padding-top: 48px; padding-bottom: 80px; }
+.not-found-card {
+  max-width: 620px; margin: 0 auto; padding: 40px 28px 44px; text-align: center;
+  background: var(--white, #fff); border: 3px solid #fff; border-radius: 34px; box-shadow: var(--g-shadow);
+  background-image: radial-gradient(circle at 12% 18%, #fffde0 0 70px, transparent 71px), radial-gradient(circle at 90% 86%, #e6f7f6 0 90px, transparent 91px);
+}
+.not-found-logo { display: block; width: min(200px, 60%); height: auto; margin: 0 auto 6px; animation: splash-bob 2.4s ease-in-out infinite; }
+.not-found-logo img { width: 100%; height: auto; object-fit: contain; }
+.not-found-code { margin: 0; font-family: var(--font-en, inherit); font-size: 4.2rem; font-weight: 800; line-height: 1; color: #e5517f; text-shadow: 3px 3px 0 #ffd6e2; }
+.not-found h1 { margin: 10px 0 8px; font-size: 1.7rem; }
+.not-found .page-intro { margin: 0 auto; max-width: 420px; }
+.not-found .empty-actions { margin-top: 24px; }
+@keyframes splash-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@media (max-width: 600px) {
+  .not-found { padding-top: 28px; }
+  .not-found-card { padding: 30px 20px 34px; border-radius: 28px; }
+  .not-found-code { font-size: 3.4rem; }
+  .not-found h1 { font-size: 1.4rem; }
+}
+@media (prefers-reduced-motion: reduce) { .not-found-logo { animation: none; } }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { findProduct, site } from '../shared/content.js'
 import { loadStock, useStockVersion } from '../shared/stock.js'
 import useHash from '../shared/useHash.js'
@@ -13,6 +13,7 @@ import Account from './pages/Account.jsx'
 import ForgotPassword from './pages/ForgotPassword.jsx'
 import Login from './pages/Login.jsx'
 import MyOrders from './pages/MyOrders.jsx'
+import NotFound from './pages/NotFound.jsx'
 import OrderLookup from './pages/OrderLookup.jsx'
 import Pay from './pages/Pay.jsx'
 import Products from './pages/Products.jsx'
@@ -22,7 +23,7 @@ import { productSlugFromHash, routeFromHash } from './routes.js'
 import usePagePop from './usePagePop.js'
 import useStorefrontTheme from './useStorefrontTheme.js'
 
-const pages = { home: Home, products: Products, cart: Cart, order: OrderLookup, 'my-orders': MyOrders, pay: Pay, login: Login, register: Register, account: Account, 'forgot-password': ForgotPassword, 'reset-password': ResetPassword, 'change-password': ChangePassword, 'change-email': ChangeEmail }
+const pages = { home: Home, products: Products, cart: Cart, order: OrderLookup, 'my-orders': MyOrders, pay: Pay, login: Login, register: Register, account: Account, 'forgot-password': ForgotPassword, 'reset-password': ResetPassword, 'change-password': ChangePassword, 'change-email': ChangeEmail, 'not-found': NotFound }
 
 // Nội dung một trang + cửa sổ chi tiết sản phẩm (mở được từ mọi trang có sản phẩm).
 // Mở bằng link riêng (#/products/<mã>) thì sản phẩm lấy từ đường dẫn; đóng lại thì bỏ mã khỏi đường dẫn.
@@ -69,8 +70,12 @@ export default function StoreApp() {
     loadStock({ force: route.key === 'cart' })
   }, [route.key])
 
-  useEffect(() => {
+  // useLayoutEffect: đặt tên tab trước, để cửa sổ chi tiết sản phẩm (useEffect) ghi đè bằng tên món khi mở bằng link.
+  useLayoutEffect(() => {
     document.title = `${route.label} | ${site.name || 'Ichiyo'}`
+  }, [route])
+
+  useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [route])
 

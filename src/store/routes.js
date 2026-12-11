@@ -17,10 +17,16 @@ export const routes = [
   { key: 'reset-password', href: '#/reset-password', label: 'Đặt lại mật khẩu', paths: ['reset-password'] },
 ]
 
-// "#/san-pham?x=1" -> trang "products". Đường dẫn lạ thì về trang chủ.
+// Trang "Không tìm thấy": không nằm trong routes để không hiện trên menu.
+export const notFoundRoute = { key: 'not-found', href: '#/', label: 'Không tìm thấy trang', paths: [] }
+
+// "#/san-pham?x=1" -> trang "products". "#/abc" lạ -> trang Không tìm thấy.
+// Phần # không bắt đầu bằng "#/" (link email của Supabase "#access_token=…", neo "#main-content") vẫn là trang chủ.
 export function routeFromHash(hash) {
   const path = hash.replace(/^#\/?/, '').split(/[/?]/)[0]
-  return routes.find((r) => r.paths.includes(path)) || routes[0]
+  const found = routes.find((r) => r.paths.includes(path))
+  if (found) return found
+  return hash.startsWith('#/') && path ? notFoundRoute : routes[0]
 }
 
 // Link riêng của sản phẩm: "#/products/<mã sản phẩm>" (mở sẵn cửa sổ chi tiết).

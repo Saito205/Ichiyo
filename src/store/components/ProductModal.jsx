@@ -10,6 +10,7 @@ import {
   unitPriceOf,
 } from '../../shared/price.js'
 import { paragraphs } from '../../shared/text.js'
+import { site } from '../../shared/content.js'
 import { safeUrl } from '../../shared/url.js'
 import useModalDialog from '../../shared/useModalDialog.js'
 import { useCart } from '../cart.js'
@@ -125,6 +126,15 @@ export default function ProductModal({ product, onClose }) {
     ? formatPrice(unitPriceOf(product, variantId)) || priceRangeLabel(product)
     : formatPrice(product.price)
   const link = safeUrl(product.link)
+
+  // Tên tab = tên sản phẩm khi đang xem; đóng cửa sổ thì trả lại tên trang cũ.
+  useEffect(() => {
+    const before = document.title
+    document.title = `${product.title} | ${site.name || 'Ichiyo'}`
+    return () => {
+      document.title = before
+    }
+  }, [product.title])
 
   return (
     <dialog
