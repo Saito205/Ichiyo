@@ -9,7 +9,7 @@ import {
 } from '../../shared/auth.js'
 import OtpVerify from '../components/OtpVerify.jsx'
 import PasswordInput from '../components/PasswordInput.jsx'
-import { goHome } from '../routes.js'
+import { goAfterAuth } from '../routes.js'
 import { AuthShell, SignedInNotice } from './authShared.jsx'
 
 // Đăng nhập bằng email + mật khẩu. Tài khoản đăng ký dở (chưa nhập mã) thì gửi mã mới và cho nhập luôn.
@@ -30,7 +30,7 @@ export default function Login() {
           email={identifier.trim().toLowerCase()}
           verify={(code) => verifySignupCode(identifier, code)}
           resend={() => resendSignupCode(identifier)}
-          onVerified={goHome}
+          onVerified={goAfterAuth}
           onBack={() => setConfirming(false)}
         />
       </AuthShell>
@@ -44,7 +44,7 @@ export default function Login() {
     setError('')
     try {
       await signIn(identifier, password)
-      goHome()
+      goAfterAuth()
     } catch (err) {
       if (err.unconfirmed) {
         // Gửi mã mới; bị giới hạn (vừa gửi chưa đủ 60s) thì vẫn cho nhập mã đã nhận trước đó.
@@ -59,8 +59,8 @@ export default function Login() {
     <AuthShell
       title="Đăng nhập"
       intro={
-        /[?&]reason=cart/.test(window.location.hash)
-          ? 'Đăng nhập để thêm vào giỏ hàng.'
+        /[?&]next=cart/.test(window.location.hash)
+          ? 'Đăng nhập để điền sẵn địa chỉ và lưu đơn vào tài khoản. Giỏ hàng của bạn vẫn được giữ nguyên.'
           : 'Đăng nhập để lưu đơn hàng và địa chỉ nhận hàng của bạn.'
       }
       footer={

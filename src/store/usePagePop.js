@@ -3,7 +3,7 @@ import { useLayoutEffect } from 'react'
 // Các khối trên trang "nảy" lên lần lượt khi chuyển trang (thẻ sản phẩm, tiêu đề, bộ lọc, thẻ các bước…).
 // Chỉ chạy lúc vào trang; sản phẩm hiện thêm sau đó (đổi bộ lọc, sang trang 2) không nảy lại.
 const TARGETS = [
-  '.page-heading', '.hero-copy > *', '.hero-art', '.home-products', '.step-card', '.about-card',
+  '.page-heading', '.hero-copy > *', '.hero-art', '.home-products', '.shelf-card', '.step-card', '.about-card',
   '.catalog-filters', '.results-heading', '.product-grid > .card', '.pagination',
   '.cart-item', '.cart-total', '.order-form', '.lookup-form', '.lookup-result', '.my-order',
   '.account-card', '.empty', '.auth-hero', '.auth-body > *',

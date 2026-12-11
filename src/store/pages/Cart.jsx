@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { products } from '../../shared/content.js'
-import { accountsEnabled, useAuth } from '../../shared/auth.js'
 import { ordersEnabled } from '../../shared/orders.js'
 import { cartShipping, findVariant, formatPrice, isSoldOut, stockOf, unitPriceOf } from '../../shared/price.js'
 import { loadStock } from '../../shared/stock.js'
@@ -108,7 +107,6 @@ function UndoToast({ undo, onUndo, onClose }) {
 
 export default function Cart({ onOpen }) {
   const { items: cartItems, count, increment, decrement, setQuantity, remove, clear } = useCart()
-  const { status } = useAuth()
   const [placed, setPlaced] = useState(null) // đơn vừa đặt thành công
   const [undo, setUndo] = useState(null) // { text, snapshot }: lần xóa gần nhất, để khách bấm Hoàn tác
   const closeUndo = useCallback(() => setUndo(null), [])
@@ -151,23 +149,6 @@ export default function Cart({ onOpen }) {
 
       {placed ? (
         <OrderPlaced code={placed.code} total={placed.total} shipping={placed.shipping} payment={placed.payment} />
-      ) : accountsEnabled && status !== 'user' ? (
-        <div className="empty">
-          <h2>{status === 'loading' ? 'Đang tải giỏ hàng…' : 'Đăng nhập để xem giỏ hàng'}</h2>
-          {status !== 'loading' && (
-            <>
-              <p>Mỗi tài khoản có giỏ hàng riêng.</p>
-              <div className="empty-actions">
-                <a href="#/login" className="btn">
-                  Đăng nhập
-                </a>
-                <a href="#/register" className="btn btn-outline">
-                  Đăng ký
-                </a>
-              </div>
-            </>
-          )}
-        </div>
       ) : items.length === 0 ? (
         <div className="empty">
           <h2>Giỏ hàng đang trống</h2>

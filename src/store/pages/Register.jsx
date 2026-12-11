@@ -16,7 +16,7 @@ import {
 import Icon from '../components/Icon.jsx'
 import OtpVerify from '../components/OtpVerify.jsx'
 import PasswordInput from '../components/PasswordInput.jsx'
-import { goHome } from '../routes.js'
+import { goAfterAuth } from '../routes.js'
 import { AuthShell, SignedInNotice } from './authShared.jsx'
 
 // Đăng ký 3 bước: 1) email + mật khẩu  2) nhập mã OTP 6 số gửi về email  3) họ tên + SĐT (tạo hồ sơ).
@@ -104,7 +104,7 @@ export default function Register() {
         return
       }
       await updateProfile(info)
-      goHome()
+      goAfterAuth()
     })
   }
 

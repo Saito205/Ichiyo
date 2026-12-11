@@ -8,8 +8,14 @@ import ProductCard from '../components/ProductCard.jsx'
 
 const noFilters = { query: '', categoryId: '', sort: 'newest' }
 
+// Bấm danh mục ở trang chủ: "#/products?cat=<mã danh mục>" mở sẵn bộ lọc danh mục đó.
+function filtersFromHash() {
+  const cat = new URLSearchParams(window.location.hash.split('?')[1] || '').get('cat') || ''
+  return categories.some((c) => c.id === cat) ? { ...noFilters, categoryId: cat } : noFilters
+}
+
 export default function Products({ onOpen }) {
-  const [filters, setFilters] = useState(noFilters)
+  const [filters, setFilters] = useState(filtersFromHash)
   const [page, setPage] = useState(1)
   const results = useRef(null)
   const { query, categoryId, sort } = filters

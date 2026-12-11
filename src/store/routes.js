@@ -47,3 +47,9 @@ export function payCodeFromHash(hash) {
 export function goHome() {
   window.location.replace(`${window.location.pathname}#/`)
 }
+
+// Sau đăng nhập / đăng ký: link có "?next=cart" (bấm từ giỏ hàng) thì quay lại giỏ để đặt tiếp, còn lại về trang chủ.
+export function goAfterAuth() {
+  const next = /[?&]next=cart\b/.test(window.location.hash) ? '#/cart' : '#/'
+  window.location.replace(`${window.location.pathname}${next}`)
+}

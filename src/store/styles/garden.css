@@ -842,3 +842,42 @@
   .not-found h1 { font-size: 1.4rem; }
 }
 @media (prefers-reduced-motion: reduce) { .not-found-logo { animation: none; } }
+
+/* =====================================================================
+   Trang chủ: Danh mục (ảnh bìa + tên + số món, bấm vào là lọc sẵn ở trang Sản phẩm)
+   ===================================================================== */
+.home-shelves { padding-top: 10px; padding-bottom: 34px; }
+.shelf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+.shelf-card {
+  --tint: #fffde0;
+  position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden;
+  color: inherit; text-decoration: none; background: var(--tint); border: 3px solid #fff; border-radius: 28px;
+  box-shadow: var(--g-shadow); transition: transform .18s ease, box-shadow .18s ease;
+}
+.shelf-grid li:nth-child(4n + 2) .shelf-card { --tint: #e6f7f6; }
+.shelf-grid li:nth-child(4n + 3) .shelf-card { --tint: #fbeefb; }
+.shelf-grid li:nth-child(4n + 4) .shelf-card { --tint: #eefce7; }
+.shelf-media { display: block; aspect-ratio: 4 / 3; margin: 8px 8px 0; overflow: hidden; border-radius: 21px; background: #fff; }
+.shelf-media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.shelf-body { display: grid; gap: 2px; padding: 12px 56px 16px 18px; }
+.shelf-name { font-family: 'Baloo 2', var(--font-heading, inherit); font-size: 1.25rem; font-weight: 800; line-height: 1.2; color: var(--forest, #576771); }
+.shelf-count { font-family: var(--font-en, inherit); font-size: .9rem; font-weight: 700; color: #e5517f; }
+.shelf-go {
+  position: absolute; right: 14px; bottom: 16px; display: grid; place-items: center; width: 36px; height: 36px;
+  border-radius: 50%; color: #fff; background: #e5517f; box-shadow: 0 3px 0 #c93a69; transition: transform .18s ease;
+}
+.shelf-card:hover, .shelf-card:focus-visible { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(229, 81, 127, .18); }
+.shelf-card:hover .shelf-media img { transform: scale(1.05); }
+.shelf-card:hover .shelf-go { transform: translateX(3px); }
+@media (max-width: 700px) {
+  .shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .shelf-card { border-radius: 22px; }
+  .shelf-media { margin: 6px 6px 0; border-radius: 16px; }
+  .shelf-body { padding: 10px 12px 14px; }
+  .shelf-name { font-size: 1.02rem; }
+  .shelf-count { font-size: .8rem; }
+  .shelf-go { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shelf-card, .shelf-media img, .shelf-go { transition: none; }
+}

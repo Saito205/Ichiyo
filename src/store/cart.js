@@ -4,13 +4,15 @@ import { currentSlug, findProduct } from '../shared/content.js'
 import { hasVariants, stockOf } from '../shared/price.js'
 
 // Giỏ hàng lưu danh sách { slug, variantId, quantity } trong localStorage, MỖI TÀI KHOẢN MỘT GIỎ RIÊNG
-// (khóa "ichiyo-cart:<id tài khoản>"). Chưa đăng nhập thì giỏ trống và không thêm được.
+// (khóa "ichiyo-cart:<id tài khoản>"). Chưa đăng nhập vẫn mua được: dùng giỏ khách "ichiyo-cart:guest";
+// đăng nhập xong thì gộp giỏ khách vào giỏ tài khoản rồi xóa giỏ khách (đăng xuất không lộ giỏ của tài khoản).
 // Cùng một sản phẩm nhưng khác phân loại sẽ là các dòng riêng.
 // Tự động tương thích ngược với dữ liệu cũ (mảng slug, hoặc { slug, quantity }).
 const LEGACY_KEY = 'ichiyo-cart'
+const GUEST_KEY = `${LEGACY_KEY}:guest`
 const keyFor = (auth) => {
   if (!accountsEnabled) return LEGACY_KEY // web chưa nối Supabase: giữ giỏ chung như trước
-  return auth.status === 'user' ? `${LEGACY_KEY}:${auth.user.id}` : ''
+  return auth.status === 'user' ? `${LEGACY_KEY}:${auth.user.id}` : GUEST_KEY
 }
 let KEY = keyFor(getAuthState())
 
@@ -41,20 +43,33 @@ function normalize(raw) {
   return Array.from(map.values())
 }
 
-function read() {
-  if (!KEY) return []
+function readKey(key) {
   try {
-    return normalize(JSON.parse(window.localStorage.getItem(KEY)))
+    return normalize(JSON.parse(window.localStorage.getItem(key)))
   } catch {
     return []
   }
+}
+const read = () => readKey(KEY)
+
+// Cộng giỏ khách vào giỏ tài khoản (cùng món cùng phân loại thì cộng số lượng, không vượt quá tồn kho).
+function mergeInto(base, extra) {
+  const out = base.map((i) => ({ ...i }))
+  for (const e of extra) {
+    const hit = out.find((i) => same(i, e.slug, e.variantId))
+    const want = (hit?.quantity || 0) + e.quantity
+    const stock = stockOf(findProduct(e.slug), e.variantId)
+    const qty = stock === null ? want : Math.min(want, Math.max(stock, hit?.quantity || 0))
+    if (hit) hit.quantity = qty
+    else if (qty > 0) out.push({ ...e, quantity: qty })
+  }
+  return out
 }
 
 let items = read()
 const notify = () => listeners.forEach((listener) => listener())
 
 function write(next) {
-  if (!KEY) return
   items = next
   try {
     window.localStorage.setItem(KEY, JSON.stringify(next))
@@ -68,14 +83,24 @@ function write(next) {
 subscribeAuth(() => {
   const next = keyFor(getAuthState())
   if (next === KEY) return
+  const fromGuest = KEY === GUEST_KEY
   KEY = next
   items = read()
+  if (fromGuest && KEY !== GUEST_KEY) {
+    const guestItems = readKey(GUEST_KEY)
+    try {
+      window.localStorage.removeItem(GUEST_KEY)
+    } catch {
+      // bỏ qua
+    }
+    if (guestItems.length) return write(mergeInto(items, guestItems))
+  }
   notify()
 })
 
 // Đồng bộ khi mở nhiều tab cùng lúc.
 window.addEventListener('storage', (e) => {
-  if (KEY && e.key === KEY) {
+  if (e.key === KEY) {
     items = read()
     notify()
   }
@@ -88,16 +113,8 @@ const subscribe = (listener) => {
 const getSnapshot = () => items
 const quantityOf = (slug, variantId) => items.find((i) => same(i, slug, variantId))?.quantity || 0
 
-// Chưa đăng nhập: chuyển sang trang đăng nhập (đăng nhập xong về trang chủ).
-export function requireLogin() {
-  if (KEY) return true
-  window.location.hash = '#/login?reason=cart'
-  return false
-}
-
 // Mọi thay đổi giỏ đều đi qua hàm này: số lượng <= 0 nghĩa là xóa dòng.
 export function setCartQuantity(slug, qty, variantId = '') {
-  if (!requireLogin()) return
   let amount = Math.floor(Number(qty) || 0)
   // Không cho bỏ vào giỏ nhiều hơn số tiệm còn.
   const stock = stockOf(findProduct(slug), variantId)
@@ -130,7 +147,7 @@ export const clearCart = () => {
 // Ảnh chụp giỏ hiện tại (để "Hoàn tác" sau khi xóa) và hàm đưa giỏ về đúng ảnh chụp đó, giữ nguyên thứ tự.
 export const cartSnapshot = () => items
 export const restoreCart = (snapshot) => {
-  if (KEY && Array.isArray(snapshot)) write(snapshot)
+  if (Array.isArray(snapshot)) write(snapshot)
 }
 
 // Dòng giỏ hợp lệ khi sản phẩm còn tồn tại và phân loại khớp với dữ liệu hiện tại.

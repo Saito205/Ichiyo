@@ -111,7 +111,7 @@ export default function OrderForm({ items, totalPrice, shipping, onPlaced }) {
             <p className="order-account-hint">
               <Icon name="user" size={16} />
               <span>
-                <a href="#/login">Đăng nhập</a> hoặc <a href="#/register">đăng ký</a> để điền sẵn
+                <a href="#/login?next=cart">Đăng nhập</a> hoặc <a href="#/register?next=cart">đăng ký</a> để điền sẵn
                 địa chỉ và lưu đơn vào tài khoản.
               </span>
             </p>
