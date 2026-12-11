@@ -13,7 +13,6 @@ const groups = [...new Set(themeFields.map((f) => f.group))]
 const previewRoutes = [
   ['', 'Trang chủ'],
   ['products', 'Sản phẩm'],
-  ['guide', 'Hướng dẫn'],
   ['cart', 'Giỏ hàng'],
 ]
 

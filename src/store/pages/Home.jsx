@@ -34,9 +34,6 @@ export default function Home({ onOpen }) {
               <a href="#/products" className="btn">
                 Xem sản phẩm <Icon name="arrow" size={18} />
               </a>
-              <a href="#/guide" className="g-pill-link">
-                Cách mua hàng
-              </a>
             </div>
           </div>
           <div className="hero-art">
@@ -61,11 +58,7 @@ export default function Home({ onOpen }) {
         <ProductCarousel products={picks} onOpen={onOpen} />
 
         <section className="wrap home-steps" aria-labelledby="home-steps-title">
-          <SectionHead num="02" id="home-steps-title" title="Mua ở tiệm thế nào?" en="HOW TO SHOP">
-            <a className="g-pill-link" href="#/guide">
-              Xem hướng dẫn <Icon name="arrow" size={16} />
-            </a>
-          </SectionHead>
+          <SectionHead num="02" id="home-steps-title" title="Mua ở tiệm thế nào?" en="HOW TO SHOP" />
           <ol className="step-cards">
             {steps.map((s) => (
               <li key={s.num} className="step-card">

@@ -96,11 +96,10 @@ function useCartShake(selector = '.nav-icon') {
 // ---------- Thanh điều hướng dưới cùng (điện thoại) ----------
 // Vạch mỏng phía trên chạy tới mục đang mở. Màn hình lớn dùng thanh trên cùng.
 function BottomNav({ page }) {
-  // Giỏ hàng ở góc trên bên phải, tài khoản ở góc trên bên trái (xem Header) nên thanh dưới chỉ còn 3 mục (đơn hàng nằm trong ngăn kéo tài khoản).
+  // Giỏ hàng ở góc trên bên phải, tài khoản ở góc trên bên trái (xem Header) nên thanh dưới chỉ còn 2 mục (đơn hàng nằm trong ngăn kéo tài khoản).
   const items = [
     { key: 'home', href: '#/', label: 'Trang chủ', icon: 'home', on: page === 'home' },
     { key: 'products', href: '#/products', label: 'Sản phẩm', icon: 'products', on: page === 'products' },
-    { key: 'guide', href: '#/guide', label: 'Hướng dẫn', icon: 'guide', on: page === 'guide' },
   ]
   const active = items.findIndex((i) => i.on)
   return (

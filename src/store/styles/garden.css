@@ -77,7 +77,7 @@
 
 /* ---------- Khối nội dung: thẻ trắng bo tròn, bóng hồng, không viền cứng ---------- */
 .auth-card, .account-card, .order-form, .lookup-result, .lookup-other, .my-order, .cart-item, .cart-footer,
-.send-order, .catalog-filters, .pay-modal, .qrpay, .order-placed, .guide-note, .about-card, .step-card {
+.send-order, .catalog-filters, .pay-modal, .qrpay, .order-placed, .about-card, .step-card {
   border: 2px solid #fff !important; border-radius: var(--g-radius) !important;
   background: var(--white); box-shadow: var(--g-shadow);
 }
@@ -174,7 +174,7 @@
 /* ---------- Tiêu đề mục: số to | hoa + tiêu đề + chữ Anh giãn ---------- */
 .g-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px 24px; margin: 0 0 26px; }
 .g-head-main { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: 14px; min-width: 0; }
-.g-num, .step-num, .step-number {
+.g-num, .step-num {
   font-family: var(--font-display); font-weight: 800; letter-spacing: -.04em;
   background: linear-gradient(180deg, var(--petal) 15%, rgba(var(--petal-rgb), .2) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -304,21 +304,6 @@
 .variant-chip { border-width: 2px; border-radius: 18px; background: #fff; }
 .modal-close { background: #fff; box-shadow: var(--g-shadow); }
 
-/* ---------- Hướng dẫn: thẻ có số hồng to ---------- */
-.guide-steps { gap: 16px; max-width: 860px; }
-.guide-step {
-  gap: 22px; align-items: center; padding: 22px 26px; border-radius: var(--g-radius);
-  background: var(--white); border: 2px solid #fff; box-shadow: var(--g-shadow);
-}
-.guide-step:not(:last-child)::before { display: none; }
-.step-number {
-  width: auto; height: auto; min-width: 70px; border: 0; border-radius: 0; background-color: transparent;
-  font-size: 3.4rem; line-height: 1;
-}
-.guide-step h2 { margin: 0 0 6px; font-size: 1.35rem; }
-.guide-note { max-width: 860px; padding: 22px 26px; background: var(--sun-soft) !important; }
-.guide-note svg { color: var(--green); }
-
 /* ---------- Giỏ hàng & đơn hàng ---------- */
 .cart-thumb { border-radius: 18px; }
 .cart-total .cart-grand dd { font-family: var(--font-display); color: var(--green); }
@@ -367,9 +352,6 @@
   .card { border-radius: 22px; }
   .card-media { margin: 6px 6px 0; border-radius: 16px; }
   .card-body { padding: 10px 12px 14px; }
-  .guide-step { gap: 14px; padding: 16px 18px; align-items: flex-start; }
-  .step-number { min-width: 48px; font-size: 2.6rem; }
-  .guide-step h2 { font-size: 1.15rem; }
   .modal { border-radius: 28px 28px 0 0; border-bottom: 0; }
   .site-footer { margin-top: 28px; padding: 36px 0 22px; border-radius: 50% 50% 0 0 / 28px 28px 0 0; }
   .footer-brand { align-items: flex-start; margin-bottom: 10px; }
@@ -537,9 +519,9 @@
 @keyframes menu-up { from { opacity: 0; transform: translateY(8px) scale(.94); } }
 
 /* Font tiêu đề tiếng Anh theo bảng font mẫu */
-.auth-hi, .g-num, .step-num, .step-number, .footer-brand strong { font-family: var(--font-en); }
+.auth-hi, .g-num, .step-num, .footer-brand strong { font-family: var(--font-en); }
 .auth-hi { font-weight: 800; letter-spacing: 0; }
-.g-num, .step-num, .step-number { letter-spacing: -.02em; }
+.g-num, .step-num { letter-spacing: -.02em; }
 
 /* =====================================================================
    Thẻ sản phẩm kiểu "vườn nắng": khung trắng bo tròn, ảnh nằm trên nền pastel
@@ -736,30 +718,6 @@
 .storefront .drawer-list .drawer-logout:hover { background: #fff0f1; }
 .drawer-who { padding-bottom: 18px; border-bottom: 2px dashed var(--petal-soft); margin: 0 14px 10px; padding-inline: 12px; }
 .drawer-avatar .cute-icon { width: 44px; height: 44px; }
-
-/* =====================================================================
-   Hướng dẫn mua hàng (máy tính): các bước xếp ngang thành hàng thẻ trải hết chiều rộng
-   ===================================================================== */
-@media (min-width: 901px) {
-  .guide-steps {
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 22px; max-width: none; counter-reset: none;
-  }
-  .guide-step {
-    flex-direction: column; align-items: flex-start; gap: 14px; padding: 26px 24px 28px;
-    position: relative; background: var(--tint, var(--sun-soft)) !important;
-  }
-  .guide-step:nth-child(4n + 1) { --tint: #fffde0; }
-  .guide-step:nth-child(4n + 2) { --tint: #e6f7f6; }
-  .guide-step:nth-child(4n + 3) { --tint: #fbeefb; }
-  .guide-step:nth-child(4n + 4) { --tint: #eefce7; }
-  .guide-step .step-number { font-size: 3.6rem; line-height: .9; min-width: 0; }
-  /* Mũi tên nối sang bước kế tiếp */
-  .guide-step:not(:last-child)::after {
-    content: ''; position: absolute; top: 46px; right: -19px; z-index: 1; width: 16px; height: 16px;
-    border-top: 3px solid var(--petal); border-right: 3px solid var(--petal); border-radius: 2px; transform: rotate(45deg);
-  }
-  .guide-note { max-width: none; }
-}
 
 /* Chuyển trang: nền mờ vào thật nhanh, rồi từng khối nảy lên lần lượt (lớp pop-in do usePagePop gắn) */
 .page-enter { animation: page-enter .18s ease-out both; }

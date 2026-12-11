@@ -247,8 +247,6 @@ label:focus-within > .qt-file + * , .qt-btn:focus-within, .qt-add-img:focus-with
 .admin-form-error { background: var(--danger-soft, #fff2f0); padding: 14px 20px; border-radius: 12px; margin-top: 16px; }
 .admin-inline-actions { display: flex; gap: 8px; }
 .admin-note-field { margin-top: 28px; }
-.admin-guide-preview { padding: 30px; }
-.admin-guide-preview .guide-steps { grid-template-columns: 1fr; }
 
 /* ---------- Phân loại sản phẩm trong trình sửa ---------- */
 .admin-product-variants { padding: 18px; margin-bottom: 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--mist); }
@@ -318,7 +316,7 @@ label:focus-within > .qt-file + * , .qt-btn:focus-within, .qt-add-img:focus-with
   .admin-category-menu { flex-direction: row; overflow-x: auto; padding-bottom: 8px; }
   .admin-category-menu > button { min-width: 180px; flex: none; }
   .admin-section-heading { align-items: flex-start; flex-direction: column; gap: 16px; }
-  .admin-category-editor, .admin-guide-preview { padding: 20px; }
+  .admin-category-editor { padding: 20px; }
   .variant-row { grid-template-columns: minmax(0, 1fr) auto; }
   .variant-row .qt-field:nth-child(2), .variant-row .qt-field:nth-child(3), .variant-row .qt-field:nth-child(4) { grid-column: 1; }
   .variant-row .variant-remove { grid-column: 2; grid-row: 1 / span 4; align-self: center; margin-bottom: 0; }

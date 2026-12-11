@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { normalizeCatalog, planCatalogUpdate } from '../shared/catalog.js'
-import { normalizeGuide } from '../shared/guide.js'
 import { uniqueId } from '../shared/text.js'
 import { REPO } from './api/config.js'
 import * as gh from './api/github.js'
@@ -64,13 +63,12 @@ function stockChanges(before, after) {
 
 // Tải toàn bộ nội dung đang có trên GitHub (bản mới nhất, kể cả khi web chưa build xong).
 export async function loadData() {
-  const [repo, me, rawList, site, rawCatalog, rawGuide, stockMap] = await Promise.all([
+  const [repo, me, rawList, site, rawCatalog, stockMap] = await Promise.all([
     gh.getRepo(),
     gh.getUser(),
     gh.loadProducts(),
     gh.loadSite(),
     gh.loadCatalog(),
-    gh.loadGuide(),
     loadStockMap(),
   ])
   const list = rawList.map((p) => ({ ...p, data: withStock(p.slug, p.data, stockMap) }))
@@ -80,7 +78,6 @@ export async function loadData() {
     products: sortProducts(list),
     site,
     catalog: normalizeCatalog(rawCatalog, list),
-    guide: normalizeGuide(rawGuide),
   }
 }
 
@@ -170,10 +167,6 @@ export function useAdminActions(data, setData, onSaved) {
     }))
   })
 
-  const saveGuide = write('Đã lưu hướng dẫn.', async (guide) => {
-    await commit('Cập nhật hướng dẫn mua hàng', [gh.jsonFile('content/guide.json', guide)])
-    setData((prev) => ({ ...prev, guide }))
-  })
 
-  return { saving, saveProduct, deleteProduct, saveSite, saveCatalog, saveGuide }
+  return { saving, saveProduct, deleteProduct, saveSite, saveCatalog }
 }

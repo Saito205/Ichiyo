@@ -54,7 +54,6 @@ async function readJson(path, fallback) {
 
 export const loadSite = () => readJson('content/site.json', {})
 export const loadCatalog = () => readJson('content/catalog.json', null)
-export const loadGuide = () => readJson('content/guide.json', null)
 
 export async function loadProducts() {
   let items

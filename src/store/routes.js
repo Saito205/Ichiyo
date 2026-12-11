@@ -4,7 +4,6 @@
 export const routes = [
   { key: 'home', href: '#/', label: 'Trang chủ', paths: [] },
   { key: 'products', href: '#/products', label: 'Sản phẩm', paths: ['products', 'san-pham'] },
-  { key: 'guide', href: '#/guide', label: 'Hướng dẫn', paths: ['guide', 'huong-dan'] },
   { key: 'cart', href: '#/cart', label: 'Giỏ hàng', paths: ['cart', 'gio-hang'] },
   { key: 'order', href: '#/order', label: 'Tra cứu đơn', paths: ['order', 'tra-cuu-don'] },
   { key: 'pay', href: '#/pay', label: 'Thanh toán', paths: ['pay', 'thanh-toan'] },

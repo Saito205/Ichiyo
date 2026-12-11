@@ -38,7 +38,7 @@ a { color: var(--green); }
 .storefront > main { flex: 1; }
 .wrap { width: calc(100% - clamp(32px, 5vw, 96px)); margin-inline: auto; }
 
-.products-page, .guide-page, .cart-page { padding-top: 42px; padding-bottom: 70px; }
+.products-page, .cart-page { padding-top: 42px; padding-bottom: 70px; }
 .page-heading { margin-bottom: 32px; }
 .page-heading h1 { font-size: clamp(1.9rem, 3.5vw, 3rem); color: var(--forest); letter-spacing: -.025em; line-height: 1.2; }
 .page-intro { margin-top: 14px; color: var(--muted); max-width: 76ch; white-space: pre-line; }
@@ -101,7 +101,7 @@ a { color: var(--green); }
 .qty-value { min-width: 36px; padding: 0 8px; font-size: 0.95rem; font-weight: 700; text-align: center; color: var(--forest); }
 
 @media (max-width: 700px) {
-  .products-page, .guide-page, .cart-page { padding-top: 28px; }
+  .products-page, .cart-page { padding-top: 28px; }
   .qty-stepper { height: 36px; }
   .qty-btn { width: 28px; height: 28px; }
   .qty-value { min-width: 30px; font-size: 0.88rem; }

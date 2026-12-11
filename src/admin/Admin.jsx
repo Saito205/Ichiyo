@@ -8,7 +8,6 @@ import * as gh from './api/github.js'
 import './styles/index.css'
 import CategoriesTab from './tabs/CategoriesTab.jsx'
 import CustomersTab from './tabs/CustomersTab.jsx'
-import GuideTab from './tabs/GuideTab.jsx'
 import OrdersTab from './tabs/OrdersTab.jsx'
 import OverviewTab from './tabs/OverviewTab.jsx'
 import ProductsTab from './tabs/ProductsTab.jsx'
@@ -22,7 +21,6 @@ const tabs = [
   { id: 'customers', label: 'Khách hàng', icon: 'users', heading: ['Khách hàng', 'Tài khoản khách: xem chi tiết, khóa, xóa, đổi email / mật khẩu, sửa thông tin giao hàng.'] },
   { id: 'products', label: 'Sản phẩm', icon: 'box', heading: ['Sản phẩm', 'Thêm, chỉnh sửa và quản lý toàn bộ sản phẩm.'] },
   { id: 'categories', label: 'Danh mục', icon: 'tag' },
-  { id: 'guide', label: 'Hướng dẫn', icon: 'book' },
   { id: 'settings', label: 'Cài đặt', icon: 'sliders', heading: ['Cài đặt', 'Thông tin chung và liên hệ hiển thị trên website.'] },
 ]
 
@@ -156,8 +154,6 @@ export default function Admin() {
         )
       case 'categories':
         return <CategoriesTab key={revision} {...common} catalog={data.catalog} products={data.products} onSave={actions.saveCatalog} />
-      case 'guide':
-        return <GuideTab key={revision} {...common} guide={data.guide} onSave={actions.saveGuide} />
       default:
         return (
           <SettingsTab key={revision} {...common} site={data.site} onSave={actions.saveSite} onError={(m) => notify(m, 'error')} />
