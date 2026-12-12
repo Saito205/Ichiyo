@@ -7,6 +7,7 @@ import { Flower, SectionHead, Sparkle } from '../components/Garden.jsx'
 import Icon from '../components/Icon.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import ProductImage from '../components/ProductImage.jsx'
+import VariantDialog from '../components/VariantDialog.jsx'
 import { productHref } from '../routes.js'
 
 const HOME_COUNT = 5
@@ -60,12 +61,14 @@ function Picks({ num }) {
 // Món đó hết hàng hoặc bị gỡ thì tự lấy món mới nhất còn hàng.
 function Spotlight() {
   const { add } = useCart()
+  const [picking, setPicking] = useState(false)
   const chosen = findProduct(site.spotlight?.slug || '')
   const product = chosen?.cover && !isFullySoldOut(chosen) ? chosen : newest().find((p) => p.cover)
   if (!product) return null
   const title = (product === chosen && site.spotlight?.title) || product.title
   const price = priceRangeLabel(product)
   const photos = [product.cover, ...(product.gallery ?? [])].filter(Boolean).slice(0, 2)
+  const choose = product.variants.length > 1 // nhiều phân loại: hỏi khách muốn loại nào
   const variantId = hasVariants(product) ? product.variants.find((v) => !v.soldOut)?.id : ''
   return (
     <section className="spotlight" aria-labelledby="spotlight-title">
@@ -74,7 +77,7 @@ function Spotlight() {
         <h2 id="spotlight-title">{title}</h2>
         {title !== product.title && <p>{product.title}</p>}
         <div className="hero-actions">
-          <button type="button" className="btn" onClick={() => add(product.slug, 1, variantId)}>
+          <button type="button" className="btn" onClick={() => (choose ? setPicking(true) : add(product.slug, 1, variantId))}>
             Thêm vào giỏ{price && ` · ${price}`}
           </button>
           <a href={productHref(product.slug)} className="text-link">
@@ -82,6 +85,7 @@ function Spotlight() {
           </a>
         </div>
       </div>
+      {picking && <VariantDialog product={product} onClose={() => setPicking(false)} />}
       <a className="spotlight-photos" href={productHref(product.slug)} tabIndex={-1} aria-hidden="true">
         {photos.map((src) => (
           <ProductImage key={src} src={src} loading="lazy" sizes="(max-width: 700px) 40vw, 300px" />

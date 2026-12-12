@@ -570,3 +570,44 @@ label:focus-within > .qt-file + * , .qt-btn:focus-within, .qt-add-img:focus-with
 .qt-btn.qt-btn-danger-solid:hover:not(:disabled) { background: var(--danger, #b42318); filter: brightness(.92); }
 .qt-order-cancelled { padding: 10px 14px; border-radius: 12px; background: #eeeeee; color: #555; font-size: .9rem; font-weight: 600; }
 .qt-tag.low-stock { background: #fff4e5; color: #b54708; }
+
+/* ---------- Tổng quan: bán hàng ---------- */
+.sale { margin-bottom: 16px; }
+.sale-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.sale-head h2, .sale-next { color: var(--forest); font-size: 1.3rem; }
+.sale-next { margin-top: 32px; }
+.sale-stat .ov-stat-value { font-size: clamp(1.35rem, 2vw, 1.75rem); letter-spacing: -.01em; white-space: nowrap; }
+.sale-state { display: grid; justify-items: center; gap: 14px; margin-bottom: 16px; color: var(--muted); text-align: center; }
+.sale-readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-height: 1.7em; margin-bottom: 10px; color: var(--muted); font-size: .88rem; }
+.sale-readout strong { color: var(--forest); font-size: 1.05rem; }
+.sale-chart { position: relative; height: 220px; padding-left: 46px; }
+.sale-grid { position: absolute; inset: 0 0 24px; display: flex; flex-direction: column; justify-content: space-between; }
+.sale-grid span { position: relative; height: 0; color: var(--muted); font-size: .72rem; line-height: 0; }
+.sale-grid span::after { content: ''; position: absolute; top: 0; left: 46px; right: 0; border-top: 1px solid var(--line); }
+.sale-bars { position: relative; display: flex; height: 100%; }
+.sale-col { display: flex; flex: 1; flex-direction: column; min-width: 0; padding-inline: 1px; }
+.sale-track { display: flex; flex: 1; align-items: flex-end; justify-content: center; min-height: 0; border-radius: 4px 4px 0 0; }
+.sale-col.on .sale-track { background: rgba(var(--primary-rgb, 21, 128, 79), .08); }
+.sale-bar { display: block; width: 100%; max-width: 24px; min-height: 3px; border-radius: 4px 4px 0 0; background: var(--green); }
+.sale-label { display: flex; justify-content: center; height: 24px; padding-top: 6px; color: var(--muted); font-size: .72rem; line-height: 1.4; white-space: nowrap; overflow: visible; }
+.sale-table { margin-top: 14px; font-size: .88rem; }
+.sale-table summary { width: fit-content; padding: 6px 0; color: var(--green); font-weight: 700; cursor: pointer; }
+.sale-table table { width: 100%; border-collapse: collapse; }
+.sale-table th, .sale-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
+.sale-table th:first-child, .sale-table td:first-child { text-align: left; }
+.sale-table th { color: var(--muted); font-size: .78rem; }
+.sale-limit { margin-top: 10px; color: var(--muted); font-size: .82rem; }
+.sale-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sale-list li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: var(--mist); }
+.sale-list .qt-tag { flex: none; }
+.sale-name { display: grid; flex: 1; min-width: 0; }
+.sale-name strong { color: var(--forest); font-size: .92rem; line-height: 1.35; overflow-wrap: anywhere; }
+.sale-name small { color: var(--muted); font-size: .8rem; }
+.sale-rank { flex: none; width: 1.2em; color: var(--muted); font-weight: 800; text-align: center; }
+.sale-qty { flex: none; color: var(--forest); font-weight: 800; font-size: .9rem; }
+.sale-link { border: 0; background: none; cursor: pointer; white-space: nowrap; }
+.sale-more { margin-top: 12px; padding: 6px 0; }
+@media (max-width: 640px) {
+  .sale-stock .sale-list li { flex-wrap: wrap; gap: 6px 10px; }
+  .sale-stock .sale-name { flex-basis: 100%; }
+}

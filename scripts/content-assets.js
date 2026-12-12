@@ -89,7 +89,8 @@ const productShareImage = (root, outDir, cover, background) => {
 // Bảng giá + cân nặng công khai (generated/prices.json) để database tự tính lại tổng tiền khi khách đặt hàng
 // (supabase/price-check.sql): khách sửa giá trong trình duyệt cũng không đặt được đơn rẻ hơn giá thật.
 // "_shipping": quy tắc phí ship (supabase/shop-settings.sql đọc để tính lại phí ship).
-// { "<mã sản phẩm>": { p: giá, w: cân nặng kg (0 = chưa nhập), v: { "<mã phân loại>": { p, w } } } }
+// { "<mã sản phẩm>": { p: giá, w: cân nặng kg (0 = chưa nhập), t: tên, s: 1 nếu tiệm tick Hết hàng,
+//   v: { "<mã phân loại>": { p, w, t, s } } } } — t, s dùng cho thư báo có hàng lại (supabase/restock.sql).
 function makePrices(root, outDir) {
   const productsDir = path.join(root, 'content', 'products')
   const prices = { _shipping: normalizeShipping(readJson(path.join(root, 'content', 'site.json')).shipping) }
@@ -101,7 +102,9 @@ function makePrices(root, outDir) {
       prices[file.replace(/\.json$/, '')] = {
         p: parsePrice(p.price),
         w: parseWeight(p.weight),
-        v: Object.fromEntries(variants.map((v) => [v.id, { p: v.price, w: v.weight }])),
+        t: String(p.title || ''),
+        ...(p.soldOut && { s: 1 }),
+        v: Object.fromEntries(variants.map((v) => [v.id, { p: v.price, w: v.weight, t: v.label, ...(v.manualSoldOut && { s: 1 }) }])),
       }
     }
   }

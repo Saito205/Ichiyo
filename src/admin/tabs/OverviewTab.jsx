@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { categoryFor } from '../../shared/catalog.js'
 import AdminIcon from '../components/AdminIcon.jsx'
 import ProductRow from '../components/ProductRow.jsx'
+import SalesPanel from '../components/SalesPanel.jsx'
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
@@ -60,6 +61,8 @@ export default function OverviewTab({ products, categories, onGo }) {
 
   return (
     <>
+      <SalesPanel products={products} onGo={onGo} />
+
       <div className="ov-stats qt-stagger">
         {stats.map((s) => (
           <div className="qt-card ov-stat" key={s.label}>

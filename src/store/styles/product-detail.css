@@ -124,3 +124,13 @@
   .pd-page .qty-stepper { flex: none; height: 44px; }
   .pd-page .qty-btn { width: 36px; height: 36px; }
 }
+
+/* ---------- Báo khi có hàng lại ---------- */
+.restock { display: grid; gap: 12px; width: 100%; padding: 16px 18px 18px; border: 2px solid var(--petal-soft); border-radius: 24px; background: #fff; }
+.restock-title { color: var(--forest); font-weight: 800; }
+.restock form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.restock .order-field { flex: 1 1 220px; min-width: 0; }
+.restock .btn { flex: none; justify-content: center; min-height: 48px; }
+.restock-done { display: flex; align-items: flex-start; gap: 8px; color: #0e8f76; font-weight: 700; overflow-wrap: anywhere; }
+.restock-done svg { flex: none; margin-top: 2px; }
+@media (max-width: 480px) { .restock .btn { flex: 1 1 100%; } }

@@ -83,3 +83,30 @@
 /* Trang giỏ hàng: khung tổng tiền có lề trong như các khung khác */
 .storefront .cart-footer { padding: 18px 24px; }
 @media (max-width: 700px) { .storefront .cart-footer { padding: 14px; } }
+
+/* ---------- Bảng chọn phân loại (bấm nút giỏ trên thẻ sản phẩm) ---------- */
+.variant-modal { width: min(460px, calc(100% - 24px)); }
+.vm-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; max-height: calc(100dvh - 24px); padding: 22px; overflow-y: auto; text-align: left; }
+.vm-head { display: flex; align-items: flex-start; gap: 14px; }
+.vm-head > div { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.vm-head h2 { color: var(--forest); font-size: 1.15rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.storefront .variant-modal .vm-head .vm-price { color: var(--green); font-family: var(--font-en); font-size: 1.2rem; font-weight: 800; }
+.storefront .variant-modal .vm-head .vm-stock { color: var(--muted); font-size: .85rem; font-weight: 700; }
+.variant-modal .variant-chip:disabled { cursor: not-allowed; border-style: dashed; }
+.vm-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.vm-buy .btn { flex: 1 0 auto; justify-content: center; padding-inline: 12px; white-space: nowrap; }
+.vm-buy .btn:disabled { opacity: .55; cursor: not-allowed; }
+.variant-modal .qty-stepper { flex: none; height: 46px; padding: 4px; border: 0; background: #f7f2f4; }
+.variant-modal .qty-btn { width: 38px; height: 38px; background: #fff; color: var(--green); }
+.variant-modal .qty-input { width: 34px; }
+@media (max-width: 700px) {
+  .variant-modal { width: 100%; border-radius: 32px 32px 0 0; }
+  .vm-buy .btn { font-size: .95rem; }
+  .vm-body { max-height: 88dvh; padding: 22px 16px calc(18px + env(safe-area-inset-bottom)); }
+}
+
+/* ---------- Mua lại đơn cũ ---------- */
+.reorder { display: grid; justify-items: start; gap: 12px; }
+.reorder-note { display: grid; gap: 6px; width: 100%; padding: 12px 16px; border-radius: 16px; background: #fdecdc; color: #7a3d0c; font-size: .9rem; font-weight: 600; }
+.reorder-note ul { margin: 0; padding-left: 18px; }
+.reorder-note .text-link { color: #7a3d0c; }

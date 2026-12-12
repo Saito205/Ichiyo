@@ -21,6 +21,8 @@ import Lightbox from '../components/Lightbox.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import ProductImage from '../components/ProductImage.jsx'
 import QtyStepper, { MAX_QTY } from '../components/QtyStepper.jsx'
+import RestockForm from '../components/RestockForm.jsx'
+import VariantPicker from '../components/VariantPicker.jsx'
 import { productSlugFromHash, productVariantFromHash } from '../routes.js'
 
 // Ảnh sản phẩm: dải ảnh vuốt ngang. Máy tính có ảnh nhỏ bên trái, điện thoại có chấm tròn bên dưới.
@@ -97,35 +99,6 @@ function Gallery({ product }) {
         </div>
       )}
       {viewing && <Lightbox images={images} start={active} title={product.title} onClose={() => setViewing(false)} />}
-    </div>
-  )
-}
-
-function VariantPicker({ product, value, onChange, getQuantity }) {
-  return (
-    <div className="pd-variants">
-      <span className="pd-label" id="pd-variant-label">
-        Phân loại
-      </span>
-      <div className="variant-picker" role="radiogroup" aria-labelledby="pd-variant-label">
-        {product.variants.map((v) => {
-          const inCart = getQuantity(product.slug, v.id)
-          return (
-            <button
-              key={v.id}
-              type="button"
-              role="radio"
-              aria-checked={v.id === value}
-              className={`variant-chip ${v.id === value ? 'on' : ''} ${v.soldOut ? 'sold-out' : ''}`}
-              onClick={() => onChange(v.id)}
-            >
-              <span className="variant-chip-label">{v.label}</span>
-              <span className="variant-chip-price">{v.soldOut ? 'Hết hàng' : formatPrice(v.price)}</span>
-              {inCart > 0 && <span className="variant-chip-count">Trong giỏ ×{inCart}</span>}
-            </button>
-          )
-        })}
-      </div>
     </div>
   )
 }
@@ -280,10 +253,9 @@ function Detail({ product }) {
             />
           )}
           {soldOut && (
-            <p className="sold-out-note" role="status">
-              {withVariants && !product.soldOut ? 'Phân loại này đã hết hàng.' : 'Sản phẩm này đã hết hàng.'} Nhắn tiệm
-              để hỏi ngày có hàng lại.
-            </p>
+            <RestockForm key={variantId} slug={product.slug} variantId={variantId}>
+              {withVariants && !product.soldOut ? 'Phân loại này đã hết hàng.' : 'Sản phẩm này đã hết hàng.'}
+            </RestockForm>
           )}
           <div className="pd-buy">
             {stepper}

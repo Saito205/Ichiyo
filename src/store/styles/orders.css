@@ -80,6 +80,7 @@
 .lookup-items { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .lookup-items li { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
 .lookup-items small { color: var(--muted); }
+.lookup-items strong { flex: none; white-space: nowrap; }
 .lookup-total { text-align: right; color: var(--muted); }
 .lookup-total strong { color: var(--forest); font-size: 1.15rem; }
 

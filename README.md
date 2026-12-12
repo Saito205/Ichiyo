@@ -101,6 +101,8 @@ Mật khẩu do Supabase Auth băm bằng **bcrypt** (web không bao giờ thấ
    Khách bấm "Tôi đã chuyển khoản" → email báo tiệm; tiệm xem app ngân hàng rồi bấm **Đã nhận tiền** → email báo khách.
 7. **Tiệm hủy đơn**: chạy `supabase/shop-cancel.sql` + deploy lại `order-email`. Nút **Hủy đơn** bắt buộc ghi lý do
    (khách thấy trong đơn + email). Xóa vĩnh viễn đơn nằm trong menu **⋯** của từng đơn (phải gõ XOA để xác nhận).
+8. **Báo khi có hàng lại**: deploy function `restock-email` (dán `supabase/functions/restock-email/index.ts`, tắt Verify JWT, dùng chung
+   secrets với `order-email`), rồi chạy `supabase/restock.sql`. Cứ 10 phút database xem món nào đã có hàng và gửi thư cho khách chờ.
 
 Workflow `.github/workflows/supabase-keepalive.yml` gọi Supabase mỗi 3 ngày để project miễn phí không bị tạm dừng.
 
@@ -148,6 +150,8 @@ supabase/qr-payment.sql      thanh toán VietQR: trạng thái Chờ thanh toán
 supabase/shop-cancel.sql     tiệm hủy đơn kèm lý do bắt buộc (sau qr-payment.sql)
 supabase/shop-settings.sql   kiểm tra giá + phí ship, email nhận đơn sửa trong trang quản trị (sau price-check.sql, order-emails.sql)
 supabase/social-links.sql    link Zalo / Facebook của khách ở trang Tài khoản (sau admin-customers.sql)
+supabase/restock.sql         khách để lại email chờ hàng, tự báo khi có hàng lại (sau stock.sql, price-check.sql, order-emails.sql)
+supabase/functions/restock-email/index.ts  Edge Function gửi email báo có hàng lại
 supabase/functions/order-email/index.ts  Edge Function gửi email đơn hàng qua Gmail SMTP
 public/data/vn-address-*.json  đơn vị hành chính Việt Nam (địa chỉ mới 2 cấp / cũ 3 cấp)
 .env                         địa chỉ + khóa công khai của Supabase

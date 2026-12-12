@@ -1,35 +1,45 @@
+import { useState } from 'react'
 import { hasVariants, isFullySoldOut, priceRangeLabel, stockOf, totalStock } from '../../shared/price.js'
 import { useCart } from '../cart.js'
 import { productHref } from '../routes.js'
 import Icon from './Icon.jsx'
 import ProductImage, { FeaturedBadge, SoldOutBadge } from './ProductImage.jsx'
 import QtyStepper from './QtyStepper.jsx'
+import VariantDialog from './VariantDialog.jsx'
 
 // Nút giỏ hàng ở góc thẻ: bấm là thêm thẳng vào giỏ (không mở trang chi tiết).
-// - Sản phẩm có phân loại: thêm 1 phân loại đầu tiên còn hàng; muốn loại khác thì mở chi tiết để chọn.
+// - Sản phẩm có từ 2 phân loại: mở bảng chọn phân loại rồi mới thêm. Chỉ có 1 phân loại thì thêm ngay.
 // - Không phân loại: thêm ngay, sau đó đổi thành bộ chọn số lượng.
 function CardCartButton({ product }) {
   const { getQuantity, getProductQuantity, add, increment, decrement, setQuantity } = useCart()
   const { slug, title } = product
+  const [picking, setPicking] = useState(false)
 
   if (hasVariants(product)) {
     const qty = getProductQuantity(slug)
-    const variant = product.variants.find((v) => !v.soldOut)
+    const variant = isFullySoldOut(product) ? null : product.variants.find((v) => !v.soldOut)
+    const choose = product.variants.length > 1
+    const inCart = qty > 0 ? `, đã có ${qty} trong giỏ` : ''
     return (
-      <button
-        type="button"
-        className={`card-cart ${qty > 0 ? 'on' : ''}`}
-        aria-label={
-          variant
-            ? `Thêm ${title} (${variant.label}) vào giỏ${qty > 0 ? `, đã có ${qty} trong giỏ` : ''}`
-            : `${title} đã hết hàng`
-        }
-        title={variant ? `Thêm vào giỏ: ${variant.label}` : 'Hết hàng'}
-        disabled={!variant}
-        onClick={() => add(slug, 1, variant.id)}
-      >
-        {qty > 0 ? <span className="card-cart-count">{qty}</span> : <Icon name="cart" size={20} />}
-      </button>
+      <>
+        <button
+          type="button"
+          className={`card-cart ${qty > 0 ? 'on' : ''}`}
+          aria-label={
+            !variant
+              ? `${title} đã hết hàng`
+              : choose
+                ? `Chọn phân loại ${title}${inCart}`
+                : `Thêm ${title} (${variant.label}) vào giỏ${inCart}`
+          }
+          title={!variant ? 'Hết hàng' : choose ? 'Chọn phân loại' : `Thêm vào giỏ: ${variant.label}`}
+          disabled={!variant}
+          onClick={() => (choose ? setPicking(true) : add(slug, 1, variant.id))}
+        >
+          {qty > 0 ? <span className="card-cart-count">{qty}</span> : <Icon name="cart" size={20} />}
+        </button>
+        {picking && <VariantDialog product={product} onClose={() => setPicking(false)} />}
+      </>
     )
   }
 

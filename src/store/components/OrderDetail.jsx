@@ -12,6 +12,7 @@ import {
 import { dateTime, paragraphs } from '../../shared/text.js'
 import useModalDialog from '../../shared/useModalDialog.js'
 import Icon from './Icon.jsx'
+import ReorderButton from './ReorderButton.jsx'
 import { SendCodeNotice, ShopChannelLinks } from './PaymentModal.jsx'
 import { payHref } from '../routes.js'
 
@@ -250,6 +251,7 @@ export default function OrderDetail({ order, phone, onChanged }) {
           Tổng cộng: <strong>{formatPrice(order.total)}</strong>
         </p>
       )}
+      <ReorderButton items={order.items} />
       {phone && onChanged && canRequestCancel(order) && <CancelRequest order={order} phone={phone} onChanged={onChanged} />}
     </>
   )

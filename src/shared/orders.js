@@ -90,6 +90,13 @@ export async function requestCancel(code, phone, reason) {
   if (error) throw friendlyError(error)
 }
 
+// Món hết hàng: ghi email khách, có hàng lại thì máy chủ tự gửi 1 thư báo (supabase/restock.sql).
+export async function requestRestock(slug, variantId, email) {
+  const supabase = await getSupabase()
+  const { error } = await supabase.rpc('request_restock', { p_slug: slug, p_variant_id: variantId || '', p_email: email })
+  if (error) throw friendlyError(error)
+}
+
 // Bản cũ từng lưu mã đơn + SĐT của các đơn vừa đặt trên máy (dễ lộ khi nhiều người dùng chung máy): xóa đi.
 try {
   window.localStorage.removeItem('ichiyo-orders')
