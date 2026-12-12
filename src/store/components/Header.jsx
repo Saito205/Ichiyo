@@ -9,7 +9,7 @@ import ProductImage from './ProductImage.jsx'
 
 // Chưa bật loại tiền nào thì ẩn mục Đổi tiền khỏi menu (tránh khách vào trang trống).
 // Giỏ hàng + tài khoản có nút riêng ở bên phải.
-const navRoutes = routes.filter((r) => !['cart', 'my-orders', 'pay', 'login', 'register', 'account', 'forgot-password', 'reset-password', 'change-password', 'change-email'].includes(r.key))
+const navRoutes = routes.filter((r) => !['cart', 'my-orders', 'pay', 'login', 'register', 'account', 'security', 'forgot-password', 'reset-password', 'change-password', 'change-email'].includes(r.key))
 const cartRoute = routes.find((r) => r.key === 'cart')
 
 // "Bong bóng" chạy tới nút đang chọn: mép đầu chạy trước, mép sau đuổi theo nên bong bóng bị kéo giãn.
@@ -124,11 +124,12 @@ function BottomNav({ page }) {
   )
 }
 
-function NavLink({ route, page, count = 0, showLabel = true }) {
+function NavLink({ route, page, count = 0, showLabel = true, onClick }) {
   const active = page === route.key
   return (
     <a
       href={route.href}
+      onClick={onClick}
       className={`nav-item ${active ? 'active' : ''}`}
       aria-current={active ? 'page' : undefined}
       aria-label={count > 0 ? `${route.label}, ${count} sản phẩm` : route.label}
@@ -151,10 +152,16 @@ function NavLink({ route, page, count = 0, showLabel = true }) {
   )
 }
 
-export default function Header({ page = 'home' }) {
+export default function Header({ page = 'home', onCart }) {
   const name = site.name || 'Ichiyo'
   const { count } = useCart()
   const cartRef = useCartShake()
+  // Bấm giỏ hàng: mở giỏ nhanh. Ctrl / Shift + bấm, hoặc đang ở trang giỏ hàng, thì vẫn là link bình thường.
+  const openCart = (e) => {
+    if (page === 'cart' || e.ctrlKey || e.metaKey || e.shiftKey) return
+    e.preventDefault()
+    onCart()
+  }
   const { navRef, bubbleRef } = useNavBubble(navRoutes.findIndex((r) => r.key === page))
 
   return (
@@ -183,7 +190,7 @@ export default function Header({ page = 'home' }) {
           ))}
         </nav>
         <div className="header-cart" ref={cartRef}>
-          <NavLink route={cartRoute} page={page} count={count} showLabel={false} />
+          <NavLink route={cartRoute} page={page} count={count} showLabel={false} onClick={openCart} />
           <AccountMenu page={page} />
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { addressProblem, emptyAddress } from '../../shared/address.js'
 import {
   accountsEnabled,
@@ -6,17 +6,27 @@ import {
   collapseSpaces,
   deleteAddress,
   fullAddress,
+  initialOf,
   nameProblem,
   phoneAvailable,
   phoneProblem,
   saveAddress,
   setDefaultAddress,
+  signOut,
   updateProfile,
   useAuth,
 } from '../../shared/auth.js'
-import { cleanPhone } from '../../shared/orders.js'
+import { findProduct } from '../../shared/content.js'
+import { cleanPhone, myOrders } from '../../shared/orders.js'
+import { formatPrice } from '../../shared/price.js'
 import AddressPicker from '../components/AddressPicker.jsx'
+import { Flower, Sparkle } from '../components/Garden.jsx'
 import Icon from '../components/Icon.jsx'
+import { StatusBadge } from '../components/OrderDetail.jsx'
+import ProductImage from '../components/ProductImage.jsx'
+import SocialLinks from '../components/SocialLinks.jsx'
+import { goHome } from '../routes.js'
+import { CardTitle } from './accountShared.jsx'
 
 const MAX_ADDRESSES = 10
 
@@ -73,12 +83,11 @@ function ProfileCard({ profile }) {
   }
 
   return (
-    <section className="account-card">
+    <section className="account-card" id="account-profile">
       <div className="account-card-head">
-        <div>
-          <h2>Thông tin cá nhân</h2>
-          <p>Dùng để tiệm liên hệ với bạn.</p>
-        </div>
+        <CardTitle icon="user" tint="yellow">
+          Thông tin cá nhân
+        </CardTitle>
         {!editing && (
           <button type="button" className="btn btn-outline btn-small" onClick={start}>
             {profile ? (
@@ -134,45 +143,12 @@ function ProfileCard({ profile }) {
           </div>
         </dl>
       )}
+      <SocialLinks profile={profile} />
       {saved && !editing && (
         <p className="account-saved" role="status">
           <Icon name="check" size={16} /> {saved}
         </p>
       )}
-    </section>
-  )
-}
-
-// ---------- Bảo mật: đổi email / mật khẩu ở trang riêng (#/change-email, #/change-password) ----------
-function SecurityCard({ user }) {
-  return (
-    <section className="account-card">
-      <div className="account-card-head">
-        <div>
-          <h2>Đăng nhập & bảo mật</h2>
-          <p>Bạn đăng nhập bằng email và mật khẩu.</p>
-        </div>
-      </div>
-      <dl className="security-list">
-        <div className="security-row">
-          <div>
-            <dt>Email đăng nhập</dt>
-            <dd>{user.email}</dd>
-          </div>
-          <a href="#/change-email" className="btn btn-outline btn-small">
-            <Icon name="edit" size={16} /> Đổi email
-          </a>
-        </div>
-        <div className="security-row">
-          <div>
-            <dt>Mật khẩu</dt>
-            <dd>••••••••</dd>
-          </div>
-          <a href="#/change-password" className="btn btn-outline btn-small">
-            <Icon name="edit" size={16} /> Đổi mật khẩu
-          </a>
-        </div>
-      </dl>
     </section>
   )
 }
@@ -259,24 +235,21 @@ function AddressBook({ addresses, profile }) {
   }
 
   return (
-    <section className="account-card">
+    <section className="account-card" id="account-addresses">
       <div className="account-card-head">
-        <div>
-          <h2>Thông tin giao hàng</h2>
-          <p>
-            Lưu tên, SĐT và địa chỉ người nhận (tối đa {MAX_ADDRESSES}). Mục mặc định được tự điền khi đặt hàng.
-          </p>
-        </div>
+        <CardTitle icon="pin" tint="pink">
+          Thông tin giao hàng
+        </CardTitle>
         {editing === null && addresses.length < MAX_ADDRESSES && (
           <button
             type="button"
-            className="btn btn-small"
+            className="btn btn-outline btn-small"
             onClick={() => {
               setMessage('')
               setEditing('new')
             }}
           >
-            <Icon name="plus" size={16} /> Thêm mới
+            <Icon name="plus" size={16} /> Thêm địa chỉ
           </button>
         )}
       </div>
@@ -294,19 +267,18 @@ function AddressBook({ addresses, profile }) {
               </li>
             ) : (
               <li key={a.id} className={`address-item ${a.is_default ? 'is-default' : ''}`}>
-                <span className="address-item-icon" aria-hidden="true">
-                  <Icon name="pin" size={18} />
-                </span>
                 <div className="address-item-text">
-                  {a.is_default && <span className="address-badge">Mặc định</span>}
                   <p className="address-recipient">
-                    {a.recipient_name || profile.full_name} <small>· {a.recipient_phone || profile.phone}</small>
+                    {a.recipient_name || profile.full_name}
+                    {a.is_default && <span className="address-badge">Mặc định</span>}
                   </p>
-                  <p>{fullAddress(a)}</p>
-                  <small>{a.address_type === 'old' ? 'Địa chỉ cũ (3 cấp)' : 'Địa chỉ mới (2 cấp)'}</small>
+                  <p>{a.recipient_phone || profile.phone}</p>
+                  <p className="address-full">{fullAddress(a)}</p>
                 </div>
                 <div className="address-item-actions">
-                  {!a.is_default && (
+                  {a.is_default ? (
+                    <span className="address-note">Tự điền khi đặt hàng</span>
+                  ) : (
                     <button
                       type="button"
                       className="text-link"
@@ -361,6 +333,91 @@ function AddressBook({ addresses, profile }) {
   )
 }
 
+// ---------- Đơn gần đây: 2 đơn mới nhất, bấm vào là sang trang Đơn hàng của tôi ----------
+function RecentOrders({ userId }) {
+  const [state, setState] = useState({ for: null, orders: [], error: '' })
+  useEffect(() => {
+    let alive = true
+    myOrders(userId, 2).then(
+      (orders) => alive && setState({ for: userId, orders, error: '' }),
+      (e) => alive && setState({ for: userId, orders: [], error: e.message }),
+    )
+    return () => {
+      alive = false
+    }
+  }, [userId])
+
+  return (
+    <section className="account-card">
+      <div className="account-card-head">
+        <CardTitle icon="orders" tint="aqua">
+          Đơn gần đây
+        </CardTitle>
+        {state.orders.length > 0 && (
+          <a href="#/my-orders" className="text-link">
+            Xem tất cả
+          </a>
+        )}
+      </div>
+      {state.for !== userId ? (
+        <p className="account-muted">Đang tải đơn hàng…</p>
+      ) : state.error ? (
+        <p className="order-error" role="alert">
+          {state.error}
+        </p>
+      ) : state.orders.length === 0 ? (
+        <p className="account-muted">Bạn chưa có đơn hàng nào.</p>
+      ) : (
+        <ul className="recent-orders">
+          {state.orders.map((order) => (
+            <li key={order.code}>
+              <a href={`#/my-orders?code=${encodeURIComponent(order.code)}`}>
+                <span className="recent-thumb">
+                  <ProductImage src={findProduct(order.items[0]?.slug)?.cover} thumb loading="lazy" />
+                </span>
+                <span className="recent-text">
+                  <strong>{order.code}</strong>
+                  <small>
+                    {new Date(order.created_at).toLocaleDateString('vi-VN')} ·{' '}
+                    {order.items.reduce((sum, item) => sum + (item.quantity || 0), 0)} món
+                  </small>
+                </span>
+                <StatusBadge status={order.status} />
+                <span className="recent-total">{formatPrice(order.total)}</span>
+                <Icon name="right" size={18} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+const logOut = () => signOut().finally(goHome)
+const jumpTo = (id) => document.getElementById(id)?.scrollIntoView()
+
+function Hero({ name, email }) {
+  return (
+    <div className="account-hero">
+      <span className="account-hero-avatar" aria-hidden="true">
+        {initialOf(name, email)}
+      </span>
+      <div>
+        <span className="v2-en" aria-hidden="true">
+          MY ACCOUNT
+        </span>
+        <h1>Chào {name || 'bạn'}</h1>
+        <p>{email}</p>
+      </div>
+      <Flower className="deco f1" size={60} />
+      <Flower className="deco f2" size={36} />
+      <Sparkle className="deco s1" size={26} />
+      <Sparkle className="deco s2" size={18} />
+    </div>
+  )
+}
+
 export default function Account() {
   const { status, user, profile, addresses, isAdmin } = useAuth()
 
@@ -381,30 +438,67 @@ export default function Account() {
       </div>
     )
   } else if (!profile && isAdmin) {
-    // Tài khoản quản lý (không có hồ sơ khách): chỉ có email + mật khẩu.
+    // Tài khoản quản lý: không có hồ sơ khách, địa chỉ hay đơn hàng.
     body = (
-      <div className="account-grid single">
-        <SecurityCard user={user} />
-      </div>
+      <>
+        <Hero name="" email={user.email} />
+        <div className="account-card">
+          <p className="account-muted">Đây là tài khoản quản lý của tiệm.</p>
+          <div className="empty-actions">
+            <a href="#/admin" className="btn">
+              Trang quản trị
+            </a>
+            <a href="#/security" className="btn btn-outline">
+              Đăng nhập & bảo mật
+            </a>
+          </div>
+        </div>
+      </>
     )
   } else {
     body = (
-      <div className="account-grid">
-        <div className="account-col">
-          <ProfileCard profile={profile} />
-          <SecurityCard user={user} />
+      <>
+        <Hero name={profile?.full_name} email={user.email} />
+        <div className="account-grid">
+          {/* Máy tính mới có menu bên trái; điện thoại dùng ngăn kéo mở từ avatar */}
+          <nav className="account-side" aria-label="Mục trong trang tài khoản">
+            <button type="button" className="on" onClick={() => jumpTo('account-profile')}>
+              <span className="menu-ico yellow">
+                <Icon name="user" size={18} />
+              </span>
+              Thông tin cá nhân
+            </button>
+            <button type="button" onClick={() => jumpTo('account-addresses')}>
+              <span className="menu-ico pink">
+                <Icon name="pin" size={18} />
+              </span>
+              Thông tin giao hàng
+            </button>
+            <a href="#/my-orders">
+              <span className="menu-ico aqua">
+                <Icon name="orders" size={18} />
+              </span>
+              Đơn hàng của tôi
+            </a>
+            <button type="button" className="account-logout" onClick={logOut}>
+              <span className="menu-ico gray">
+                <Icon name="logout" size={18} />
+              </span>
+              Đăng xuất
+            </button>
+          </nav>
+          <div className="account-col">
+            <ProfileCard profile={profile} />
+            <AddressBook addresses={addresses} profile={profile || { full_name: '', phone: '' }} />
+            <RecentOrders userId={user.id} />
+            <button type="button" className="account-logout account-logout-mobile" onClick={logOut}>
+              <Icon name="logout" size={18} /> Đăng xuất
+            </button>
+          </div>
         </div>
-        <AddressBook addresses={addresses} profile={profile || { full_name: '', phone: '' }} />
-      </div>
+      </>
     )
   }
 
-  return (
-    <section className="wrap account-page">
-      <div className="page-heading" data-en="MY ACCOUNT">
-        <h1>Tài khoản của tôi</h1>
-      </div>
-      {body}
-    </section>
-  )
+  return <section className="wrap account-page">{body}</section>
 }

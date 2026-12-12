@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { accountsEnabled, initialOf, signOut, useAuth } from '../../shared/auth.js'
 import { goHome } from '../routes.js'
 import CuteIcon from './CuteIcon.jsx'
+import Icon from './Icon.jsx'
 
 // Máy tính: nút bên phải giỏ hàng. Chưa đăng nhập → icon "Đăng nhập"; đã đăng nhập → vòng tròn chữ cái đầu + menu thả xuống.
 // (Điện thoại dùng AccountDrawer ở góc trên bên trái.)
@@ -62,29 +63,53 @@ export default function AccountMenu({ page }) {
       {open && (
         <div className="account-dropdown" role="menu">
           <div className="account-who">
-            <strong>{name || 'Tài khoản'}</strong>
-            <span>{user.email}</span>
+            <span className="account-who-avatar" aria-hidden="true">
+              {initialOf(name, user.email)}
+            </span>
+            <div>
+              <strong>{name || 'Tài khoản'}</strong>
+              <span>{user.email}</span>
+            </div>
           </div>
           {isAdmin && (
             <a href="#/admin" role="menuitem" className="account-admin">
-              <CuteIcon name="settings" size={22} /> Trang quản trị
+              <span className="menu-ico pink">
+              <Icon name="settings" size={18} />
+            </span>
+              Trang quản trị
             </a>
           )}
           <a href="#/account" role="menuitem">
-            <CuteIcon name="user" size={22} /> Tài khoản
+            <span className="menu-ico yellow">
+              <Icon name="user" size={18} />
+            </span>
+            Tài khoản của tôi
           </a>
           <a href="#/my-orders" role="menuitem">
-            <CuteIcon name="orders" size={22} /> Đơn hàng của tôi
+            <span className="menu-ico aqua">
+              <Icon name="orders" size={18} />
+            </span>
+            Đơn hàng của tôi
+          </a>
+          <a href="#/security" role="menuitem">
+            <span className="menu-ico lilac">
+              <Icon name="lock" size={18} />
+            </span>
+            Đăng nhập & bảo mật
           </a>
           <button
             type="button"
             role="menuitem"
+            className="account-logout"
             onClick={() => {
               setOpen(false)
               signOut().finally(goHome)
             }}
           >
-            <CuteIcon name="logout" size={22} /> Đăng xuất
+            <span className="menu-ico gray">
+              <Icon name="logout" size={18} />
+            </span>
+            Đăng xuất
           </button>
         </div>
       )}

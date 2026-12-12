@@ -4,10 +4,13 @@
 @import './base.css';
 @import './header.css';
 @import './footer.css';
-@import './home.css';
 @import './products.css';
-@import './product-modal.css';
+@import './modal.css';
 @import './cart.css';
 @import './orders.css';
 @import './account.css';
 @import './garden.css';
+@import './home.css';
+@import './product-detail.css';
+@import './cart-drawer.css';
+@import './account-page.css';

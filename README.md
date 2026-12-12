@@ -147,6 +147,7 @@ supabase/order-emails.sql    trigger gửi email thông báo đơn hàng qua Edg
 supabase/qr-payment.sql      thanh toán VietQR: trạng thái Chờ thanh toán, tài khoản nhận tiền (sau order-emails.sql)
 supabase/shop-cancel.sql     tiệm hủy đơn kèm lý do bắt buộc (sau qr-payment.sql)
 supabase/shop-settings.sql   kiểm tra giá + phí ship, email nhận đơn sửa trong trang quản trị (sau price-check.sql, order-emails.sql)
+supabase/social-links.sql    link Zalo / Facebook của khách ở trang Tài khoản (sau admin-customers.sql)
 supabase/functions/order-email/index.ts  Edge Function gửi email đơn hàng qua Gmail SMTP
 public/data/vn-address-*.json  đơn vị hành chính Việt Nam (địa chỉ mới 2 cấp / cũ 3 cấp)
 .env                         địa chỉ + khóa công khai của Supabase
@@ -170,7 +171,7 @@ src/
     cart.js                  giỏ hàng (lưu trong localStorage)
     useStorefrontTheme.js    áp bảng màu (kể cả bản xem thử từ trang quản trị)
     pages/                   Home, Products, Cart, Guide, OrderLookup (tra cứu đơn), Login, Register
-    components/              Header, Footer, ProductCard, ProductModal, ProductCarousel,
+    components/              Header, Footer, ProductCard, CartDrawer (giỏ mở nhanh), SocialLinks,
                              CatalogFilters, Pagination, QtyStepper, ProductImage, Icon, GuideContent,
                              SendOrder, OrderForm, Lightbox, AccountMenu, AddressPicker, PasswordInput
     styles/                  CSS chia theo khu vực; index.css quy định thứ tự nạp

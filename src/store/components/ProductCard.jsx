@@ -1,10 +1,11 @@
 import { hasVariants, isFullySoldOut, priceRangeLabel, stockOf, totalStock } from '../../shared/price.js'
 import { useCart } from '../cart.js'
+import { productHref } from '../routes.js'
 import Icon from './Icon.jsx'
 import ProductImage, { FeaturedBadge, SoldOutBadge } from './ProductImage.jsx'
 import QtyStepper from './QtyStepper.jsx'
 
-// Nút giỏ hàng ở góc thẻ: bấm là thêm thẳng vào giỏ (không mở cửa sổ chi tiết).
+// Nút giỏ hàng ở góc thẻ: bấm là thêm thẳng vào giỏ (không mở trang chi tiết).
 // - Sản phẩm có phân loại: thêm 1 phân loại đầu tiên còn hàng; muốn loại khác thì mở chi tiết để chọn.
 // - Không phân loại: thêm ngay, sau đó đổi thành bộ chọn số lượng.
 function CardCartButton({ product }) {
@@ -71,18 +72,13 @@ function CardCartButton({ product }) {
   )
 }
 
-export default function ProductCard({ product, onOpen }) {
+export default function ProductCard({ product }) {
   const priceLabel = priceRangeLabel(product)
   const soldOut = isFullySoldOut(product)
   const stock = totalStock(product)
   return (
     <article className={`card ${soldOut ? 'sold-out' : ''}`}>
-      <button
-        type="button"
-        className="card-open"
-        onClick={onOpen}
-        aria-label={`Xem chi tiết ${product.title}`}
-      >
+      <a className="card-open" href={productHref(product.slug)} aria-label={`Xem chi tiết ${product.title}`}>
         <div className="card-media">
           <ProductImage src={product.cover} thumb loading="lazy" />
           {soldOut ? <SoldOutBadge /> : product.featured && <FeaturedBadge />}
@@ -98,7 +94,7 @@ export default function ProductCard({ product, onOpen }) {
           )}
           {product.summary && <p>{product.summary}</p>}
         </div>
-      </button>
+      </a>
       <CardCartButton product={product} />
     </article>
   )

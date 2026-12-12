@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PAGE_SIZE, SORTS, filterProducts, paginate } from '../../shared/catalog.js'
 import { categories, products } from '../../shared/content.js'
 import CatalogFilters from '../components/CatalogFilters.jsx'
 import Icon from '../components/Icon.jsx'
 import Pagination from '../components/Pagination.jsx'
 import ProductCard from '../components/ProductCard.jsx'
+import { mergeHistoryState } from '../navState.js'
 
 const noFilters = { query: '', categoryId: '', sort: 'newest' }
 
@@ -14,11 +15,15 @@ function filtersFromHash() {
   return categories.some((c) => c.id === cat) ? { ...noFilters, categoryId: cat } : noFilters
 }
 
-export default function Products({ onOpen }) {
-  const [filters, setFilters] = useState(filtersFromHash)
-  const [page, setPage] = useState(1)
+// Bấm Quay lại từ trang sản phẩm: giữ nguyên bộ lọc + trang đang xem.
+const remembered = () => window.history.state?.products
+
+export default function Products() {
+  const [filters, setFilters] = useState(() => remembered()?.filters || filtersFromHash())
+  const [page, setPage] = useState(() => remembered()?.page || 1)
   const results = useRef(null)
   const { query, categoryId, sort } = filters
+  useEffect(() => mergeHistoryState({ products: { filters, page } }), [filters, page])
   const filtered = filterProducts(products, filters, categories)
   const paged = paginate(filtered, page)
   // Từ khóa đang tìm hiện thành thẻ có nút × (danh mục đã hiện sẵn trong ô chọn nên không lặp lại).
@@ -86,7 +91,7 @@ export default function Products({ onOpen }) {
       {paged.items.length ? (
         <div className="product-grid">
           {paged.items.map((p) => (
-            <ProductCard key={p.slug} product={p} onOpen={() => onOpen(p)} />
+            <ProductCard key={p.slug} product={p} />
           ))}
         </div>
       ) : (

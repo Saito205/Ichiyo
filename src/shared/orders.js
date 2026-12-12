@@ -64,14 +64,14 @@ export async function placeOrder({ name, phone, address, note, items, total, pay
 }
 
 // Các đơn của khách đang đăng nhập (mới nhất trước).
-export async function myOrders(userId) {
+export async function myOrders(userId, limit = 50) {
   const supabase = await getSupabase()
   const { data, error } = await supabase
     .from('orders')
     .select('*')
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
-    .limit(50)
+    .limit(limit)
   if (error) throw friendlyError(error)
   return data || []
 }

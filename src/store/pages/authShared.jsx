@@ -6,7 +6,7 @@ import ProductImage from '../components/ProductImage.jsx'
 // Khung chung cho Đăng nhập / Đăng ký / Quên mật khẩu / Đổi mật khẩu / Đổi email (theo bản Figma "Vườn nắng"):
 // máy tính chia đôi (vườn hoa + logo bên trái, form bên phải), điện thoại vườn hoa phía trên, form bo vòm bên dưới.
 // done: màn báo thành công (huy hiệu dấu tích xanh thay cho lời chào).
-const BACK_LABELS = { '#/': 'Về trang chủ', '#/account': 'Về tài khoản', '#/login': 'Về đăng nhập' }
+const BACK_LABELS = { '#/': 'Về trang chủ', '#/security': 'Về Đăng nhập & bảo mật', '#/login': 'Về đăng nhập' }
 
 export function AuthShell({ title, intro, hi = 'Hi!', back = '#/', children, footer, done = false }) {
   const backLabel = BACK_LABELS[back] || 'Quay lại'

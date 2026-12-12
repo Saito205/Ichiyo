@@ -41,14 +41,14 @@ export default function AccountDrawer({ page }) {
   const close = () => setOpen(false)
   const items = signedIn
     ? [
-        { href: '#/account', icon: 'user', label: 'Tài khoản của tôi', on: ['account', 'change-password', 'change-email'].includes(page) },
+        { href: '#/account', icon: 'user', label: 'Tài khoản của tôi', on: page === 'account' },
         { href: '#/my-orders', icon: 'orders', label: 'Đơn hàng của tôi', on: page === 'my-orders' },
-        { href: '#/order', icon: 'order', label: 'Tra cứu đơn hàng', on: page === 'order' },
+        { href: '#/security', icon: 'lock', label: 'Đăng nhập & bảo mật', on: page === 'security' },
         ...(isAdmin ? [{ href: '#/admin', icon: 'settings', label: 'Trang quản trị' }] : []),
       ]
     : [
         { href: '#/login', icon: 'user', label: 'Đăng nhập', on: page === 'login' },
-        { href: '#/register', icon: 'products', label: 'Tạo tài khoản', on: page === 'register' },
+        { href: '#/register', icon: 'plus', label: 'Tạo tài khoản', on: page === 'register' },
         { href: '#/order', icon: 'order', label: 'Tra cứu đơn hàng', on: page === 'order' },
       ]
 
@@ -82,10 +82,9 @@ export default function AccountDrawer({ page }) {
                 {items.map((it) => (
                   <a key={it.href} href={it.href} className={it.on ? 'on' : undefined} aria-current={it.on ? 'page' : undefined}>
                     <span className="drawer-ico">
-                      <CuteIcon name={it.icon} size={24} />
+                      <Icon name={it.icon} size={20} />
                     </span>
                     {it.label}
-                    <Icon name="right" size={18} />
                   </a>
                 ))}
                 {signedIn && (
@@ -98,7 +97,7 @@ export default function AccountDrawer({ page }) {
                   }}
                 >
                   <span className="drawer-ico">
-                    <CuteIcon name="logout" size={24} />
+                    <Icon name="logout" size={20} />
                   </span>
                   Đăng xuất
                 </button>

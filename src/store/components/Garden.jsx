@@ -33,18 +33,15 @@ export function Bush({ className = '' }) {
   )
 }
 
-// Tiêu đề mục kiểu poster: số to hồng phía sau, hoa nhỏ, tiêu đề đậm, phụ đề tiếng Anh giãn chữ.
-export function SectionHead({ num, title, en, id, subtitle, children }) {
+// Tiêu đề mục: số hồng to (hoặc bông hoa), chữ Anh giãn màu xanh phía trên, tiêu đề đậm; children nằm bên phải.
+export function SectionHead({ num, flower, title, en, id, children }) {
   return (
     <div className="g-head">
-      <div className="g-head-main">
-        {num && <span className="g-num" aria-hidden="true">{num}</span>}
-        <div className="g-head-title">
-          <Flower size={26} />
-          <h2 id={id}>{title}</h2>
-          {en && <span className="g-en" aria-hidden="true">{en}</span>}
-        </div>
-        {subtitle && <p className="section-subtitle">{subtitle}</p>}
+      {num && <span className="g-num" aria-hidden="true">{num}</span>}
+      {flower && <Flower size={44} />}
+      <div className="g-head-title">
+        {en && <span className="v2-en" aria-hidden="true">{en}</span>}
+        <h2 id={id}>{title}</h2>
       </div>
       {children}
     </div>

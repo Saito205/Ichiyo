@@ -233,6 +233,14 @@ export async function updateProfile({ fullName, phone }) {
   await refreshAccount()
 }
 
+// Lưu link Zalo / Facebook (null = bỏ link). Cần supabase/social-links.sql.
+export async function updateSocialLink(kind, url) {
+  const supabase = await signedInClient()
+  const { error } = await supabase.from('profiles').update({ [kind]: url }).eq('id', state.user.id)
+  if (error) throw dataError(error)
+  await refreshAccount()
+}
+
 // Kiểm tra lại mật khẩu hiện tại trước khi đổi email / mật khẩu (người khác cầm máy đang đăng nhập cũng không đổi được).
 async function verifyPassword(supabase, password) {
   const { error } = await supabase.auth.signInWithPassword({ email: state.user.email, password })

@@ -9,7 +9,8 @@ import OrderDetail, { StatusBadge } from '../components/OrderDetail.jsx'
 // Danh sách đơn của khách đang đăng nhập. Database chỉ trả về đơn có user_id = chính khách đó.
 function OrderList({ userId }) {
   const [state, setState] = useState({ for: null, orders: [], error: '' })
-  const [open, setOpen] = useState(null)
+  // Bấm 1 đơn ở trang Tài khoản: "#/my-orders?code=…" mở sẵn đơn đó.
+  const [open, setOpen] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] || '').get('code'))
 
   useEffect(() => {
     let alive = true

@@ -12,6 +12,7 @@ export const routes = [
   { key: 'register', href: '#/register', label: 'Đăng ký', paths: ['register', 'dang-ky'] },
   { key: 'account', href: '#/account', label: 'Tài khoản', paths: ['account', 'tai-khoan'] },
   { key: 'forgot-password', href: '#/forgot-password', label: 'Quên mật khẩu', paths: ['forgot-password', 'quen-mat-khau'] },
+  { key: 'security', href: '#/security', label: 'Đăng nhập & bảo mật', paths: ['security', 'bao-mat'] },
   { key: 'change-email', href: '#/change-email', label: 'Đổi email', paths: ['change-email', 'doi-email'] },
   { key: 'change-password', href: '#/change-password', label: 'Đổi mật khẩu', paths: ['change-password', 'doi-mat-khau'] },
   { key: 'reset-password', href: '#/reset-password', label: 'Đặt lại mật khẩu', paths: ['reset-password'] },
@@ -29,8 +30,10 @@ export function routeFromHash(hash) {
   return hash.startsWith('#/') && path ? notFoundRoute : routes[0]
 }
 
-// Link riêng của sản phẩm: "#/products/<mã sản phẩm>" (mở sẵn cửa sổ chi tiết).
-export const productHref = (slug) => `#/products/${encodeURIComponent(slug)}`
+// Trang chi tiết sản phẩm: "#/products/<mã sản phẩm>"; thêm "?v=<mã phân loại>" để chọn sẵn phân loại.
+export const productHref = (slug, variantId = '') =>
+  `#/products/${encodeURIComponent(slug)}${variantId ? `?v=${encodeURIComponent(variantId)}` : ''}`
+export const productVariantFromHash = (hash) => new URLSearchParams(hash.split('?')[1] || '').get('v') || ''
 export function productSlugFromHash(hash) {
   const [path, slug] = hash.replace(/^#\/?/, '').split('?')[0].split('/')
   return (path === 'products' || path === 'san-pham') && slug ? decodeURIComponent(slug) : ''

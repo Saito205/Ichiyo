@@ -1,12 +1,15 @@
+import { useRef, useState } from 'react'
 import { categoryFor, homeProducts, newestFirst } from '../../shared/catalog.js'
-import { categories, products, site } from '../../shared/content.js'
-import { paragraphs } from '../../shared/text.js'
-import { Bush, Flower, SectionHead, Sparkle } from '../components/Garden.jsx'
+import { categories, findProduct, products, site } from '../../shared/content.js'
+import { hasVariants, isFullySoldOut, priceRangeLabel } from '../../shared/price.js'
+import { useCart } from '../cart.js'
+import { Flower, SectionHead, Sparkle } from '../components/Garden.jsx'
 import Icon from '../components/Icon.jsx'
-import ProductCarousel from '../components/ProductCarousel.jsx'
+import ProductCard from '../components/ProductCard.jsx'
 import ProductImage from '../components/ProductImage.jsx'
+import { productHref } from '../routes.js'
 
-const picks = homeProducts(products)
+const HOME_COUNT = 5
 
 // Danh mục có hàng: ảnh bìa lấy từ món nổi bật (nếu có) hoặc món mới nhất của danh mục.
 const shelves = categories
@@ -17,104 +20,141 @@ const shelves = categories
   })
   .filter((c) => c.count > 0)
 
-const steps = [
-  { num: '01', title: 'Chọn món', text: 'Lướt sản phẩm, chọn mẫu và số lượng rồi thêm vào giỏ.', tag: 'Đồ gói xinh' },
-  { num: '02', title: 'Đặt hàng', text: 'Điền tên, số điện thoại và địa chỉ nhận hàng trong giỏ.', tag: 'Nhanh gọn' },
-  { num: '03', title: 'Thanh toán', text: 'Trả khi nhận hàng (COD) hoặc chuyển khoản qua mã QR.', tag: 'COD · QR' },
+const newest = () => products.filter((p) => !isFullySoldOut(p)).sort(newestFirst)
+const TABS = [
+  ['featured', 'Nổi bật', () => homeProducts(products)],
+  ['newest', 'Mới về', newest],
 ]
 
-export default function Home({ onOpen }) {
+// Sản phẩm: chỉ 2 nhóm Nổi bật / Mới về.
+function Picks({ num }) {
+  const [tab, setTab] = useState('featured')
+  const list = TABS.find(([key]) => key === tab)[2]().slice(0, HOME_COUNT)
   return (
-    <div className="garden-home">
+    <section className="home-block" aria-labelledby="home-picks-title">
+      <SectionHead num={num} id="home-picks-title" title="Được yêu thích" en="LOVED BY YOU">
+        <div className="home-tabs" role="group" aria-label="Chọn nhóm sản phẩm">
+          {TABS.map(([key, label]) => (
+            <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)}>
+              {key === 'featured' && <Flower size={15} color="currentColor" center="var(--sun)" />}
+              {label}
+            </button>
+          ))}
+        </div>
+      </SectionHead>
+      <div className="home-grid">
+        {list.map((p) => (
+          <ProductCard key={p.slug} product={p} />
+        ))}
+      </div>
+      <p className="home-more">
+        <a href="#/products" className="btn btn-outline">
+          Xem tất cả {products.length} sản phẩm <Icon name="arrow" size={18} />
+        </a>
+      </p>
+    </section>
+  )
+}
+
+// Món giới thiệu: chọn trong content/site.json (spotlight: { slug, title }).
+// Món đó hết hàng hoặc bị gỡ thì tự lấy món mới nhất còn hàng.
+function Spotlight() {
+  const { add } = useCart()
+  const chosen = findProduct(site.spotlight?.slug || '')
+  const product = chosen?.cover && !isFullySoldOut(chosen) ? chosen : newest().find((p) => p.cover)
+  if (!product) return null
+  const title = (product === chosen && site.spotlight?.title) || product.title
+  const price = priceRangeLabel(product)
+  const photos = [product.cover, ...(product.gallery ?? [])].filter(Boolean).slice(0, 2)
+  const variantId = hasVariants(product) ? product.variants.find((v) => !v.soldOut)?.id : ''
+  return (
+    <section className="spotlight" aria-labelledby="spotlight-title">
+      <div className="spotlight-copy">
+        <span className="spotlight-tag">MỚI VỀ</span>
+        <h2 id="spotlight-title">{title}</h2>
+        {title !== product.title && <p>{product.title}</p>}
+        <div className="hero-actions">
+          <button type="button" className="btn" onClick={() => add(product.slug, 1, variantId)}>
+            Thêm vào giỏ{price && ` · ${price}`}
+          </button>
+          <a href={productHref(product.slug)} className="text-link">
+            Xem chi tiết <Icon name="arrow" size={18} />
+          </a>
+        </div>
+      </div>
+      <a className="spotlight-photos" href={productHref(product.slug)} tabIndex={-1} aria-hidden="true">
+        {photos.map((src) => (
+          <ProductImage key={src} src={src} loading="lazy" sizes="(max-width: 700px) 40vw, 300px" />
+        ))}
+      </a>
+    </section>
+  )
+}
+
+export default function Home() {
+  const shelfRef = useRef(null)
+  const showShelves = shelves.length > 1
+  return (
+    <div className="wrap home-page">
       <section className="hero">
-        <Sparkle className="hero-spark s1" size={26} />
-        <Sparkle className="hero-spark s2" size={16} color="var(--sun-deep)" />
-        <Flower className="hero-flower f1" size={40} />
-        <div className="wrap hero-grid">
-          <div className="hero-copy">
-            {site.tagline && (
-              <p className="hero-tag">
-                <Flower size={16} color="#fff" center="var(--sun)" /> {site.tagline}
-              </p>
+        <div className="hero-copy">
+          {site.tagline && (
+            <p className="hero-tag">
+              <Flower size={16} color="var(--sun-deep)" center="#fff" /> {site.tagline}
+            </p>
+          )}
+          <h1>{site.heroTitle || `Chào mừng đến với ${site.name || 'Ichiyo'}`}</h1>
+          {site.heroText && <p className="hero-text">{site.heroText}</p>}
+          <div className="hero-actions">
+            <a href="#/products" className="btn">
+              Xem sản phẩm <Icon name="arrow" size={18} />
+            </a>
+            {showShelves && (
+              <button type="button" className="btn btn-outline" onClick={() => shelfRef.current?.scrollIntoView()}>
+                Xem danh mục
+              </button>
             )}
-            <h1>{site.heroTitle || `Chào mừng đến với ${site.name || 'Ichiyo'}`}</h1>
-            {site.heroText && <p className="hero-text">{site.heroText}</p>}
-            <div className="hero-actions">
-              <a href="#/products" className="btn">
-                Xem sản phẩm <Icon name="arrow" size={18} />
-              </a>
-            </div>
-          </div>
-          <div className="hero-art">
-            {site.heroImage ? (
-              <div className="hero-frame">
-                <ProductImage className="hero-img" src={site.heroImage} sizes="(max-width: 700px) 60vw, 40vw" />
-              </div>
-            ) : (
-              <div className="hero-frame hero-frame-empty" aria-hidden="true">
-                <span className="art-mark">一</span>
-              </div>
-            )}
-            <Flower className="hero-flower f2" size={30} color="var(--lilac)" />
-            <Sparkle className="hero-spark s3" size={20} color="var(--aqua)" />
           </div>
         </div>
-        <Bush className="hero-bush b1" />
-        <Bush className="hero-bush b2" />
+        <div className="hero-art">
+          <ProductImage className="hero-img" src={site.heroImage} sizes="(max-width: 700px) 70vw, 440px" />
+          <Flower className="hero-deco f1" size={46} />
+          <Flower className="hero-deco f2" size={30} />
+          <Sparkle className="hero-deco s1" size={28} />
+          <Sparkle className="hero-deco s2" size={20} />
+        </div>
       </section>
 
-      <div className="garden-panel">
-        <ProductCarousel products={picks} onOpen={onOpen} />
-
-        {shelves.length > 1 && (
-          <section className="wrap home-shelves" aria-labelledby="home-shelves-title">
-            <SectionHead num="02" id="home-shelves-title" title="Danh mục" en="SHOP BY CATEGORY" />
-            <ul className="shelf-grid">
-              {shelves.map((c) => (
-                <li key={c.id}>
-                  <a className="shelf-card" href={`#/products?cat=${encodeURIComponent(c.id)}`}>
-                    <span className="shelf-media">
-                      <ProductImage src={c.cover} thumb loading="lazy" sizes="(max-width: 700px) 45vw, 280px" />
-                    </span>
-                    <span className="shelf-body">
-                      <span className="shelf-name">{c.name}</span>
-                      <span className="shelf-count">{c.count} món</span>
-                    </span>
-                    <span className="shelf-go" aria-hidden="true">
-                      <Icon name="arrow" size={18} />
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        <section className="wrap home-steps" aria-labelledby="home-steps-title">
-          <SectionHead num={shelves.length > 1 ? '03' : '02'} id="home-steps-title" title="Mua ở tiệm thế nào?" en="HOW TO SHOP" />
-          <ol className="step-cards">
-            {steps.map((s) => (
-              <li key={s.num} className="step-card">
-                <span className="step-num" aria-hidden="true">{s.num}</span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-                <span className="g-tag">{s.tag}</span>
+      {showShelves && (
+        <section className="home-block" ref={shelfRef} aria-labelledby="home-shelves-title">
+          <SectionHead num="01" id="home-shelves-title" title="Danh mục" en="SHOP BY CATEGORY">
+            <a href="#/products" className="btn btn-outline head-link">
+              Xem tất cả <Icon name="arrow" size={16} />
+            </a>
+          </SectionHead>
+          <ul className="shelf-grid">
+            {shelves.map((c) => (
+              <li key={c.id}>
+                <a className="shelf-card" href={`#/products?cat=${encodeURIComponent(c.id)}`}>
+                  <span className="shelf-media">
+                    <ProductImage src={c.cover} thumb loading="lazy" />
+                  </span>
+                  <span className="shelf-body">
+                    <span className="shelf-name">{c.name}</span>
+                    <span className="shelf-count">{c.count} món</span>
+                  </span>
+                  <span className="shelf-go" aria-hidden="true">
+                    <Icon name="arrow" size={18} />
+                  </span>
+                </a>
               </li>
             ))}
-          </ol>
+          </ul>
         </section>
+      )}
 
-        {(site.aboutTitle || site.aboutText) && (
-          <section className="wrap about-section" aria-labelledby="home-about-title">
-            <SectionHead num={shelves.length > 1 ? '04' : '03'} id="home-about-title" title={site.aboutTitle || 'Về Ichiyo'} en="ABOUT US" />
-            <div className="about-card">
-              {paragraphs(site.aboutText).map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-            </div>
-          </section>
-        )}
-      </div>
+      <Picks num={showShelves ? '02' : '01'} />
+      <Spotlight />
     </div>
   )
 }

@@ -1,17 +1,16 @@
 import { site } from '../../shared/content.js'
 import { safeUrl } from '../../shared/url.js'
 import { Bush } from './Garden.jsx'
-import Icon from './Icon.jsx'
 import ProductImage from './ProductImage.jsx'
 
-// [khóa trong site.contact, icon, tạo đường link, chữ hiển thị]
+// [khóa trong site.contact, tạo đường link, chữ hiển thị]
 const links = [
-  ['email', 'mail', (v) => `mailto:${v.trim()}`, (v) => v],
-  ['phone', 'phone', (v) => `tel:${v.replace(/[^\d+]/g, '')}`, (v) => v],
-  ['zalo', 'chat', safeUrl, () => 'Zalo'],
-  ['facebook', 'facebook', safeUrl, () => 'Facebook'],
-  ['instagram', 'instagram', safeUrl, () => 'Instagram'],
-  ['tiktok', 'tiktok', safeUrl, () => 'TikTok'],
+  ['email', (v) => `mailto:${v.trim()}`, (v) => v],
+  ['phone', (v) => `tel:${v.replace(/[^\d+]/g, '')}`, (v) => v],
+  ['zalo', safeUrl, () => 'Zalo'],
+  ['facebook', safeUrl, () => 'Facebook'],
+  ['instagram', safeUrl, () => 'Instagram'],
+  ['tiktok', safeUrl, () => 'TikTok'],
 ]
 
 export default function Footer() {
@@ -19,7 +18,7 @@ export default function Footer() {
   // Bỏ các liên hệ trống hoặc liên kết không hợp lệ.
   const items = links
     .filter(([key]) => c[key]?.trim())
-    .map(([key, icon, href, label]) => ({ key, icon, href: href(c[key]), label: label(c[key]) }))
+    .map(([key, href, label]) => ({ key, href: href(c[key]), label: label(c[key]) }))
     .filter((item) => item.href)
 
   return (
@@ -36,17 +35,13 @@ export default function Footer() {
             {items.map((item) => (
               <li key={item.key}>
                 <a href={item.href} target="_blank" rel="noreferrer">
-                  <Icon name={item.icon} size={18} />
                   {item.label}
                 </a>
               </li>
             ))}
             {c.address && (
               <li>
-                <span className="contact-plain">
-                  <Icon name="pin" size={18} />
-                  {c.address}
-                </span>
+                <span>{c.address}</span>
               </li>
             )}
           </ul>

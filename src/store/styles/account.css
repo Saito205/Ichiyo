@@ -70,9 +70,6 @@
 }
 
 /* ---------- Trang Tài khoản ---------- */
-.account-page { padding-bottom: 64px; }
-.account-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 22px; align-items: start; }
-.account-col { display: grid; gap: 22px; }
 .account-card {
   display: grid; gap: 18px; padding: clamp(20px, 3vw, 28px);
   border: 1px solid var(--line); border-radius: 22px; background: var(--white); box-shadow: var(--shadow);
@@ -102,9 +99,6 @@
   padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--white);
 }
 .address-item.is-default { border-color: var(--green); background: var(--mist); }
-.address-item-icon {
-  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--mint); color: var(--green);
-}
 .address-item-text p { color: var(--text); font-weight: 500; }
 .address-item-text small { color: var(--muted); font-size: .78rem; }
 .address-badge {
@@ -121,9 +115,6 @@
 .icon-btn.danger:hover:not(:disabled) { background: var(--danger-soft, #fef3f2); color: var(--danger, #b42318); }
 .address-item-actions button:disabled { opacity: .45; cursor: default; }
 
-@media (max-width: 860px) {
-  .account-grid { grid-template-columns: 1fr; }
-}
 @media (max-width: 560px) {
   .account-card-head { flex-direction: column; }
   .address-item { grid-template-columns: auto minmax(0, 1fr); }
@@ -144,7 +135,6 @@
 }
 .security-row dt { color: var(--muted); font-size: .82rem; }
 .security-row dd { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }
-.account-grid.single { grid-template-columns: minmax(0, 560px); }
 
 /* Nhập mã OTP 6 số */
 .otp { --otp-ok: #16a34a; display: grid; gap: 16px; justify-items: center; text-align: center; }
@@ -186,29 +176,4 @@
 .auth-steps.three { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 480px) {
   .auth-steps.three li { flex-direction: column; gap: 6px; padding: 10px 6px; font-size: .78rem; text-align: center; }
-}
-
-/* Lối tắt (đơn hàng / quản trị / đăng xuất): trên máy tính đã có trong menu tài khoản ở header,
-   nên chỉ hiện trên điện thoại, nơi header không còn menu đó. */
-.account-links { display: none; }
-@media (max-width: 700px) {
-  .account-links {
-    display: grid;
-    margin-bottom: 18px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: #fff;
-    overflow: hidden;
-  }
-  .account-links a, .account-links button {
-    display: flex; align-items: center; gap: 12px;
-    min-height: 52px; padding: 0 16px;
-    border: 0; border-top: 1px solid var(--line);
-    background: none; color: var(--text); font: inherit; font-weight: 600; text-align: left;
-    text-decoration: none; cursor: pointer;
-  }
-  .account-links > :first-child { border-top: 0; }
-  .account-links svg { color: var(--green); }
-  .account-links button { color: #b42318; }
-  .account-links button svg { color: currentColor; }
 }

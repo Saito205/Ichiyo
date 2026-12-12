@@ -1,0 +1,172 @@
+/* Trang Tài khoản, Đăng nhập & bảo mật, menu mở từ avatar. */
+.account-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 28px 72px; }
+
+/* ---------- Băng chào ---------- */
+.account-hero {
+  position: relative; display: flex; align-items: center; gap: 28px; min-height: 196px; padding: 36px 52px; overflow: hidden;
+  border: 4px solid #fff; border-radius: 40px; background: linear-gradient(100deg, #fefbd9, #ffe9f0); box-shadow: var(--g-shadow);
+}
+.account-hero > div { position: relative; z-index: 1; min-width: 0; }
+.account-hero-avatar, .account-who-avatar {
+  display: grid; place-items: center; flex: none; border-radius: 50%;
+  background: linear-gradient(150deg, #d2f5c2, var(--aqua)); color: var(--forest); font-family: var(--font-display); font-weight: 800; line-height: 1;
+}
+.account-hero-avatar { width: 112px; height: 112px; border: 5px solid #fff; font-size: 3.3rem; }
+.account-hero h1 { color: var(--forest); font-size: clamp(1.6rem, 3.2vw, 2.7rem); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.account-hero p { color: var(--muted); font-weight: 600; overflow-wrap: anywhere; }
+.account-hero .deco { position: absolute; }
+.account-hero .f1 { right: 8%; top: 22%; }
+.account-hero .f2 { right: 17%; bottom: 18%; }
+.account-hero .s1 { right: 16%; top: 26%; }
+.account-hero .s2 { right: 4%; bottom: 22%; }
+
+/* ---------- Bố cục: menu trái + các thẻ ---------- */
+.account-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: start; gap: 28px; }
+.account-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.account-side { position: sticky; top: 116px; display: grid; gap: 6px; padding: 16px; border: 2px solid var(--petal-soft); border-radius: 32px; background: #fff; }
+.account-side a, .account-side button {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 9px 12px; border: 0; border-radius: 22px;
+  background: none; color: var(--forest); font: inherit; font-weight: 700; text-align: left; text-decoration: none; transition: background .15s;
+}
+.account-side a:hover, .account-side button:hover, .account-side .on { background: #fff5f8; color: #c93a69; }
+.menu-ico, .account-bubble { display: grid; place-items: center; flex: none; border-radius: 50%; color: var(--forest); }
+.menu-ico { width: 38px; height: 38px; }
+.account-bubble { width: 44px; height: 44px; }
+.yellow { background: #fffde0; }
+.aqua { background: #e6f7f6; }
+.lilac { background: #fbeefb; }
+.pink { background: #fff0f4; }
+.gray { background: #f7f2f4; }
+.storefront .account-logout, .storefront .account-logout .menu-ico { color: #c93033; }
+.account-logout-mobile { display: none; }
+
+/* ---------- Thẻ ---------- */
+.storefront .account-card {
+  gap: 18px; padding: 26px 28px 28px; border: 2px solid var(--petal-soft) !important; border-radius: 32px !important;
+  box-shadow: none; scroll-margin-top: 110px;
+}
+.account-card-head { align-items: center; }
+.account-title { display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--forest); font-size: 1.35rem !important; font-weight: 800; line-height: 1.2; }
+.storefront .btn-small { padding: 8px 16px; font-size: .88rem; box-shadow: none; }
+.storefront .btn-outline.btn-small { border-color: var(--petal); }
+.storefront .btn-small:hover { box-shadow: none; }
+
+.account-info { grid-template-columns: 1fr 1fr; gap: 16px; }
+.account-info div, .account-info div:last-child, .security-row, .social-row {
+  padding: 13px 18px; border: 0; border-radius: 22px; background: #f7f2f4;
+}
+.account-info dt, .security-row dt, .social-text small { color: var(--muted); font-size: .8rem; font-weight: 600; }
+.account-info dd, .security-row dd { color: var(--forest); font-weight: 700; }
+
+/* Zalo / Facebook */
+.social-list { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: -2px; }
+.social-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.social-badge { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: #e6f7f6; color: var(--forest); font-family: var(--font-display); font-weight: 800; }
+.social-badge.facebook { background: #fbeefb; }
+.social-text { display: grid; flex: 1; min-width: 0; }
+.social-text a { overflow: hidden; color: var(--forest); font-weight: 700; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.social-text a:hover { color: var(--green); text-decoration: underline; }
+.social-text span { color: var(--muted); }
+.social-row.editing { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-column: 1 / -1; gap: 10px 12px; }
+.social-label { display: flex; align-items: center; grid-column: 1 / -1; gap: 12px; color: var(--forest); font-weight: 700; }
+.social-row input {
+  width: 100%; min-height: 48px; padding: 10px 20px; border: 2px solid var(--petal); border-radius: 999px; background: #fff;
+  color: var(--text); font: inherit;
+}
+.social-row input:focus { outline: 0; border-color: var(--green); box-shadow: 0 0 0 4px rgba(var(--petal-rgb), .25); }
+.social-actions { display: flex; align-items: center; gap: 8px; }
+.social-help { grid-column: 1 / -1; color: var(--muted); font-size: .84rem; font-weight: 600; }
+.social-help.error { color: var(--danger, #b42318); }
+
+/* Thông tin giao hàng: 2 thẻ 1 hàng, mục mặc định nền vàng viền hồng */
+.address-list { grid-template-columns: 1fr 1fr; gap: 16px; }
+.address-list > li:not(.address-item) { grid-column: 1 / -1; }
+.storefront .address-item { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 12px; border: 2px solid #f7f2f4; border-radius: 22px; background: #f7f2f4; }
+.storefront .address-item.is-default { border-color: var(--petal); background: #fffde0; }
+.address-item-text { display: grid; gap: 2px; flex: 1; }
+.address-item-text p { font-size: .95rem; }
+.address-item-text .address-recipient { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--forest); font-size: 1rem; font-weight: 700; }
+.address-item-text .address-full { color: var(--muted); }
+.address-badge { margin: 0; }
+.storefront .address-item-actions { align-self: stretch; width: 100%; justify-content: flex-end; gap: 8px; }
+.address-item-actions > :first-child { margin-right: auto; }
+.address-note { color: var(--muted); font-size: .82rem; font-weight: 600; }
+.address-item-actions .text-link { padding: 6px 0; }
+.address-item-actions .icon-btn { border-radius: 50%; background: #fff; color: var(--forest); }
+.address-item-actions .icon-btn.danger { color: #c93033; }
+.account-address-form { border: 2px solid var(--petal-soft); border-radius: 22px; background: #fffefa; }
+
+/* Đơn gần đây */
+.recent-orders { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.recent-orders a {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 16px; padding: 10px 18px 10px 12px;
+  border-radius: 22px; background: #f7f2f4; color: var(--forest); text-decoration: none; transition: background .15s;
+}
+.recent-orders a:hover { background: #fff5f8; }
+.recent-thumb { display: block; width: 56px; height: 56px; overflow: hidden; border-radius: 16px; background: #fff; }
+.recent-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.recent-thumb .card-empty { font-size: 1.6rem; }
+.recent-text { display: grid; }
+.recent-text small { color: var(--muted); font-weight: 600; }
+.recent-total { color: var(--green); font-family: var(--font-en); font-size: 1.15rem; font-weight: 800; }
+
+/* ---------- Đăng nhập & bảo mật (trang riêng) ---------- */
+.security-page { padding-block: 56px 100px; }
+.security-page > * { width: min(760px, 100%); margin-inline: auto; }
+.security-list { margin: 0; }
+.security-row { flex-wrap: nowrap; }
+
+/* ---------- Menu mở từ avatar (máy tính) ---------- */
+.storefront .account-dropdown { min-width: 304px; padding: 14px 12px 12px; border: 2px solid var(--petal-soft); border-radius: 28px; }
+.account-dropdown .account-who { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; padding: 2px 6px 14px; border-bottom: 2px solid var(--petal-soft); }
+.account-who > div { display: grid; min-width: 0; }
+.account-who strong { font-family: var(--font-display); font-size: 1.15rem; line-height: 1.25; overflow-wrap: anywhere; }
+.account-dropdown .account-who-avatar { width: 50px; height: 50px; max-width: none; color: var(--forest); font-size: 1.4rem; }
+.storefront .account-dropdown a, .storefront .account-dropdown button { gap: 14px; padding: 8px; border-radius: 20px; font-size: .97rem; font-weight: 700; }
+
+/* ---------- Ngăn kéo tài khoản (điện thoại) ---------- */
+.storefront .account-drawer { background: #fff; }
+.drawer-who { justify-items: center; padding-block: 30px 18px; text-align: center; border-bottom-style: solid; }
+.drawer-avatar { width: 84px; height: 84px; font-size: 2.5rem; box-shadow: none; }
+.drawer-who strong { font-size: 1.4rem; line-height: 1.25; }
+.drawer-who span:last-child { color: var(--muted); white-space: normal; overflow-wrap: anywhere; }
+.drawer-ico { border-radius: 50%; color: var(--forest); }
+.drawer-list > :nth-child(1) .drawer-ico { background: #fffde0; }
+.drawer-list .drawer-logout .drawer-ico { background: #f7f2f4; color: #c93033; }
+
+@media (max-width: 1000px) {
+  .account-grid { grid-template-columns: minmax(0, 1fr); }
+  .account-side { display: none; }
+}
+@media (max-width: 700px) {
+  .account-page { gap: 18px; padding-block: 12px 30px; }
+  .account-hero { flex-direction: column; gap: 10px; padding: 26px 18px 22px; border-radius: 32px; background: linear-gradient(180deg, #fefbd9, #ffe9f0); text-align: center; }
+  .account-hero-avatar { width: 90px; height: 90px; font-size: 2.6rem; }
+  .account-hero .f1 { right: auto; left: 8%; top: 14%; width: 34px; height: 34px; }
+  .account-hero .f2 { right: 10%; bottom: auto; top: 36%; width: 28px; height: 28px; }
+  .account-hero .s1 { right: 12%; top: 14%; width: 20px; height: 20px; }
+  .account-hero .s2 { display: none; }
+  .account-col { gap: 18px; }
+  .storefront .account-card { padding: 18px; border-radius: 28px !important; }
+  .account-card-head { flex-direction: row; flex-wrap: wrap; }
+  .account-title { font-size: 1.14rem !important; }
+  .account-info, .social-list, .address-list { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #account-addresses .account-card-head .btn { flex: 1 1 100%; justify-content: center; min-height: 46px; border-style: dashed; }
+  .social-text a { white-space: normal; overflow-wrap: anywhere; }
+  .social-row.editing { grid-template-columns: minmax(0, 1fr); }
+  .social-row.editing .social-help { order: 1; }
+  .social-row.editing .social-actions { order: 2; justify-content: flex-end; }
+  .recent-orders a { grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px; }
+  .recent-orders a > svg { display: none; }
+  .recent-thumb { grid-row: span 2; width: 64px; height: 64px; }
+  .recent-total { align-self: start; }
+  .recent-text { grid-column: 2; grid-row: 1; }
+  .recent-total { grid-column: 3; grid-row: 1; }
+  .recent-orders .order-badge { grid-column: 2; grid-row: 2; justify-self: start; }
+  .account-logout-mobile {
+    display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border: 2px solid var(--petal-soft);
+    border-radius: 999px; background: #fff; font-weight: 700;
+  }
+  .security-page { padding-block: 20px 60px; }
+}
+@media (min-width: 701px) and (max-width: 1000px) { .account-logout-mobile { display: none; } }

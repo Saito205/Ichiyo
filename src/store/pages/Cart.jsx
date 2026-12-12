@@ -1,16 +1,17 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { products, site } from '../../shared/content.js'
+import { useEffect, useState } from 'react'
 import { ordersEnabled } from '../../shared/orders.js'
-import { cartShipping, findVariant, formatPrice, isSoldOut, stockOf, unitPriceOf } from '../../shared/price.js'
+import { formatPrice } from '../../shared/price.js'
 import { loadStock } from '../../shared/stock.js'
-import { cartSnapshot, restoreCart, useCart } from '../cart.js'
+import { useCartLines } from '../cartLines.js'
 import Icon from '../components/Icon.jsx'
 import OrderForm, { OrderPlaced } from '../components/OrderForm.jsx'
 import ProductImage from '../components/ProductImage.jsx'
 import QtyStepper from '../components/QtyStepper.jsx'
 import SendOrder from '../components/SendOrder.jsx'
+import { productHref } from '../routes.js'
+import useUndo from '../useUndo.jsx'
 
-function CartItem({ item, index, onOpen, onMinus, onPlus, onSet, onRemove }) {
+function CartItem({ item, index, onMinus, onPlus, onSet, onRemove }) {
   const { variant, quantity, unitPrice, soldOut, stock } = item
   const atMax = soldOut || (stock !== null && quantity >= stock)
   const priceLabel = variant ? formatPrice(unitPrice) : formatPrice(item.price)
@@ -21,14 +22,9 @@ function CartItem({ item, index, onOpen, onMinus, onPlus, onSet, onRemove }) {
       <span className="cart-index" aria-hidden="true">
         {index + 1}
       </span>
-      <button
-        type="button"
-        className="cart-thumb"
-        onClick={() => onOpen(item)}
-        aria-label={`Xem chi tiết ${item.title}`}
-      >
+      <a className="cart-thumb" href={productHref(item.slug, item.variantId)} aria-label={`Xem chi tiết ${item.title}`}>
         <ProductImage src={item.cover} thumb />
-      </button>
+      </a>
       <div className="cart-info">
         {item.category && <span className="card-cat">{item.category}</span>}
         <h2>{item.title}</h2>
@@ -84,57 +80,17 @@ function CartItem({ item, index, onOpen, onMinus, onPlus, onSet, onRemove }) {
   )
 }
 
-// Thanh báo "Đã xóa … · Hoàn tác" ở cuối màn hình, tự ẩn sau vài giây.
-function UndoToast({ undo, onUndo, onClose }) {
-  const timer = useRef(null)
-  useEffect(() => {
-    if (!undo) return
-    clearTimeout(timer.current)
-    timer.current = setTimeout(onClose, 6000)
-    return () => clearTimeout(timer.current)
-  }, [undo, onClose])
-  if (!undo) return null
-  return (
-    <div className="undo-toast" role="status">
-      <Icon name="check" size={18} />
-      <span>{undo.text}</span>
-      <button type="button" onClick={onUndo}>
-        Hoàn tác
-      </button>
-    </div>
-  )
-}
-
-export default function Cart({ onOpen }) {
-  const { items: cartItems, count, increment, decrement, setQuantity, remove, clear } = useCart()
+export default function Cart() {
+  const { items, count, totalPrice, shipping, increment, decrement, setQuantity, remove, clear } = useCartLines()
   const [placed, setPlaced] = useState(null) // đơn vừa đặt thành công
-  const [undo, setUndo] = useState(null) // { text, snapshot }: lần xóa gần nhất, để khách bấm Hoàn tác
-  const closeUndo = useCallback(() => setUndo(null), [])
-  // Xóa nhưng giữ lại ảnh chụp giỏ trước đó để có thể hoàn tác.
-  const withUndo = (text, action) => {
-    const snapshot = cartSnapshot()
-    action()
-    setUndo({ text, snapshot })
-  }
-  // Ghép từng dòng giỏ với thông tin sản phẩm hiện tại.
-  const items = cartItems
-    .map(({ slug, variantId, quantity }) => {
-      const product = products.find((p) => p.slug === slug)
-      if (!product) return null
-      const variant = findVariant(product, variantId)
-      return {
-        ...product,
-        quantity,
-        variantId,
-        variant,
-        unitPrice: unitPriceOf(product, variantId),
-        soldOut: isSoldOut(product, variantId),
-        stock: stockOf(product, variantId),
-      }
-    })
-    .filter(Boolean)
-  const totalPrice = items.reduce((sum, p) => sum + p.unitPrice * p.quantity, 0)
-  const shipping = cartShipping(items, site.shipping) // tính theo cân nặng, khách chỉ thấy số tiền
+  const [withUndo, undoToast] = useUndo()
+
+  // Bấm "Đặt hàng" ở giỏ mở nhanh / "Mua ngay": tới thẳng phần điền thông tin.
+  useEffect(() => {
+    if (!/[?&]step=info\b/.test(window.location.hash)) return undefined
+    const timer = setTimeout(() => document.querySelector('.order-form')?.scrollIntoView({ behavior: 'instant' }), 60)
+    return () => clearTimeout(timer)
+  }, [])
 
   return (
     <section className="wrap cart-page">
@@ -178,7 +134,6 @@ export default function Cart({ onOpen }) {
                 key={`${p.slug}::${p.variantId}`}
                 item={p}
                 index={i}
-                onOpen={onOpen}
                 onMinus={() =>
                   p.quantity === 1
                     ? withUndo(`Đã xóa “${p.title}”`, () => decrement(p.slug, p.variantId))
@@ -226,14 +181,7 @@ export default function Cart({ onOpen }) {
           <SendOrder items={items} count={count} totalPrice={totalPrice} shipping={shipping} alternative={ordersEnabled} />
         </>
       )}
-      <UndoToast
-        undo={placed ? null : undo}
-        onClose={closeUndo}
-        onUndo={() => {
-          restoreCart(undo.snapshot)
-          setUndo(null)
-        }}
-      />
+      {!placed && undoToast}
     </section>
   )
 }

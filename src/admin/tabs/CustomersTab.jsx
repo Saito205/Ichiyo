@@ -12,7 +12,9 @@ import {
 } from '../../shared/auth.js'
 import { cleanPhone, ordersEnabled, statusLabel } from '../../shared/orders.js'
 import { formatPrice } from '../../shared/price.js'
+import { SOCIALS, shortLink } from '../../shared/social.js'
 import { dateTime, searchText } from '../../shared/text.js'
+import { safeUrl } from '../../shared/url.js'
 import useModalDialog from '../../shared/useModalDialog.js'
 import AddressPicker from '../../store/components/AddressPicker.jsx'
 import { adminRpc } from '../api/supabase.js'
@@ -394,6 +396,17 @@ function CustomerDialog({ id, onClose, onChanged, onNotify }) {
             <section className="qt-cust-section">
               <h3>Thông tin cá nhân</h3>
               <ProfileForm key={`p${version}`} customer={detail} onSaved={saved} />
+              {/* Link khách tự thêm ở trang Tài khoản (supabase/social-links.sql) */}
+              {Object.keys(SOCIALS).map((kind) =>
+                safeUrl(detail[kind]) ? (
+                  <p key={kind}>
+                    {SOCIALS[kind].label}:{' '}
+                    <a href={safeUrl(detail[kind])} target="_blank" rel="noreferrer">
+                      {shortLink(detail[kind])}
+                    </a>
+                  </p>
+                ) : null,
+              )}
             </section>
             <section className="qt-cust-section">
               <h3>Đăng nhập</h3>
