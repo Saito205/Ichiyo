@@ -35,5 +35,10 @@
     "dangerSoft": "#fff0f0",
     "onDanger": "#ffffff"
   },
-  "logo": "/uploads/1-2myza2.webp"
+  "logo": "/uploads/1-2myza2.webp",
+  "shipping": {
+    "baseFee": 15000,
+    "baseKg": 2,
+    "extraFee": 5000
+  }
 }
