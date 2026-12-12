@@ -27,6 +27,12 @@
 .cd-steps li[aria-current] { border-color: var(--petal); background: #fff5f8; color: #c93a69; }
 .cd-steps li[aria-current] span { background: var(--green); color: #fff; }
 
+.cd-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block: -6px; color: var(--muted); font-size: .88rem; font-weight: 700; }
+.cd-clear, .cd-remove { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; }
+.cd-clear { min-height: 40px; margin-right: -12px; padding: 0 12px; color: #c93a69; }
+.cd-remove { flex: none; width: 40px; height: 40px; margin: -8px -8px -8px 0; padding: 0; }
+.cd-clear:hover, .cd-remove:hover { background: #fff5f8; color: #c93a69; }
+
 .cd-scroll { display: flex; flex: 1; flex-direction: column; gap: 14px; min-height: 0; margin-inline: -8px; padding-inline: 8px; overflow-y: auto; overscroll-behavior: contain; }
 .cd-items { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .cd-item { display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 10px; border: 2px solid var(--petal-soft); border-radius: 24px; background: #fff; }
@@ -37,20 +43,12 @@
 .cd-name { color: var(--forest); font-size: .95rem; font-weight: 700; line-height: 1.35; text-decoration: none; overflow-wrap: anywhere; }
 .cd-name:hover { color: var(--green); }
 .cd-variant { padding: 3px 12px; border-radius: 999px; background: #f7f2f4; color: var(--muted); font-size: .82rem; font-weight: 700; }
+.cd-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
 .cd-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
 .cd-price { color: var(--green); font-family: var(--font-en); font-size: 1.08rem; font-weight: 800; }
 .cart-drawer .qty-stepper { height: 38px; padding: 3px; border: 0; background: #f7f2f4; }
 .cart-drawer .qty-btn { width: 32px; height: 32px; background: #fff; color: var(--green); }
 .cart-drawer .qty-input { width: 34px; }
-
-.cd-extra { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 10px; border-radius: 22px; background: #e6f7f6; }
-.cd-extra > div { flex: 1; min-width: 0; }
-.cd-extra .cd-thumb { width: 52px; height: 52px; border-radius: 14px; }
-.cd-extra .cd-name { font-size: .84rem; }
-.cd-add {
-  display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
-  background: var(--green); color: #fff; box-shadow: 0 3px 0 var(--primary-hover);
-}
 
 .cd-summary { display: grid; gap: 10px; padding: 16px 22px 18px; border: 2px solid var(--petal-soft); border-radius: 28px; background: #fff; }
 .cd-summary dl { display: grid; gap: 6px; margin: 0; }
@@ -67,7 +65,7 @@
 
 /* Màn hình thấp: cả giỏ cuộn chung để luôn thấy được món hàng */
 .order-form { scroll-margin-top: 104px; } /* không bị thanh đầu trang che */
-@media (max-height: 640px) {
+@media (max-height: 640px), (max-width: 700px) and (max-height: 740px) {
   .cd-panel { overflow-y: auto; }
   .cd-scroll { flex: none; overflow: visible; }
 }
@@ -82,13 +80,15 @@
   .cd-steps { gap: 14px; }
   .cd-steps li, .cd-steps li[aria-current] { padding: 0; border: 0; background: none; font-size: .78rem; }
   .cd-scroll { flex: 0 1 auto; }
+  .cart-drawer .undo-toast { position: fixed; } /* giỏ cuộn chung thì thanh hoàn tác vẫn nằm yên */
+  .cd-panel > .empty { margin-bottom: 64px; }
   .cd-thumb { width: 64px; height: 64px; }
   .cd-summary { padding: 14px 16px 16px; border-radius: 24px; }
   .cd-grand dd { font-size: 1.5rem; }
   .cd-grand dt { font-size: 1.15rem; }
   .storefront .cd-summary .cd-full { padding: 4px; border: 0; background: none; box-shadow: none; font-size: .9rem; }
 }
-@media (max-width: 700px) and (max-height: 640px) { .cd-scroll { flex: none; } }
+@media (max-width: 700px) and (max-height: 740px) { .cd-scroll { flex: none; } }
 @media (prefers-reduced-motion: reduce) { .cart-drawer[open], .cart-drawer::backdrop { animation: none; } }
 
 /* Trang giỏ hàng: khung tổng tiền có lề trong như các khung khác */

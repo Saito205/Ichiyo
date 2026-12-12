@@ -1,7 +1,5 @@
 import { accountsEnabled, useAuth } from '../../shared/auth.js'
-import { newestFirst } from '../../shared/catalog.js'
-import { products } from '../../shared/content.js'
-import { formatPrice, hasVariants, isFullySoldOut, priceRangeLabel } from '../../shared/price.js'
+import { formatPrice } from '../../shared/price.js'
 import useModalDialog from '../../shared/useModalDialog.js'
 import { useCartLines } from '../cartLines.js'
 import { productHref } from '../routes.js'
@@ -17,15 +15,21 @@ function Line({ item, cart, withUndo }) {
   const name = variant ? `${title} (${variant.label})` : title
   const atMax = soldOut || (stock !== null && quantity >= stock)
   const href = productHref(slug, variantId)
+  const removeLine = () => withUndo(`Đã xóa “${title}”`, () => cart.remove(slug, variantId))
   return (
     <li className="cd-item">
       <a className="cd-thumb" href={href} aria-label={`Xem chi tiết ${title}`}>
         <ProductImage src={item.cover} thumb />
       </a>
       <div className="cd-info">
-        <a className="cd-name" href={href}>
-          {title}
-        </a>
+        <div className="cd-top">
+          <a className="cd-name" href={href}>
+            {title}
+          </a>
+          <button type="button" className="cd-remove" aria-label={`Xóa ${name} khỏi giỏ`} title="Xóa khỏi giỏ" onClick={removeLine}>
+            <Icon name="trash" size={18} />
+          </button>
+        </div>
         {variant && <span className="cd-variant">{variant.label}</span>}
         {soldOut && <span className="cart-sold-out">Hết hàng</span>}
         <div className="cd-row">
@@ -33,11 +37,7 @@ function Line({ item, cart, withUndo }) {
           <QtyStepper
             value={quantity}
             label={`Số lượng ${name}`}
-            onMinus={() =>
-              quantity === 1
-                ? withUndo(`Đã xóa “${title}”`, () => cart.remove(slug, variantId))
-                : cart.decrement(slug, variantId)
-            }
+            onMinus={() => (quantity === 1 ? removeLine() : cart.decrement(slug, variantId))}
             onPlus={() => cart.increment(slug, variantId)}
             onSet={(n) => cart.setQuantity(slug, n, variantId)}
             minus={{ label: quantity === 1 ? `Xóa ${name} khỏi giỏ` : `Giảm số lượng ${name}` }}
@@ -53,39 +53,6 @@ function Line({ item, cart, withUndo }) {
   )
 }
 
-// Gợi ý 1 món chưa có trong giỏ, còn hàng (ưu tiên món nổi bật, rồi món mới).
-function suggestion(items) {
-  const inCart = new Set(items.map((i) => i.slug))
-  return products
-    .filter((p) => !inCart.has(p.slug) && !isFullySoldOut(p) && priceRangeLabel(p))
-    .sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || newestFirst(a, b))[0]
-}
-
-function Suggestion({ product, onAdd }) {
-  const href = productHref(product.slug)
-  return (
-    <div className="cd-extra">
-      <a className="cd-thumb" href={href} aria-label={`Xem chi tiết ${product.title}`}>
-        <ProductImage src={product.cover} thumb />
-      </a>
-      <div>
-        <span className="v2-en">GỢI Ý MUA KÈM</span>
-        <a className="cd-name" href={href}>
-          {product.title} · {priceRangeLabel(product)}
-        </a>
-      </div>
-      <button
-        type="button"
-        className="cd-add"
-        aria-label={`Thêm ${product.title} vào giỏ`}
-        onClick={() => onAdd(product.slug, 1, hasVariants(product) ? product.variants.find((v) => !v.soldOut)?.id : '')}
-      >
-        <Icon name="plus" size={18} />
-      </button>
-    </div>
-  )
-}
-
 // Giỏ hàng mở nhanh: máy tính trượt từ bên phải, điện thoại trượt từ dưới lên.
 export default function CartDrawer({ onClose }) {
   const dialogRef = useModalDialog()
@@ -94,7 +61,6 @@ export default function CartDrawer({ onClose }) {
   const { status } = useAuth()
   const [withUndo, undoToast] = useUndo()
   const { items, count, totalPrice, shipping } = cart
-  const extra = items.length ? suggestion(items) : null
 
   return (
     <dialog
@@ -135,13 +101,22 @@ export default function CartDrawer({ onClose }) {
                 </li>
               ))}
             </ol>
+            <div className="cd-bar">
+              <span>{items.length} mặt hàng</span>
+              <button
+                type="button"
+                className="cd-clear"
+                onClick={() => withUndo(`Đã xóa ${items.length} mặt hàng`, cart.clear)}
+              >
+                <Icon name="trash" size={16} /> Xóa tất cả
+              </button>
+            </div>
             <div className="cd-scroll">
               <ul className="cd-items">
                 {items.map((item) => (
                   <Line key={`${item.slug}::${item.variantId}`} item={item} cart={cart} withUndo={withUndo} />
                 ))}
               </ul>
-              {extra && <Suggestion product={extra} onAdd={cart.add} />}
             </div>
             <div className="cd-summary">
               <dl>
