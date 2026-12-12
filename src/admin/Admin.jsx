@@ -21,7 +21,7 @@ const tabs = [
   { id: 'customers', label: 'Khách hàng', icon: 'users', heading: ['Khách hàng', 'Tài khoản khách: xem chi tiết, khóa, xóa, đổi email / mật khẩu, sửa thông tin giao hàng.'] },
   { id: 'products', label: 'Sản phẩm', icon: 'box', heading: ['Sản phẩm', 'Thêm, chỉnh sửa và quản lý toàn bộ sản phẩm.'] },
   { id: 'categories', label: 'Danh mục', icon: 'tag' },
-  { id: 'settings', label: 'Cài đặt', icon: 'sliders', heading: ['Cài đặt', 'Thông tin chung và liên hệ hiển thị trên website.'] },
+  { id: 'settings', label: 'Cài đặt', icon: 'sliders', heading: ['Cài đặt', 'Bấm vào từng mục để xem và chỉnh sửa.'] },
 ]
 
 function Skeletons() {
@@ -156,7 +156,7 @@ export default function Admin() {
         return <CategoriesTab key={revision} {...common} catalog={data.catalog} products={data.products} onSave={actions.saveCatalog} />
       default:
         return (
-          <SettingsTab key={revision} {...common} site={data.site} onSave={actions.saveSite} onError={(m) => notify(m, 'error')} />
+          <SettingsTab key={revision} {...common} site={data.site} onSave={actions.saveSite} onNotify={notify} />
         )
     }
   }

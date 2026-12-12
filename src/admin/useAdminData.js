@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { normalizeCatalog, planCatalogUpdate } from '../shared/catalog.js'
+import { normalizeShipping } from '../shared/price.js'
 import { uniqueId } from '../shared/text.js'
 import { REPO } from './api/config.js'
 import * as gh from './api/github.js'
@@ -147,6 +148,10 @@ export function useAdminActions(data, setData, onSaved) {
   })
 
   const saveSite = write('Đã lưu cài đặt.', async (values) => {
+    // Database tự tính lại phí ship của mỗi đơn. Nếu nó chưa biết đọc phí ship từ cài đặt thì đổi phí
+    // sẽ làm mọi đơn bị từ chối, nên kiểm tra trước (thiếu hàm thì báo file SQL cần chạy và không lưu).
+    if (JSON.stringify(normalizeShipping(values.shipping)) !== JSON.stringify(normalizeShipping(data.site.shipping)))
+      await adminRpc('admin_get_notify_email', {}, 'supabase/shop-settings.sql')
     const site = { ...data.site, ...values, contact: { ...data.site.contact, ...values.contact } }
     await commit('Cập nhật cài đặt website', [gh.jsonFile('content/site.json', site)], [site.logo, site.heroImage])
     setData((prev) => ({ ...prev, site }))

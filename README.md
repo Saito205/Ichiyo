@@ -77,7 +77,9 @@ Mật khẩu do Supabase Auth băm bằng **bcrypt** (web không bao giờ thấ
    rồi `supabase/shipping-tracking.sql` → **Run** (mã vận đơn SPX: bắt buộc nhập mới gửi được đơn, khách xem được mã),
    rồi `supabase/otp-auth.sql` → **Run** (đăng ký / quên mật khẩu bằng OTP, khách tự tạo hồ sơ, bỏ hàm đổi mật khẩu không OTP).
    Sau cùng (khi web đã build xong ít nhất 1 lần) dán `supabase/stock.sql` → **Run** (tồn kho tự trừ / tự cộng) và
-   `supabase/price-check.sql` → **Run** (database tự tính lại giá + phí ship từ `generated/prices.json`, chặn đơn bị sửa giá).
+   `supabase/price-check.sql` → **Run** (bảng giá lấy từ `generated/prices.json`). Cuối cùng, sau khi đã cài email đơn hàng (mục 5),
+   dán `supabase/shop-settings.sql` → **Run** (database tự tính lại giá + phí ship, chặn đơn bị sửa giá; cho phép sửa phí ship
+   và email nhận đơn ở trang quản trị → **Cài đặt**).
 2. **Authentication → Sign In / Providers → Email**: bật **Allow new users to sign up**, bật **Confirm email**,
    **Email OTP Length** = 6. Tài khoản quản lý đơn vẫn chỉ là người có trong bảng `admins`.
 3. **Quên mật khẩu**: Authentication → **URL Configuration** → Site URL `https://ichiyo.pages.dev`, thêm vào
@@ -107,7 +109,7 @@ Workflow `.github/workflows/supabase-keepalive.yml` gọi Supabase mỗi 3 ngày
 - Mỗi sản phẩm có link riêng: `…/#/products/<mã-sản-phẩm>` (nút “Sao chép link” trong cửa sổ chi tiết).
 - Bấm ảnh lớn để xem toàn màn hình: vuốt đổi ảnh, chạm để phóng to.
 - Phí ship tính theo cân nặng (admin nhập kg cho từng sản phẩm / phân loại, chưa nhập thì tính 1kg; khách chỉ thấy phí ship):
-  tổng ≤ 3kg: 14.000đ; mỗi kg vượt thêm (làm tròn lên) +5.000đ.
+  mức phí sửa ở trang quản trị → Cài đặt → **Phí ship**; phần kg lẻ được làm tròn lên.
 - Đặt hàng ngay trong giỏ (tên, SĐT, địa chỉ) → nhận mã đơn; trang **Tra cứu đơn hàng** (`#/order`, link ở chân trang).
 - Tài khoản: nút bên phải giỏ hàng → Đăng nhập / Đăng ký; đã đăng nhập thì hiện avatar chữ cái đầu tên + menu.
   Đặt hàng khi đã đăng nhập: tự điền tên, SĐT, địa chỉ và gắn đơn vào tài khoản.
@@ -127,7 +129,6 @@ npm run build          # build ra thư mục dist/
 content/                     NỘI DUNG (trang quản trị sửa các file này)
   site.json                  thông tin chung, liên hệ, màu sắc
   catalog.json               danh mục
-  guide.json                 trang hướng dẫn mua hàng
   products/*.json            mỗi sản phẩm 1 file
 public/uploads/              ảnh tải lên từ trang quản trị
 public/admin/index.html      chuyển /admin/ sang #/admin
@@ -145,6 +146,7 @@ supabase/otp-auth.sql        đăng ký / quên mật khẩu bằng OTP qua emai
 supabase/order-emails.sql    trigger gửi email thông báo đơn hàng qua Edge Function (sau otp-auth.sql)
 supabase/qr-payment.sql      thanh toán VietQR: trạng thái Chờ thanh toán, tài khoản nhận tiền (sau order-emails.sql)
 supabase/shop-cancel.sql     tiệm hủy đơn kèm lý do bắt buộc (sau qr-payment.sql)
+supabase/shop-settings.sql   kiểm tra giá + phí ship, email nhận đơn sửa trong trang quản trị (sau price-check.sql, order-emails.sql)
 supabase/functions/order-email/index.ts  Edge Function gửi email đơn hàng qua Gmail SMTP
 public/data/vn-address-*.json  đơn vị hành chính Việt Nam (địa chỉ mới 2 cấp / cũ 3 cấp)
 .env                         địa chỉ + khóa công khai của Supabase

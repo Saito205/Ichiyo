@@ -12,10 +12,18 @@ export function parsePrice(value) {
 
 // "45000" -> "45.000 ₫". Chuỗi chữ (ví dụ "Liên hệ") được giữ nguyên.
 // ---------- Phí ship theo cân nặng (khách chỉ thấy số tiền, không thấy cân nặng) ----------
-// Tổng hàng tới 3 kg: 14.000 ₫. Mỗi kg vượt quá 3 kg (phần lẻ tính tròn lên 1 kg): cộng 5.000 ₫.
-export const BASE_SHIPPING_FEE = 14000
-export const BASE_SHIPPING_KG = 3
-export const EXTRA_KG_FEE = 5000
+// Quy tắc nằm trong content/site.json ("shipping"), sửa ở trang quản trị → Cài đặt → Phí ship:
+// tổng hàng tới baseKg kg: baseFee đồng; mỗi kg vượt quá (phần lẻ tính tròn lên 1 kg): cộng extraFee đồng.
+// Số mặc định dưới đây phải giống supabase/shop-settings.sql (dùng khi chưa cài phí ship).
+export const DEFAULT_SHIPPING = { baseFee: 14000, baseKg: 3, extraFee: 5000 }
+export function normalizeShipping(raw) {
+  const pick = (key, min) => {
+    const value = raw?.[key]
+    const n = Number(value)
+    return value === '' || value === null || value === undefined || !Number.isFinite(n) || n < min ? DEFAULT_SHIPPING[key] : n
+  }
+  return { baseFee: pick('baseFee', 0), baseKg: pick('baseKg', 0.1), extraFee: pick('extraFee', 0) }
+}
 // Sản phẩm / phân loại chưa nhập cân nặng thì tính 1 kg.
 export const DEFAULT_WEIGHT_KG = 1
 
@@ -28,14 +36,14 @@ export function parseWeight(value) {
 export const weightOf = (product, variantId = '') =>
   parseWeight(findVariant(product, variantId)?.weight) || parseWeight(product?.weight) || DEFAULT_WEIGHT_KG
 
-export function shippingFee(totalKg) {
-  const kg = Math.round((Number(totalKg) || 0) * 1000) / 1000 // bỏ sai số khi cộng số lẻ
-  if (kg <= BASE_SHIPPING_KG) return BASE_SHIPPING_FEE
-  return BASE_SHIPPING_FEE + Math.ceil(kg - BASE_SHIPPING_KG) * EXTRA_KG_FEE
+export function shippingFee(totalKg, rules) {
+  const { baseFee, baseKg, extraFee } = normalizeShipping(rules)
+  const over = Math.round(((Number(totalKg) || 0) - baseKg) * 1000) / 1000 // bỏ sai số khi cộng số lẻ
+  return over <= 0 ? baseFee : baseFee + Math.ceil(over) * extraFee
 }
-// Phí ship của giỏ: items là các dòng { ...sản phẩm, variantId, quantity }.
-export const cartShipping = (items) =>
-  shippingFee(items.reduce((sum, item) => sum + weightOf(item, item.variantId) * (item.quantity || 0), 0))
+// Phí ship của giỏ: items là các dòng { ...sản phẩm, variantId, quantity }; rules là site.shipping.
+export const cartShipping = (items, rules) =>
+  shippingFee(items.reduce((sum, item) => sum + weightOf(item, item.variantId) * (item.quantity || 0), 0), rules)
 
 // Đơn đã lưu: phí ship = tổng đơn - tiền hàng (đơn cũ trước khi có phí ship sẽ ra 0).
 export const shippingOf = (order) =>

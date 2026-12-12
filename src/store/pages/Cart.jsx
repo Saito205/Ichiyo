@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { products } from '../../shared/content.js'
+import { products, site } from '../../shared/content.js'
 import { ordersEnabled } from '../../shared/orders.js'
 import { cartShipping, findVariant, formatPrice, isSoldOut, stockOf, unitPriceOf } from '../../shared/price.js'
 import { loadStock } from '../../shared/stock.js'
@@ -134,7 +134,7 @@ export default function Cart({ onOpen }) {
     })
     .filter(Boolean)
   const totalPrice = items.reduce((sum, p) => sum + p.unitPrice * p.quantity, 0)
-  const shipping = cartShipping(items) // tính theo cân nặng, khách chỉ thấy số tiền
+  const shipping = cartShipping(items, site.shipping) // tính theo cân nặng, khách chỉ thấy số tiền
 
   return (
     <section className="wrap cart-page">
