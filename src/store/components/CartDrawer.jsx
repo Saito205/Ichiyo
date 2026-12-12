@@ -8,8 +8,6 @@ import Icon from './Icon.jsx'
 import ProductImage from './ProductImage.jsx'
 import QtyStepper from './QtyStepper.jsx'
 
-const STEPS = ['Giỏ hàng', 'Thông tin', 'Thanh toán']
-
 function Line({ item, cart, withUndo }) {
   const { slug, variantId, variant, quantity, soldOut, stock, title } = item
   const name = variant ? `${title} (${variant.label})` : title
@@ -94,13 +92,6 @@ export default function CartDrawer({ onClose }) {
           </div>
         ) : (
           <>
-            <ol className="cd-steps" aria-label="Các bước đặt hàng">
-              {STEPS.map((label, i) => (
-                <li key={label} aria-current={i === 0 ? 'step' : undefined}>
-                  <span>{i + 1}</span> {label}
-                </li>
-              ))}
-            </ol>
             <div className="cd-bar">
               <span>{items.length} mặt hàng</span>
               <button

@@ -104,10 +104,15 @@
 /* Chọn địa chỉ trong sổ địa chỉ */
 .order-address-choice { grid-column: 1 / -1; display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .order-address-choice legend {
-  display: flex; justify-content: space-between; gap: 10px; width: 100%; margin-bottom: 7px;
-  font-size: .85rem; font-weight: 600; color: var(--text);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin-bottom: 10px; padding: 0;
+  color: var(--forest); font-size: 1rem; font-weight: 700;
 }
-.order-address-choice legend a { color: var(--green); font-weight: 500; }
+.order-address-choice legend a {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px 0 11px;
+  border: 2px solid var(--petal-soft); border-radius: 999px; background: #fff;
+  color: #c93a69; font-size: .88rem; font-weight: 700; text-decoration: none; transition: background .15s, border-color .15s;
+}
+.order-address-choice legend a:hover { border-color: var(--petal); background: #fff5f8; }
 .order-address-option {
   display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; cursor: pointer;
   border: 1px solid var(--line); border-radius: 12px; background: var(--white); font-size: .92rem;

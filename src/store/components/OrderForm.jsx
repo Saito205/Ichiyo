@@ -127,7 +127,10 @@ export default function OrderForm({ items, totalPrice, shipping, onPlaced }) {
           {saved.length > 0 && (
             <fieldset className="order-address-choice wide">
               <legend>
-                Giao tới <a href="#/account">Quản lý thông tin giao hàng</a>
+                <span>Giao tới</span>
+                <a href="#/account">
+                  <Icon name="pin" size={16} /> Quản lý địa chỉ
+                </a>
               </legend>
               {saved.map((a) => (
                 <label key={a.id} className={`order-address-option ${picked?.id === a.id ? 'on' : ''}`}>
