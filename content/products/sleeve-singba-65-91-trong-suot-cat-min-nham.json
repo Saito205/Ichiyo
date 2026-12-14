@@ -17,24 +17,34 @@
     {
       "id": "vmwnmr79jhutv",
       "label": "1 pack trong suốt có dán",
-      "price": 18000
+      "price": 18000,
+      "weight": 0.1,
+      "soldOut": false
     },
     {
       "id": "vmwnmr7tlfaxq",
       "label": "1 pack trong suốt không dán",
-      "price": 16000
+      "price": 16000,
+      "weight": 0.1,
+      "soldOut": false
     },
     {
       "id": "vmwnmr86g8rvy",
       "label": "1 pack cát mịn không dán",
-      "price": 16000
+      "price": 16000,
+      "weight": 0.1,
+      "soldOut": false
     },
     {
       "id": "vmwnmr8jmg5bp",
       "label": "1 pack nhám không dán",
-      "price": 16000
+      "price": 16000,
+      "weight": 0.1,
+      "soldOut": false
     }
   ],
   "createdAt": "",
-  "updatedAt": "2026-11-24T04:06:10.893Z"
+  "updatedAt": "2026-12-14T08:56:02.962Z",
+  "weight": "",
+  "soldOut": false
 }
