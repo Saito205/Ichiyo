@@ -5,7 +5,7 @@
   "categoryId": "bo-suu-tap-b",
   "category": "Set gói",
   "summary": "",
-  "description": "",
+  "description": "Set gói Baoda của brand \"I don't want to close!\", gồm 26 chi tiết xinh xắn.",
   "cover": "/uploads/image-2026-11-24-115604163-p9s2hz.webp",
   "gallery": [
     "/uploads/image-2026-11-24-115610283-d4jius.webp",
@@ -17,5 +17,7 @@
   "featured": false,
   "order": 7,
   "createdAt": "2026-11-24T04:57:32.303Z",
-  "updatedAt": "2026-11-24T04:57:32.303Z"
+  "updatedAt": "2026-12-15T03:37:12.363Z",
+  "weight": 0.2,
+  "soldOut": false
 }
