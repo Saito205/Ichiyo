@@ -4,7 +4,7 @@
   "variants": [],
   "categoryId": "bo-suu-tap-b",
   "category": "Set gói",
-  "summary": "",
+  "summary": "Set gói Seventeen Youth hay còn gọi là Thanh xuân tuổi 17, do brand Pluto Studio phát hành. Set gói gồm 26  tiết.",
   "description": "",
   "cover": "/uploads/image-2026-11-24-161243383-lgpiui.webp",
   "gallery": [
@@ -18,5 +18,7 @@
   "featured": false,
   "order": 14,
   "createdAt": "2026-11-24T09:13:35.193Z",
-  "updatedAt": "2026-11-24T09:13:35.193Z"
+  "updatedAt": "2026-12-15T03:38:30.583Z",
+  "weight": 0.2,
+  "soldOut": false
 }
