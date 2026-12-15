@@ -164,7 +164,10 @@ function VariantsEditor({ variants, productWeight, onChange }) {
       <button
         type="button"
         className="qt-btn ghost"
-        onClick={() => onChange([...variants, { id: newVariantId(), label: '', price: '', weight: '', stock: '', soldOut: false }])}
+        // Phân loại mới lấy sẵn cân nặng chung đã nhập (nếu có), sửa lại được.
+        onClick={() =>
+          onChange([...variants, { id: newVariantId(), label: '', price: '', weight: String(parseWeight(productWeight) || ''), stock: '', soldOut: false }])
+        }
       >
         <AdminIcon name="plus" /> Thêm phân loại
       </button>
@@ -212,7 +215,8 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
       link = checkUrl(form.link, 'Liên kết ngoài')
       weight = cleanWeight(form.weight, 'của sản phẩm')
       stock = cleanStock(form.stock, 'của sản phẩm')
-      savedVariants = cleanVariants(variants)
+      // Có phân loại thì cân nặng nằm ở từng phân loại; loại nào để trống mà trước đó có cân nặng chung thì giữ số đó.
+      savedVariants = cleanVariants(variants).map((v) => (v.weight || !weight ? v : { ...v, weight }))
     } catch (err) {
       return setError(err.message)
     }
@@ -223,7 +227,7 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
         // Có phân loại thì giá chung là giá thấp nhất; giá thật nằm ở từng phân loại.
         price: savedVariants.length ? Math.min(...savedVariants.map((v) => v.price)) : cleanPrice(form.price),
         variants: savedVariants,
-        weight: weight ?? '',
+        weight: savedVariants.length ? '' : (weight ?? ''),
         // Có phân loại thì tồn kho nằm ở từng phân loại.
         stock: savedVariants.length ? '' : stock,
         categoryId: category?.id || '',
@@ -291,8 +295,14 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
                 <input
                   className="qt-input"
                   inputMode="decimal"
-                  placeholder={`Ví dụ: 0.2 (để trống thì tính ${DEFAULT_WEIGHT_KG} kg)`}
+                  placeholder={
+                    variants.length
+                      ? 'Nhập cân nặng ở từng phân loại bên dưới'
+                      : `Ví dụ: 0.2 (để trống thì tính ${DEFAULT_WEIGHT_KG} kg)`
+                  }
+                  disabled={variants.length > 0}
                   {...text('weight')}
+                  value={variants.length ? '' : (form.weight ?? '')} // cân nặng chung ẩn đi, đã chuyển vào phân loại khi lưu
                 />
               </label>
               <label className="qt-field">
