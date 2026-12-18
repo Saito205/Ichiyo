@@ -40,7 +40,7 @@ export default function OverviewTab({ products, categories, onGo }) {
     count: products.filter((p) => categoryFor(p.data, categories)?.id === c.id).length,
   }))
   const uncategorized = products.filter((p) => !categoryFor(p.data, categories)).length
-  if (uncategorized) byCategory.push({ name: 'Chưa phân loại', count: uncategorized })
+  if (uncategorized) byCategory.push({ name: 'Chưa có danh mục', count: uncategorized })
   const bars = byCategory.sort((a, b) => b.count - a.count).slice(0, 8)
   const max = Math.max(1, ...bars.map((b) => b.count))
 

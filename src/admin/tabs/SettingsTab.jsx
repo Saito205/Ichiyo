@@ -163,7 +163,7 @@ export default function SettingsTab({ site, onSave, onNotify, onDirtyChange }) {
         )}
       </Section>
 
-      <Section {...section('home')} icon="home" title="Trang chủ" hint="Tiêu đề, mô tả, ảnh bìa, phần giới thiệu">
+      <Section {...section('home')} icon="home" title="Trang chủ" hint="Tiêu đề, mô tả, ảnh bìa">
         {siteForm(
           <>
             <label className="qt-field">
@@ -175,14 +175,6 @@ export default function SettingsTab({ site, onSave, onNotify, onDirtyChange }) {
               <textarea className="qt-input" rows={3} {...field('heroText')} />
             </label>
             <ImageField label="Ảnh trang chủ" {...image('heroImage')} />
-            <label className="qt-field">
-              <span className="qt-label">Tiêu đề giới thiệu thêm trên Trang chủ</span>
-              <input className="qt-input" {...field('aboutTitle')} />
-            </label>
-            <label className="qt-field">
-              <span className="qt-label">Nội dung giới thiệu thêm</span>
-              <textarea className="qt-input" rows={4} {...field('aboutText')} />
-            </label>
           </>,
         )}
       </Section>

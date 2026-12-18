@@ -123,8 +123,8 @@ function VariantsEditor({ variants, productWeight, onChange }) {
                 <input
                   className="qt-input"
                   inputMode="decimal"
-                  placeholder={`${parseWeight(productWeight) || DEFAULT_WEIGHT_KG}`}
-                  title="Để trống thì dùng cân nặng của sản phẩm"
+                  placeholder={`${DEFAULT_WEIGHT_KG}`}
+                  title={`Để trống thì tính ${DEFAULT_WEIGHT_KG} kg`}
                   value={v.weight}
                   onChange={(e) => setVariant(v.id, { weight: e.target.value })}
                 />
@@ -140,7 +140,7 @@ function VariantsEditor({ variants, productWeight, onChange }) {
                   onChange={(e) => setVariant(v.id, { stock: e.target.value })}
                 />
               </label>
-              <label className="qt-check variant-sold-out" title="Phân loại này tạm hết hàng">
+              <label className="qt-check variant-sold-out" title="Tạm ngừng bán riêng phân loại này">
                 <input
                   type="checkbox"
                   checked={!!v.soldOut}
@@ -321,8 +321,7 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
 
             <VariantsEditor variants={variants} productWeight={form.weight} onChange={set('variants')} />
 
-            <div className="qt-row">
-              <label className="qt-field">
+            <label className="qt-field">
                 <span className="qt-label">Danh mục</span>
                 <select
                   className="qt-input"
@@ -332,7 +331,7 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
                     setForm((prev) => ({ ...prev, categoryId: c?.id || '', category: c?.name || '' }))
                   }}
                 >
-                  <option value="">Chưa phân loại</option>
+                  <option value="">Chưa có danh mục</option>
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
@@ -340,23 +339,18 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
                   ))}
                 </select>
               </label>
-              <label className="qt-field">
-                <span className="qt-label">Thứ tự phụ (số nhỏ trước)</span>
-                <input className="qt-input" type="number" min="0" {...text('order')} />
-              </label>
-            </div>
 
             {!categories.length && (
               <p className="qt-hint">
-                Tạo danh mục trong tab “Danh mục” trước khi phân loại sản phẩm.
+                Tạo danh mục trong tab “Danh mục” trước để xếp sản phẩm vào nhóm.
               </p>
             )}
             <label className="qt-field">
-              <span className="qt-label">Mô tả ngắn</span>
+              <span className="qt-label">Câu giới thiệu ngắn — hiện trên thẻ sản phẩm và ngay dưới giá</span>
               <textarea className="qt-input" rows={2} {...text('summary')} />
             </label>
             <label className="qt-field">
-              <span className="qt-label">Mô tả chi tiết</span>
+              <span className="qt-label">Mô tả đầy đủ — hiện trong khung “Mô tả sản phẩm” ở trang chi tiết</span>
               <textarea className="qt-input" rows={5} {...text('description')} />
               <span className="qt-hint">Để trống một dòng để xuống đoạn mới.</span>
             </label>
@@ -372,6 +366,9 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
             <label className="qt-field">
               <span className="qt-label">Liên kết ngoài (không bắt buộc)</span>
               <input className="qt-input" type="url" placeholder="https://" {...text('link')} />
+              <span className="qt-hint">
+                Có link thì trang sản phẩm hiện nút “Xem thêm ở trang ngoài” (ví dụ link video hoặc trang hãng).
+              </span>
             </label>
             <label className="qt-check">
               <input
@@ -387,8 +384,14 @@ export default function ProductEditor({ product, categories, onSave, onDelete, o
                 checked={!!form.soldOut}
                 onChange={(e) => set('soldOut')(e.target.checked)}
               />
-              Hết hàng (khách vẫn xem được nhưng không thêm vào giỏ được)
+              {variants.length
+                ? 'Tạm ngừng bán cả sản phẩm (mọi phân loại đều không thêm vào giỏ được)'
+                : 'Tạm ngừng bán (khách vẫn xem được nhưng không thêm vào giỏ được)'}
             </label>
+            <p className="qt-hint">
+              Hết hàng thật thì nhập tồn kho là 0, nhập lại số mới là web tự mở bán. Ô tick này dùng khi muốn
+              ngừng bán dù vẫn còn hàng; nhớ bỏ tick khi bán lại.
+            </p>
           </div>
 
           <div className="qt-dialog-foot">

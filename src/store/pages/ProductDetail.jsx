@@ -280,7 +280,7 @@ function Detail({ product }) {
             )}
             {link && (
               <a href={link} target="_blank" rel="noreferrer" className="text-link">
-                <Icon name="external" size={18} /> Xem thêm
+                <Icon name="external" size={18} /> Xem thêm ở trang ngoài
               </a>
             )}
           </div>

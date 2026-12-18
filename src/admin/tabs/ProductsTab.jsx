@@ -33,7 +33,8 @@ function missingInfo(data, categories) {
   const variants = Array.isArray(data.variants) ? data.variants : []
   if (variants.length ? variants.some((v) => !parsePrice(v.price)) : !String(data.price ?? '').trim()) missing.push('giá')
   if (!String(data.description || '').trim()) missing.push('mô tả')
-  if (!parseWeight(data.weight)) missing.push('cân nặng')
+  // Có phân loại thì cân nặng nằm ở từng phân loại.
+  if (variants.length ? variants.some((v) => !parseWeight(v.weight)) : !parseWeight(data.weight)) missing.push('cân nặng')
   return missing
 }
 
