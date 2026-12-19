@@ -54,7 +54,7 @@
   .cart-remove { padding: 9px; }
   .cart-remove span { display: none; }
   .cart-footer { flex-direction: column-reverse; align-items: stretch; }
-  .cart-total { justify-content: space-between; }
+  .cart-total { min-width: 0; }
 }
 
 /* Gửi đơn: sao chép đơn hàng dạng chữ + mở khung chat của tiệm */
