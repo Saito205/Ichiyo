@@ -5,12 +5,16 @@
     {
       "id": "vmwu7w3ku61m7",
       "label": "1p 20c sleeve badge 58mm",
-      "price": 15000
+      "price": 15000,
+      "weight": 0.1,
+      "soldOut": false
     },
     {
       "id": "vmwu7wr3beev7",
       "label": "1p 20c sleeve badge 75mm",
-      "price": 17000
+      "price": 17000,
+      "weight": 0.1,
+      "soldOut": false
     }
   ],
   "categoryId": "cat-2fe20bd7-8932-4876-b15e-a6a4023f588c",
@@ -27,5 +31,7 @@
   "featured": false,
   "order": 6,
   "createdAt": "2026-11-24T04:54:17.732Z",
-  "updatedAt": "2026-11-24T04:54:17.732Z"
+  "updatedAt": "2026-12-20T07:07:55.480Z",
+  "weight": "",
+  "soldOut": false
 }
