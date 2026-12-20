@@ -5,7 +5,9 @@
     {
       "id": "vmwuh9v23aoch",
       "label": "1 pack 20 cái",
-      "price": 25000
+      "price": 25000,
+      "weight": 0.2,
+      "soldOut": false
     }
   ],
   "categoryId": "cat-2fe20bd7-8932-4876-b15e-a6a4023f588c",
@@ -21,5 +23,7 @@
   "featured": false,
   "order": 15,
   "createdAt": "2026-11-24T09:14:44.399Z",
-  "updatedAt": "2026-11-24T09:14:44.399Z"
+  "updatedAt": "2026-12-20T07:13:02.796Z",
+  "weight": "",
+  "soldOut": false
 }
