@@ -5,12 +5,16 @@
     {
       "id": "vmwu5i23yetxi",
       "label": "1 cặp",
-      "price": 5000
+      "price": 5000,
+      "weight": 0.2,
+      "soldOut": false
     },
     {
       "id": "vmwu5i6nctclo",
       "label": "10 cặp",
-      "price": 40000
+      "price": 40000,
+      "weight": 1,
+      "soldOut": false
     }
   ],
   "categoryId": "bo-suu-tap-a",
@@ -26,5 +30,7 @@
   "featured": false,
   "order": 4,
   "createdAt": "2026-11-24T03:49:10.463Z",
-  "updatedAt": "2026-11-24T03:49:55.363Z"
+  "updatedAt": "2026-12-20T07:06:43.939Z",
+  "weight": "",
+  "soldOut": false
 }
