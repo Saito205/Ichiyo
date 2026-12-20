@@ -5,17 +5,23 @@
     {
       "id": "vmwu860z2btzt",
       "label": "10 túi chấm bi trắng",
-      "price": 7000
+      "price": 7000,
+      "weight": 0.2,
+      "soldOut": false
     },
     {
       "id": "vmwu8699pv96u",
       "label": "10 túi chấm bi hồng",
-      "price": 7000
+      "price": 7000,
+      "weight": 0.2,
+      "soldOut": false
     },
     {
       "id": "vmwu86ct8bqka",
       "label": "10 túi chấm bi xanh",
-      "price": 7000
+      "price": 7000,
+      "weight": 0.2,
+      "soldOut": false
     }
   ],
   "categoryId": "cat-4b17ca2b-ae8a-41a8-951b-fab2ae2a51cd",
@@ -32,5 +38,7 @@
   "featured": false,
   "order": 8,
   "createdAt": "2026-11-24T05:01:29.217Z",
-  "updatedAt": "2026-11-24T05:01:29.217Z"
+  "updatedAt": "2026-12-20T07:09:34.220Z",
+  "weight": "",
+  "soldOut": false
 }
