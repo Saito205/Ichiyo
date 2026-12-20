@@ -19,5 +19,7 @@
   "featured": true,
   "order": 11,
   "createdAt": "2026-11-24T09:05:08.181Z",
-  "updatedAt": "2026-11-24T09:05:08.181Z"
+  "updatedAt": "2026-12-20T07:10:26.066Z",
+  "weight": 0.2,
+  "soldOut": false
 }
