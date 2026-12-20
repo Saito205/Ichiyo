@@ -5,12 +5,16 @@
     {
       "id": "vmwu67izpgzwt",
       "label": "10 cặp",
-      "price": 15000
+      "price": 15000,
+      "weight": 0.2,
+      "soldOut": false
     },
     {
       "id": "vmwu67mvwwvai",
       "label": "30 cặp",
-      "price": 36000
+      "price": 36000,
+      "weight": 0.6,
+      "soldOut": false
     }
   ],
   "categoryId": "cat-2fe20bd7-8932-4876-b15e-a6a4023f588c",
@@ -26,5 +30,7 @@
   "featured": true,
   "order": 5,
   "createdAt": "2026-11-24T04:05:11.775Z",
-  "updatedAt": "2026-11-24T04:06:32.091Z"
+  "updatedAt": "2026-12-20T07:12:09.981Z",
+  "weight": "",
+  "soldOut": false
 }
