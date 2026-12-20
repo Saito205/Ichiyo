@@ -5,7 +5,9 @@
     {
       "id": "vmwuh01rbxojq",
       "label": "1p 100c trong suốt không dán",
-      "price": 25000
+      "price": 25000,
+      "weight": 0.2,
+      "soldOut": false
     }
   ],
   "categoryId": "cat-2fe20bd7-8932-4876-b15e-a6a4023f588c",
@@ -22,5 +24,7 @@
   "featured": false,
   "order": 12,
   "createdAt": "2026-11-24T09:09:56.914Z",
-  "updatedAt": "2026-11-24T09:10:14.980Z"
+  "updatedAt": "2026-12-20T07:10:40.619Z",
+  "weight": "",
+  "soldOut": false
 }
