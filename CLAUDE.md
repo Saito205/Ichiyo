@@ -7,7 +7,7 @@ Web bán đồ gói hàng (tiếng Việt). React 19 + Vite, router dùng hash (
 - Kiểm tra: `npm run lint --silent` rồi `npm run build --silent` (không có test tự động).
 - Chạy thử: dev server cổng 5173 (launch config `ichiyo-dev`), không chạy bằng Bash.
 - Đưa lên web: commit lên `main` + push → GitHub Actions (`.github/workflows/deploy.yml`) build và deploy GitHub Pages (~1–2 phút).
-  Chủ tiệm cho phép commit + push ngay sau khi kiểm tra xong, không cần hỏi. Trước khi push luôn `git pull --rebase`
+  Kiểm tra xong thì nói cho chủ tiệm đã sửa gì, chờ chủ tiệm duyệt rồi mới commit + push. Trước khi push luôn `git pull --rebase`
   (trang quản trị tự commit nội dung lên `main`).
 - Web thật: https://saito205.github.io/Ichiyo/ (bản phụ https://ichiyo.pages.dev). Quản trị: `#/admin`.
 - Máy Windows, không có Python: sửa hàng loạt bằng script node. File có thể là CRLF.
