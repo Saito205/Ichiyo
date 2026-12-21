@@ -9,19 +9,20 @@ import QrPayment from './QrPayment.jsx'
 const empty = { name: '', phone: '', address: '', note: '' }
 const OTHER = 'other' // lựa chọn "Giao tới địa chỉ khác"
 
-// Kiểm tra trước khi gửi (máy chủ kiểm tra lại lần nữa).
+// Kiểm tra trước khi gửi (máy chủ kiểm tra lại lần nữa). Trả về [ô bị sai, lời nhắn] hoặc null.
 function validate(form) {
-  if (form.name.trim().length < 2) return 'Hãy nhập họ tên người nhận.'
-  if (!isValidPhone(form.phone)) return 'Số điện thoại chưa đúng (10 hoặc 11 số, bắt đầu bằng 0).'
+  if (form.name.trim().length < 2) return ['name', 'Hãy nhập họ tên người nhận.']
+  if (!isValidPhone(form.phone)) return ['phone', 'Số điện thoại chưa đúng (10 hoặc 11 số, bắt đầu bằng 0).']
   if (form.address.trim().length < 10)
-    return 'Hãy nhập địa chỉ nhận hàng đầy đủ (số nhà, đường, phường/xã, tỉnh/thành).'
-  return ''
+    return ['address', 'Hãy nhập địa chỉ nhận hàng đầy đủ (số nhà, đường, phường/xã, tỉnh/thành).']
+  return null
 }
 
 // Form đặt hàng ở cuối giỏ: gửi đơn lên Supabase, thành công thì báo mã đơn cho trang giỏ hàng.
 export default function OrderForm({ items, totalPrice, shipping, onPlaced }) {
   const [form, setForm] = useState(empty)
   const [error, setError] = useState('')
+  const [badField, setBadField] = useState('') // ô đang bị sai: tô đỏ cho khách thấy
   const [busy, setBusy] = useState(false)
   const [paying, setPaying] = useState(false) // đang mở cửa sổ chọn cách thanh toán
   const [payError, setPayError] = useState('')
@@ -54,8 +55,13 @@ export default function OrderForm({ items, totalPrice, shipping, onPlaced }) {
   // Giỏ cũ có thể nhiều hơn số tiệm còn (tiệm vừa cập nhật tồn kho).
   const overStock = items.filter((p) => !p.soldOut && p.stock !== null && p.stock !== undefined && p.quantity > p.stock)
   const field = (key) => ({
+    name: key,
     value: form[key],
-    onChange: (e) => setForm((prev) => ({ ...prev, [key]: e.target.value })),
+    'aria-invalid': badField === key || undefined,
+    onChange: (e) => {
+      setForm((prev) => ({ ...prev, [key]: e.target.value }))
+      if (badField === key) setBadField('')
+    },
   })
 
   // Bấm "Đặt hàng": kiểm tra thông tin rồi mở cửa sổ chọn cách thanh toán.
@@ -66,9 +72,17 @@ export default function OrderForm({ items, totalPrice, shipping, onPlaced }) {
       ? `Bỏ món đang hết hàng khỏi giỏ trước khi đặt: ${soldOut.map((p) => p.title).join(', ')}.`
       : overStock.length
         ? `Không đủ hàng: ${overStock.map((p) => `${p.title} (còn ${p.stock})`).join(', ')}. Giảm số lượng rồi đặt lại.`
-        : validate(orderForm)
-    setError(problem)
-    if (problem) return
+        : null
+    const invalid = problem ? null : validate(orderForm)
+    setError(problem || invalid?.[1] || '')
+    setBadField(invalid?.[0] || '')
+    if (invalid && !useSaved) {
+      // Lời nhắn nằm cuối form: đưa khách lên đúng ô cần sửa.
+      const input = event.currentTarget.querySelector(`[name="${invalid[0]}"]`)
+      input?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      input?.focus({ preventScroll: true })
+    }
+    if (problem || invalid) return
     setPayError('')
     setPaying(true)
   }
@@ -103,10 +117,7 @@ export default function OrderForm({ items, totalPrice, shipping, onPlaced }) {
       <form className="order-form" onSubmit={submit} noValidate>
         <div className="order-form-head">
           <h2>Đặt hàng</h2>
-          <p>
-            Điền thông tin nhận hàng. Phí ship của đơn này: {formatPrice(shipping)}. Bấm Đặt hàng để chọn cách
-            thanh toán.
-          </p>
+          <p>Điền thông tin nhận hàng, sau đó chọn cách thanh toán.</p>
           {accountsEnabled && status === 'guest' && (
             <p className="order-account-hint">
               <Icon name="user" size={16} />
@@ -159,7 +170,7 @@ export default function OrderForm({ items, totalPrice, shipping, onPlaced }) {
             <>
               <label className="order-field">
                 <span>Họ tên người nhận</span>
-                <input autoComplete="name" maxLength={80} required {...field('name')} />
+                <input autoComplete="name" maxLength={80} placeholder="Ví dụ: Nguyễn Thị Mây" required {...field('name')} />
               </label>
               <label className="order-field">
                 <span>Số điện thoại</span>
@@ -191,7 +202,7 @@ export default function OrderForm({ items, totalPrice, shipping, onPlaced }) {
         )}
         <div className="order-submit">
           <span>
-            Tổng cộng (gồm ship): <strong>{formatPrice(totalPrice + shipping)}</strong>
+            Tổng cộng: <strong>{formatPrice(totalPrice + shipping)}</strong>
           </span>
           <button type="submit" className="btn" disabled={busy}>
             {busy ? 'Đang gửi đơn…' : 'Đặt hàng'} {!busy && <Icon name="arrow" size={18} />}

@@ -118,6 +118,9 @@ function BottomNav({ page }) {
           <span className="bnav-icon">
             <CuteIcon name={item.icon} size={30} />
           </span>
+          <span className="bnav-label" aria-hidden="true">
+            {item.label}
+          </span>
         </a>
       ))}
     </nav>
@@ -190,7 +193,7 @@ export default function Header({ page = 'home', onCart }) {
           ))}
         </nav>
         <div className="header-cart" ref={cartRef}>
-          <NavLink route={cartRoute} page={page} count={count} showLabel={false} onClick={openCart} />
+          <NavLink route={cartRoute} page={page} count={count} onClick={openCart} />
           <AccountMenu page={page} />
         </div>
       </div>

@@ -66,6 +66,10 @@ export default function AccountDrawer({ page }) {
       >
         {signedIn ? initial : <CuteIcon name="user" size={30} />}
       </button>
+      {/* Chữ nhỏ dưới nút (chỉ hiện trên điện thoại) để khách biết nút này là gì */}
+      <span className="corner-label" aria-hidden="true" onClick={() => setOpen(true)}>
+        {signedIn ? 'Tài khoản' : 'Đăng nhập'}
+      </span>
       {open &&
         createPortal(
           <div className="drawer-layer">

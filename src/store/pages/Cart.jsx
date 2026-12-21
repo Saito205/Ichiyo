@@ -117,7 +117,7 @@ export default function Cart() {
         <>
           <div className="results-heading">
             <p className="count" role="status">
-              {items.length} mặt hàng · Tổng cộng {count} món
+              {count} món
             </p>
             <button
               type="button"

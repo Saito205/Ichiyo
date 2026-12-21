@@ -22,8 +22,17 @@ const shelves = categories
   .filter((c) => c.count > 0)
 
 const newest = () => products.filter((p) => !isFullySoldOut(p)).sort(newestFirst)
+
+// Món giới thiệu: chọn trong content/site.json (spotlight: { slug, title }).
+// Món đó hết hàng hoặc bị gỡ thì tự lấy món mới nhất còn hàng.
+function spotlightProduct() {
+  const chosen = findProduct(site.spotlight?.slug || '')
+  return chosen?.cover && !isFullySoldOut(chosen) ? chosen : newest().find((p) => p.cover)
+}
+
+// Nhóm Nổi bật bỏ món đang ở khung giới thiệu bên dưới, để một món không hiện 2 lần liền nhau.
 const TABS = [
-  ['featured', 'Nổi bật', () => homeProducts(products)],
+  ['featured', 'Nổi bật', () => homeProducts(products.filter((p) => p !== spotlightProduct()))],
   ['newest', 'Mới về', newest],
 ]
 
@@ -45,7 +54,7 @@ function Picks({ num }) {
       </SectionHead>
       <div className="home-grid">
         {list.map((p) => (
-          <ProductCard key={p.slug} product={p} />
+          <ProductCard key={p.slug} product={p} hideFeatured={tab === 'featured'} />
         ))}
       </div>
       <p className="home-more">
@@ -57,15 +66,12 @@ function Picks({ num }) {
   )
 }
 
-// Món giới thiệu: chọn trong content/site.json (spotlight: { slug, title }).
-// Món đó hết hàng hoặc bị gỡ thì tự lấy món mới nhất còn hàng.
 function Spotlight() {
   const { add } = useCart()
   const [picking, setPicking] = useState(false)
-  const chosen = findProduct(site.spotlight?.slug || '')
-  const product = chosen?.cover && !isFullySoldOut(chosen) ? chosen : newest().find((p) => p.cover)
+  const product = spotlightProduct()
   if (!product) return null
-  const title = (product === chosen && site.spotlight?.title) || product.title
+  const title = (product.slug === site.spotlight?.slug && site.spotlight?.title) || product.title
   const price = priceRangeLabel(product)
   const photos = [product.cover, ...(product.gallery ?? [])].filter(Boolean).slice(0, 2)
   const choose = product.variants.length > 1 // nhiều phân loại: hỏi khách muốn loại nào

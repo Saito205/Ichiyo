@@ -61,6 +61,8 @@
 .storefront .variant-chip-price { font-family: var(--font-en); font-weight: 700; color: var(--green); }
 .pd-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; width: 100%; }
 .pd-add { flex: 1 1 220px; justify-content: center; }
+/* Mua ngay: hàng riêng, rộng hết khung, để không nằm lẻ loi dưới nút Thêm vào giỏ */
+.pd-buy > .btn-outline { flex: 1 1 100%; justify-content: center; }
 .pd-buy .btn:disabled, .pd-bar .btn:disabled { opacity: .55; cursor: not-allowed; }
 .pd-page .qty-stepper { height: 48px; padding: 4px; border: 0; background: #f7f2f4; }
 .pd-page .qty-btn { width: 40px; height: 40px; background: #fff; color: var(--green); }

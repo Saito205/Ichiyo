@@ -82,7 +82,8 @@ function CardCartButton({ product }) {
   )
 }
 
-export default function ProductCard({ product }) {
+// hideFeatured: bỏ nhãn "Nổi bật" khi cả danh sách đều là món nổi bật (tab Nổi bật ở trang chủ).
+export default function ProductCard({ product, hideFeatured = false }) {
   const priceLabel = priceRangeLabel(product)
   const soldOut = isFullySoldOut(product)
   const stock = totalStock(product)
@@ -91,7 +92,7 @@ export default function ProductCard({ product }) {
       <a className="card-open" href={productHref(product.slug)} aria-label={`Xem chi tiết ${product.title}`}>
         <div className="card-media">
           <ProductImage src={product.cover} thumb loading="lazy" />
-          {soldOut ? <SoldOutBadge /> : product.featured && <FeaturedBadge />}
+          {soldOut ? <SoldOutBadge /> : product.featured && !hideFeatured && <FeaturedBadge />}
         </div>
         <div className="card-body">
           {product.category && <span className="card-cat">{product.category}</span>}
@@ -100,7 +101,7 @@ export default function ProductCard({ product }) {
           {soldOut ? (
             <span className="card-stock out">Hết hàng</span>
           ) : (
-            stock !== null && <span className={`card-stock ${stock <= 5 ? 'low' : ''}`}>Còn {stock} sản phẩm</span>
+            stock !== null && <span className={`card-stock ${stock <= 5 ? 'low' : ''}`}>{stock <= 5 ? 'Sắp hết hàng' : 'Còn hàng'}</span>
           )}
           {product.summary && <p>{product.summary}</p>}
         </div>

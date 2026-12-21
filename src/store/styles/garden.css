@@ -70,6 +70,10 @@
 .storefront .lookup-form input:focus {
   outline: 0; border-color: var(--petal); box-shadow: 0 0 0 4px rgba(var(--petal-rgb), .25);
 }
+/* Ô khách điền sai (bấm Đặt hàng khi còn thiếu): viền đỏ, kể cả lúc đang gõ */
+.storefront .order-field [aria-invalid="true"], .storefront .order-field [aria-invalid="true"]:focus {
+  border-color: var(--danger, #d9383a); box-shadow: 0 0 0 4px rgba(217, 56, 58, .15);
+}
 .storefront .otp-box input { border-width: 2px; border-radius: 16px; }
 .storefront input[type="radio"], .storefront input[type="checkbox"] { accent-color: var(--green); }
 
@@ -371,10 +375,9 @@
 .account-dropdown a, .account-dropdown button { gap: 12px; }
 
 @media (max-width: 700px) {
-  /* Thanh dưới: chỉ còn icon, mục đang mở có nền hồng nhạt và icon nhún lên */
-  .bnav-label { display: none; }
-  .bnav-item { min-height: 54px; padding: 6px 2px; border: 0; background: none; width: 100%; font: inherit; cursor: pointer; }
-  .bnav-item .cute-icon { width: 30px; height: 30px; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+  /* Thanh dưới: icon + chữ nhỏ, mục đang mở có nền hồng nhạt và icon nhún lên */
+  .bnav-item { min-height: 56px; padding: 4px 2px; border: 0; background: none; width: 100%; font: inherit; cursor: pointer; }
+  .bnav-item .cute-icon { width: 26px; height: 26px; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
   .bnav-item.active { background: var(--mint); }
   .bnav-item.active .cute-icon { transform: translateY(-2px) scale(1.1); }
   .bnav-icon .nav-badge { top: -4px; right: -10px; }
@@ -470,6 +473,7 @@
    Điện thoại: góc trái = tài khoản (chữ cái, mở ngăn kéo), giữa = logo, góc phải = giỏ hàng.
    ===================================================================== */
 .header-drawer { display: none; }
+.corner-label { display: none; }
 .drawer-trigger {
   display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 3px solid #fff; border-radius: 50%;
   background: linear-gradient(150deg, #d2f5c2, var(--aqua)); color: var(--forest);
@@ -482,7 +486,11 @@
 
 @media (max-width: 700px) {
   .site-header .header-inner { grid-template-columns: 52px minmax(0, 1fr) 52px; align-items: center; gap: 6px; }
-  .header-drawer { display: flex; grid-column: 1; justify-self: start; }
+  .header-drawer { display: flex; flex-direction: column; align-items: center; gap: 3px; grid-column: 1; justify-self: start; }
+  /* Chữ nhỏ dưới nút tài khoản (trái) và giỏ hàng (phải) */
+  .corner-label, .site-header .header-cart .nav-item .nav-label {
+    display: block; color: var(--forest); font-size: .66rem; font-weight: 800; line-height: 1.1; white-space: nowrap; cursor: pointer;
+  }
   .site-header .logo { grid-column: 2; justify-self: center; }
   .site-header .header-cart { display: flex; grid-column: 3; justify-self: end; align-self: center; }
   .site-header .header-cart .account-menu, .site-header .header-cart .account-link { display: none; }
