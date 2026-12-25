@@ -1,0 +1,37 @@
+{
+  "title": "Băng keo washi KAMOI Wazakura hồng pastel",
+  "price": 15000,
+  "variants": [
+    {
+      "id": "vmy36a3yc32si",
+      "label": "Lẻ 1 cuộn",
+      "price": 15000,
+      "weight": 0.1,
+      "soldOut": false
+    },
+    {
+      "id": "vmy36a9sri4lc",
+      "label": "1 lốc 7 cuộn",
+      "price": 95000,
+      "weight": 0.5,
+      "soldOut": false
+    }
+  ],
+  "weight": "",
+  "categoryId": "",
+  "category": "",
+  "summary": "",
+  "description": "",
+  "cover": "/uploads/750741199-1050546987531970-4023044437783-wda1qr.webp",
+  "gallery": [
+    "/uploads/827644881-1111982034721798-1330565073494-m2bsnh.webp",
+    "/uploads/749330447-1050547050865297-1858216579026-pgirkb.webp",
+    "/uploads/749355358-1050547134198622-9213577106751-f61q3g.webp"
+  ],
+  "link": "",
+  "featured": false,
+  "soldOut": false,
+  "order": 20,
+  "createdAt": "2026-12-25T15:57:20.262Z",
+  "updatedAt": "2026-12-25T15:57:20.262Z"
+}
