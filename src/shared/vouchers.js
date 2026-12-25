@@ -19,6 +19,9 @@ export function voucherLabel(voucher) {
 // "2026-12-31" -> "31/12/2026".
 export const dayLabel = (iso) => (iso ? iso.split('-').reverse().join('/') : '')
 
+// Voucher không có ngày hết hạn thì dùng được mãi (tới khi tiệm tạm dừng / xóa).
+export const expiryLabel = (voucher) => (voucher.expires_on ? `Hết hạn ${dayLabel(voucher.expires_on)}` : 'Không hết hạn')
+
 // Hôm nay theo giờ Việt Nam: "2026-12-31" (database cũng tính ngày theo giờ Việt Nam).
 export const todayIso = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' })
 

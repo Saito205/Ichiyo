@@ -25,9 +25,10 @@ create table if not exists public.vouchers (
   per_user     integer default 1 check (per_user > 0),    -- mỗi tài khoản dùng mấy lần, null = không giới hạn
   quantity     integer check (quantity > 0),              -- tổng số lượng, null = không giới hạn
   active       boolean not null default true,
-  expires_on   date not null,                             -- dùng được tới hết ngày này (giờ Việt Nam)
+  expires_on   date,                                      -- dùng được tới hết ngày này (giờ Việt Nam), null = không hết hạn
   created_at   timestamptz not null default now()
 );
+alter table public.vouchers alter column expires_on drop not null; -- bản đầu tiên bắt buộc có ngày hết hạn
 create table if not exists public.voucher_users (
   voucher_id uuid not null references public.vouchers (id) on delete cascade,
   user_id    uuid not null references auth.users (id) on delete cascade,
@@ -380,9 +381,6 @@ begin
   end if;
   if v_max <= 0 or v_min < 0 or v_days <= 0 or v_per <= 0 or v_qty <= 0 then
     raise exception 'Các con số phải lớn hơn 0.';
-  end if;
-  if v_expires is null then
-    raise exception 'Hãy chọn ngày hết hạn.';
   end if;
   if p_id is not null then
     select expires_on into v_old from public.vouchers where id = p_id for update;

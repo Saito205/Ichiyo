@@ -16,8 +16,8 @@ function parseDay(text) {
 }
 
 // Ô chọn ngày: gõ tay ngày/tháng/năm hoặc bấm vào ngày trên lịch.
-// value: "2026-12-31" ('' = trống / gõ chưa đúng); min: ngày sớm nhất chọn được.
-export default function DateField({ label, value, min = '', onChange }) {
+// value: "2026-12-31", '' = để trống, null = gõ chưa đúng ngày; min: ngày sớm nhất chọn được.
+export default function DateField({ label, hint, value, min = '', onChange }) {
   const [text, setText] = useState(dayLabel(value))
   const [open, setOpen] = useState(false)
   const [view, setView] = useState((value || min || todayIso()).slice(0, 7)) // tháng đang xem "2026-12"
@@ -37,7 +37,7 @@ export default function DateField({ label, value, min = '', onChange }) {
     setOpen(true)
     const day = parseDay(next)
     if (day) setView(day.slice(0, 7))
-    onChange(day)
+    onChange(day || (next.trim() ? null : ''))
   }
   const pick = (day) => {
     setText(dayLabel(day))
@@ -74,6 +74,7 @@ export default function DateField({ label, value, min = '', onChange }) {
           <AdminIcon name="calendar" />
         </button>
       </div>
+      {hint && <span className="qt-hint">{hint}</span>}
       {open && (
         <div className="qt-calendar" role="group" aria-label="Lịch chọn ngày">
           <div className="qt-calendar-head">

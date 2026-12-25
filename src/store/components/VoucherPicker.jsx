@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { formatPrice } from '../../shared/price.js'
 import useModalDialog from '../../shared/useModalDialog.js'
-import { dayLabel, findVoucher, myVouchers, voucherDiscount, voucherLabel } from '../../shared/vouchers.js'
+import { expiryLabel, findVoucher, myVouchers, voucherDiscount, voucherLabel } from '../../shared/vouchers.js'
 import Icon from './Icon.jsx'
 
 function VoucherOption({ voucher, goods, checked, onPick }) {
@@ -13,8 +13,8 @@ function VoucherOption({ voucher, goods, checked, onPick }) {
         <strong>{voucherLabel(voucher)}</strong>
         {voucher.name && <span>{voucher.name}</span>}
         <small>
-          {voucher.code} · {voucher.min_order > 0 ? `Đơn từ ${formatPrice(voucher.min_order)}` : 'Mọi đơn hàng'} · Hết hạn{' '}
-          {dayLabel(voucher.expires_on)}
+          {voucher.code} · {voucher.min_order > 0 ? `Đơn từ ${formatPrice(voucher.min_order)}` : 'Mọi đơn hàng'} ·{' '}
+          {expiryLabel(voucher)}
         </small>
         {missing > 0 && <small className="voucher-missing">Mua thêm {formatPrice(missing)} để dùng</small>}
       </span>

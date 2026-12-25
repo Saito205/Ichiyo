@@ -3,7 +3,7 @@ import { ordersEnabled } from '../../shared/orders.js'
 import { formatPrice, parsePrice } from '../../shared/price.js'
 import { dateTime, searchText } from '../../shared/text.js'
 import useModalDialog from '../../shared/useModalDialog.js'
-import { dayLabel, todayIso, voucherLabel } from '../../shared/vouchers.js'
+import { expiryLabel, todayIso, voucherLabel } from '../../shared/vouchers.js'
 import { adminRpc } from '../api/supabase.js'
 import AdminIcon from '../components/AdminIcon.jsx'
 import DateField from '../components/DateField.jsx'
@@ -24,7 +24,7 @@ const STATUS = {
   expired: ['Hết hạn', 'sold-out'],
 }
 function statusOf(v) {
-  if (v.expires_on < todayIso()) return 'expired'
+  if (v.expires_on && v.expires_on < todayIso()) return 'expired'
   if (!v.active) return 'paused'
   if (v.audience === 'none') return 'draft'
   if (v.audience === 'all' && v.quantity && v.used >= v.quantity) return 'out'
@@ -60,8 +60,8 @@ function problemOf(form, voucher) {
   if (form.newOnly && !form.newDays) return 'Hãy nhập số ngày cho điều kiện tài khoản mới.'
   if (form.perUserLimited && !form.perUser) return 'Hãy nhập số lần mỗi tài khoản được dùng.'
   if (form.audience === 'all' && form.quantityLimited && !form.quantity) return 'Hãy nhập số lượng voucher.'
-  if (!form.expiresOn) return 'Hãy chọn ngày hết hạn (ngày/tháng/năm).'
-  if (form.expiresOn !== voucher?.expires_on && form.expiresOn < todayIso()) return 'Ngày hết hạn đã qua, hãy chọn ngày khác.'
+  if (form.expiresOn === null) return 'Ngày hết hạn chưa đúng (ngày/tháng/năm). Xóa trống nếu muốn voucher không hết hạn.'
+  if (form.expiresOn && form.expiresOn !== voucher?.expires_on && form.expiresOn < todayIso()) return 'Ngày hết hạn đã qua, hãy chọn ngày khác.'
   return ''
 }
 
@@ -167,7 +167,7 @@ function VoucherDialog({ voucher, onClose, onSaved }) {
           new_days: form.newOnly ? form.newDays : null,
           per_user: form.perUserLimited ? form.perUser : null,
           quantity: form.audience === 'all' && form.quantityLimited ? form.quantity : null,
-          expires_on: form.expiresOn,
+          expires_on: form.expiresOn || null,
         },
       })
       onSaved(voucher ? `Đã lưu voucher ${form.code}.` : `Đã tạo voucher ${form.code}.`)
@@ -298,7 +298,13 @@ function VoucherDialog({ voucher, onClose, onSaved }) {
             )}
           </div>
 
-          <DateField label="Dùng được tới hết ngày" value={form.expiresOn} min={todayIso()} onChange={set('expiresOn')} />
+          <DateField
+            label="Dùng được tới hết ngày"
+            hint="Để trống: voucher không hết hạn."
+            value={form.expiresOn}
+            min={todayIso()}
+            onChange={set('expiresOn')}
+          />
           {voucher && <p className="qt-hint">Tạo lúc {dateTime(voucher.created_at)}</p>}
         </div>
         <div className="qt-dialog-foot">
@@ -349,7 +355,7 @@ function VoucherRow({ voucher: v, busy, onEdit, onToggle, onDelete }) {
           {peopleLabel(v)} · {rules.join(' · ')}
         </p>
         <p className="qt-hint">
-          Tạo {dateTime(v.created_at)} · Hết hạn {dayLabel(v.expires_on)}
+          Tạo {dateTime(v.created_at)} · {expiryLabel(v)}
         </p>
       </div>
       <p className="qt-voucher-used">
