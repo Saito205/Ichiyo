@@ -2,10 +2,12 @@ import { useMemo, useSyncExternalStore } from 'react'
 import { accountsEnabled, getAuthState, subscribeAuth } from '../shared/auth.js'
 import { currentSlug, findProduct } from '../shared/content.js'
 import { hasVariants, stockOf } from '../shared/price.js'
+import { goLogin } from './routes.js'
 
 // Giỏ hàng lưu danh sách { slug, variantId, quantity } trong localStorage, MỖI TÀI KHOẢN MỘT GIỎ RIÊNG
-// (khóa "ichiyo-cart:<id tài khoản>"). Chưa đăng nhập vẫn mua được: dùng giỏ khách "ichiyo-cart:guest";
-// đăng nhập xong thì gộp giỏ khách vào giỏ tài khoản rồi xóa giỏ khách (đăng xuất không lộ giỏ của tài khoản).
+// (khóa "ichiyo-cart:<id tài khoản>"). Phải đăng nhập mới thêm được hàng vào giỏ: khách chưa đăng nhập
+// luôn thấy giỏ trống, bấm mua thì món đó được giữ tạm ở "ichiyo-cart:guest" rồi chuyển sang trang đăng nhập;
+// đăng nhập xong thì gộp vào giỏ tài khoản và xóa phần giữ tạm (đăng xuất không lộ giỏ của tài khoản).
 // Cùng một sản phẩm nhưng khác phân loại sẽ là các dòng riêng.
 // Tự động tương thích ngược với dữ liệu cũ (mảng slug, hoặc { slug, quantity }).
 const LEGACY_KEY = 'ichiyo-cart'
@@ -15,6 +17,7 @@ const keyFor = (auth) => {
   return auth.status === 'user' ? `${LEGACY_KEY}:${auth.user.id}` : GUEST_KEY
 }
 let KEY = keyFor(getAuthState())
+export const needsLogin = () => accountsEnabled && getAuthState().status === 'guest'
 
 // Giỏ cũ không gắn với ai (trước khi có tài khoản): bỏ đi để không lộ sang người dùng khác trên cùng máy.
 if (accountsEnabled) {
@@ -50,7 +53,7 @@ function readKey(key) {
     return []
   }
 }
-const read = () => readKey(KEY)
+const read = () => (needsLogin() ? [] : readKey(KEY))
 
 // Cộng giỏ khách vào giỏ tài khoản (cùng món cùng phân loại thì cộng số lượng, không vượt quá tồn kho).
 function mergeInto(base, extra) {
@@ -80,9 +83,20 @@ function write(next) {
 }
 
 // Đăng nhập / đăng xuất / đổi tài khoản: nạp giỏ của người đang đăng nhập.
+let asGuest = needsLogin()
 subscribeAuth(() => {
   const next = keyFor(getAuthState())
-  if (next === KEY) return
+  const guestNow = needsLogin()
+  if (next === KEY) {
+    // Phiên cũ hết hạn (đang kiểm tra -> chưa đăng nhập): giỏ về trống.
+    if (guestNow !== asGuest) {
+      asGuest = guestNow
+      items = read()
+      notify()
+    }
+    return
+  }
+  asGuest = guestNow
   const fromGuest = KEY === GUEST_KEY
   KEY = next
   items = read()
@@ -113,12 +127,28 @@ const subscribe = (listener) => {
 const getSnapshot = () => items
 const quantityOf = (slug, variantId) => items.find((i) => same(i, slug, variantId))?.quantity || 0
 
+// Chưa đăng nhập: giữ tạm món vừa bấm (không cộng dồn nếu bấm lại) để có sẵn trong giỏ sau khi đăng nhập.
+function holdForLogin(slug, quantity, variantId) {
+  try {
+    const held = readKey(GUEST_KEY).filter((i) => !same(i, slug, variantId))
+    window.localStorage.setItem(GUEST_KEY, JSON.stringify([...held, { slug, variantId, quantity }]))
+  } catch {
+    // Trình duyệt chặn lưu trữ: đăng nhập xong khách tự thêm lại.
+  }
+}
+
 // Mọi thay đổi giỏ đều đi qua hàm này: số lượng <= 0 nghĩa là xóa dòng.
-export function setCartQuantity(slug, qty, variantId = '') {
+// Trả về false khi khách chưa đăng nhập (đã chuyển sang trang đăng nhập, xong thì quay lại trang next).
+export function setCartQuantity(slug, qty, variantId = '', next = '') {
   let amount = Math.floor(Number(qty) || 0)
   // Không cho bỏ vào giỏ nhiều hơn số tiệm còn.
   const stock = stockOf(findProduct(slug), variantId)
   if (stock !== null && amount > stock) amount = stock
+  if (needsLogin()) {
+    if (amount > 0) holdForLogin(slug, amount, variantId)
+    goLogin(next)
+    return false
+  }
   const existing = items.find((i) => same(i, slug, variantId))
   if (amount <= 0) {
     if (existing) write(items.filter((i) => i !== existing))
@@ -129,14 +159,15 @@ export function setCartQuantity(slug, qty, variantId = '') {
   }
   // Báo cho nút giỏ hàng trên đầu trang rung nhẹ khi có thêm sản phẩm.
   if (amount > (existing?.quantity || 0)) window.dispatchEvent(new Event(CART_ADDED))
+  return true
 }
 export const CART_ADDED = 'ichiyo:cart-added'
 
-export const incrementCart = (slug, delta = 1, variantId = '') =>
-  setCartQuantity(slug, quantityOf(slug, variantId) + delta, variantId)
+export const incrementCart = (slug, delta = 1, variantId = '', next = '') =>
+  setCartQuantity(slug, quantityOf(slug, variantId) + delta, variantId, next)
 
-export const addToCart = (slug, qty = 1, variantId = '') =>
-  incrementCart(slug, Math.max(1, Math.floor(Number(qty) || 1)), variantId)
+export const addToCart = (slug, qty = 1, variantId = '', next = '') =>
+  incrementCart(slug, Math.max(1, Math.floor(Number(qty) || 1)), variantId, next)
 
 export const removeFromCart = (slug, variantId = '') => setCartQuantity(slug, 0, variantId)
 

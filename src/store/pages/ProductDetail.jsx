@@ -179,14 +179,14 @@ function Detail({ product }) {
   }, [added])
 
   const addNow = () => {
-    add(product.slug, qty, variantId)
+    if (!add(product.slug, qty, variantId)) return
     setAdded(`Đã thêm ${qty} món vào giỏ`)
     setPickQty(1)
   }
-  // Mua ngay: bỏ vào giỏ rồi tới thẳng phần điền thông tin (đã hết số còn lại thì chỉ mở giỏ).
+  // Mua ngay: bỏ vào giỏ rồi mở giỏ để đặt hàng (đã hết số còn lại thì chỉ mở giỏ).
   const buyNow = () => {
-    if (!blocked) add(product.slug, qty, variantId)
-    window.location.hash = '#/cart?step=info'
+    if (!blocked && !add(product.slug, qty, variantId, 'cart')) return
+    window.location.hash = '#/cart'
   }
   const addLabel = soldOut ? 'Hết hàng' : left === 0 ? 'Đã lấy hết số còn lại' : 'Thêm vào giỏ'
   const stepper = (

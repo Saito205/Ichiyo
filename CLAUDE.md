@@ -16,7 +16,7 @@ Web bán đồ gói hàng (tiếng Việt). React 19 + Vite, router dùng hash (
 - `src/store/` – trang cho khách. `routes.js` (danh sách trang), `StoreApp.jsx` (gắn trang), `pages/`, `components/`,
   `styles/` (mỗi khu một file css, `index.css` import tất cả). Giỏ hàng: `cart.js`, `cartLines.js`, `components/CartDrawer.jsx`, `pages/Cart.jsx`.
   Đặt hàng: `components/OrderForm.jsx`, `PaymentModal.jsx`, `QrPayment.jsx`. Chi tiết sản phẩm: `pages/ProductDetail.jsx`.
-- `src/admin/` – trang quản trị. `tabs/` (Tổng quan, Sản phẩm, `ProductEditor.jsx`, Danh mục, Đơn hàng, Khách hàng, Cài đặt),
+- `src/admin/` – trang quản trị. `tabs/` (Tổng quan, Sản phẩm, `ProductEditor.jsx`, Danh mục, Đơn hàng, Khách hàng, Voucher, Cài đặt),
   `api/github.js` (ghi file vào repo qua GitHub API), `api/supabase.js`, `salesStats.js`, `styles/admin.css`.
 - `src/shared/` – dùng chung: `price.js` (giá, phân loại, cân nặng, phí ship, hết hàng), `content.js` (đọc content + gắn tồn kho),
   `catalog.js` (lọc / sắp xếp / danh mục), `orders.js` (gọi RPC Supabase), `stock.js`, `auth.js`, `theme.js`.
@@ -30,6 +30,9 @@ Web bán đồ gói hàng (tiếng Việt). React 19 + Vite, router dùng hash (
 - Sản phẩm có `variants` thì giá, cân nặng, tồn kho nằm ở từng phân loại; ô chung bị khóa trong `ProductEditor`.
   Cân nặng trống tính 1 kg (`DEFAULT_WEIGHT_KG`). Phí ship: phí cơ bản tới N kg, mỗi kg thêm cộng tiền (sửa trong Cài đặt).
 - Hết hàng: tồn kho 0 tự hết; tick "Tạm ngừng bán" (`soldOut`) là chặn tay. Tồn kho nằm trên Supabase `product_stock`.
+- Phải đăng nhập mới thêm được hàng vào giỏ, đặt hàng, dùng voucher (`needsLogin()` trong `cart.js`, database chặn lại lần nữa).
+- Voucher (`supabase/vouchers.sql`, `shared/vouchers.js`, `VouchersTab.jsx`, `VoucherPicker.jsx`): mỗi đơn 1 voucher, chỉ giảm tiền hàng,
+  database tự tính tiền giảm; hủy đơn thì trả lại lượt. `place_order`, `orders_price_check`, `get_order` bản mới nhất nằm trong file này.
 - Khách chỉ thấy số tiền "Phí ship", không bao giờ thấy cân nặng. Không thêm thanh thông báo hay mục giải thích ship/COD/gói hàng.
 - Favicon và kaomoji trong tiêu đề trang chủ là cố ý, giữ nguyên.
 

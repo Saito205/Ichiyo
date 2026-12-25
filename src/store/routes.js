@@ -51,8 +51,17 @@ export function goHome() {
   window.location.replace(`${window.location.pathname}#/`)
 }
 
-// Sau đăng nhập / đăng ký: link có "?next=cart" (bấm từ giỏ hàng) thì quay lại giỏ để đặt tiếp, còn lại về trang chủ.
+// Trang quay lại sau khi đăng nhập / đăng ký: "?next=cart" (từ giỏ hàng) hoặc "?next=#/products/..." (vừa bấm thêm vào giỏ).
+export function nextFromHash(hash = window.location.hash) {
+  const next = new URLSearchParams(hash.split('?').slice(1).join('?')).get('next') || ''
+  if (next === 'cart') return '#/cart'
+  return next.startsWith('#/') ? next : ''
+}
 export function goAfterAuth() {
-  const next = /[?&]next=cart\b/.test(window.location.hash) ? '#/cart' : '#/'
-  window.location.replace(`${window.location.pathname}${next}`)
+  window.location.replace(`${window.location.pathname}${nextFromHash() || '#/'}`)
+}
+// Khách chưa đăng nhập bấm mua hàng: sang trang đăng nhập, xong thì quay lại next (mặc định là trang đang xem).
+export function goLogin(next = '') {
+  if (/^#\/(login|register)\b/.test(window.location.hash)) return
+  window.location.hash = `#/login?next=${encodeURIComponent(next || window.location.hash || '#/')}`
 }

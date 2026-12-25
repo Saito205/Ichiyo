@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { accountsEnabled, useAuth } from '../../shared/auth.js'
 import { ordersEnabled } from '../../shared/orders.js'
 import { formatPrice } from '../../shared/price.js'
 import { loadStock } from '../../shared/stock.js'
 import { useCartLines } from '../cartLines.js'
 import Icon from '../components/Icon.jsx'
-import OrderForm, { OrderPlaced } from '../components/OrderForm.jsx'
+import LoginToBuy from '../components/LoginToBuy.jsx'
+import OrderForm, { CartTotal, OrderPlaced } from '../components/OrderForm.jsx'
 import ProductImage from '../components/ProductImage.jsx'
 import QtyStepper from '../components/QtyStepper.jsx'
 import SendOrder from '../components/SendOrder.jsx'
@@ -82,15 +84,47 @@ function CartItem({ item, index, onMinus, onPlus, onSet, onRemove }) {
 
 export default function Cart() {
   const { items, count, totalPrice, shipping, increment, decrement, setQuantity, remove, clear } = useCartLines()
+  const { status } = useAuth()
   const [placed, setPlaced] = useState(null) // đơn vừa đặt thành công
   const [withUndo, undoToast] = useUndo()
 
-  // Bấm "Đặt hàng" ở giỏ mở nhanh / "Mua ngay": tới thẳng phần điền thông tin.
-  useEffect(() => {
-    if (!/[?&]step=info\b/.test(window.location.hash)) return undefined
-    const timer = setTimeout(() => document.querySelector('.order-form')?.scrollIntoView({ behavior: 'instant' }), 60)
-    return () => clearTimeout(timer)
-  }, [])
+  const itemList = (
+    <div className="cart-block">
+      <div className="results-heading">
+        <p className="count" role="status">
+          {count} món
+        </p>
+        <button
+          type="button"
+          className="reset-filters"
+          onClick={() => withUndo(`Đã xóa ${items.length} mặt hàng`, clear)}
+        >
+          <Icon name="trash" size={16} />
+          Xóa tất cả
+        </button>
+      </div>
+      <ol className="cart-list">
+        {items.map((p, i) => (
+          <CartItem
+            key={`${p.slug}::${p.variantId}`}
+            item={p}
+            index={i}
+            onMinus={() =>
+              p.quantity === 1
+                ? withUndo(`Đã xóa “${p.title}”`, () => decrement(p.slug, p.variantId))
+                : decrement(p.slug, p.variantId)
+            }
+            onPlus={() => increment(p.slug, p.variantId)}
+            onSet={(qty) => setQuantity(p.slug, qty, p.variantId)}
+            onRemove={() => withUndo(`Đã xóa “${p.title}”`, () => remove(p.slug, p.variantId))}
+          />
+        ))}
+      </ol>
+      <a href="#/products" className="text-link cart-more">
+        <Icon name="plus" size={16} /> Thêm sản phẩm khác
+      </a>
+    </div>
+  )
 
   return (
     <section className="wrap cart-page">
@@ -98,13 +132,15 @@ export default function Cart() {
         <h1>Giỏ hàng</h1>
         <p className="page-intro">
           {ordersEnabled
-            ? 'Chỉnh số lượng, điền địa chỉ nhận hàng rồi bấm Đặt hàng.'
+            ? 'Kiểm tra thông tin nhận hàng và các món, chọn voucher rồi bấm Đặt hàng.'
             : 'Chỉnh số lượng rồi bấm “Sao chép đơn hàng” để gửi cho tiệm.'}
         </p>
       </div>
 
       {placed ? (
-        <OrderPlaced code={placed.code} total={placed.total} shipping={placed.shipping} payment={placed.payment} />
+        <OrderPlaced code={placed.code} total={placed.total} shipping={placed.shipping} discount={placed.discount} payment={placed.payment} />
+      ) : accountsEnabled && status === 'guest' ? (
+        <LoginToBuy />
       ) : items.length === 0 ? (
         <div className="empty">
           <h2>Giỏ hàng đang trống</h2>
@@ -115,59 +151,10 @@ export default function Cart() {
         </div>
       ) : (
         <>
-          <div className="results-heading">
-            <p className="count" role="status">
-              {count} món
-            </p>
-            <button
-              type="button"
-              className="reset-filters"
-              onClick={() => withUndo(`Đã xóa ${items.length} mặt hàng`, clear)}
-            >
-              <Icon name="trash" size={16} />
-              Xóa tất cả
-            </button>
-          </div>
-          <ol className="cart-list">
-            {items.map((p, i) => (
-              <CartItem
-                key={`${p.slug}::${p.variantId}`}
-                item={p}
-                index={i}
-                onMinus={() =>
-                  p.quantity === 1
-                    ? withUndo(`Đã xóa “${p.title}”`, () => decrement(p.slug, p.variantId))
-                    : decrement(p.slug, p.variantId)
-                }
-                onPlus={() => increment(p.slug, p.variantId)}
-                onSet={(qty) => setQuantity(p.slug, qty, p.variantId)}
-                onRemove={() => withUndo(`Đã xóa “${p.title}”`, () => remove(p.slug, p.variantId))}
-              />
-            ))}
-          </ol>
-
-          <div className="cart-footer">
-            <a href="#/products" className="text-link cart-more">
-              <Icon name="plus" size={16} /> Thêm sản phẩm khác
-            </a>
-            <dl className="cart-total" role="status">
-              <div>
-                <dt>Tạm tính ({count} món)</dt>
-                <dd>{totalPrice > 0 ? formatPrice(totalPrice) : 'Liên hệ'}</dd>
-              </div>
-              <div>
-                <dt>Phí ship</dt>
-                <dd>{formatPrice(shipping)}</dd>
-              </div>
-              <div className="cart-grand">
-                <dt>Tổng cộng</dt>
-                <dd>{formatPrice(totalPrice + shipping)}</dd>
-              </div>
-            </dl>
-          </div>
-          {ordersEnabled && (
+          {ordersEnabled ? (
             <OrderForm
               items={items}
+              count={count}
               totalPrice={totalPrice}
               shipping={shipping}
               onPlaced={(order) => {
@@ -176,7 +163,16 @@ export default function Cart() {
                 setPlaced(order)
                 window.scrollTo({ top: 0, behavior: 'instant' })
               }}
-            />
+            >
+              {itemList}
+            </OrderForm>
+          ) : (
+            <>
+              {itemList}
+              <div className="cart-footer">
+                <CartTotal count={count} totalPrice={totalPrice} shipping={shipping} />
+              </div>
+            </>
           )}
           <SendOrder items={items} count={count} totalPrice={totalPrice} shipping={shipping} alternative={ordersEnabled} />
         </>

@@ -5,6 +5,7 @@ import { useCartLines } from '../cartLines.js'
 import { productHref } from '../routes.js'
 import useUndo from '../useUndo.jsx'
 import Icon from './Icon.jsx'
+import LoginToBuy from './LoginToBuy.jsx'
 import ProductImage from './ProductImage.jsx'
 import QtyStepper from './QtyStepper.jsx'
 
@@ -82,7 +83,9 @@ export default function CartDrawer({ onClose }) {
           </button>
         </div>
 
-        {items.length === 0 ? (
+        {accountsEnabled && status === 'guest' ? (
+          <LoginToBuy onLeave={close} />
+        ) : items.length === 0 ? (
           <div className="empty">
             <h2>Giỏ hàng đang trống</h2>
             <p>Bấm “Thêm vào giỏ” ở sản phẩm bạn thích.</p>
@@ -124,17 +127,9 @@ export default function CartDrawer({ onClose }) {
                   <dd>{formatPrice(totalPrice + shipping)}</dd>
                 </div>
               </dl>
-              <a href="#/cart?step=info" className="btn">
+              <a href="#/cart" className="btn">
                 Đặt hàng <Icon name="arrow" size={18} />
               </a>
-              <a href="#/cart" className="btn btn-outline cd-full">
-                Xem giỏ hàng đầy đủ
-              </a>
-              {accountsEnabled && status === 'guest' && (
-                <p className="cd-note">
-                  Không cần tài khoản · <a href="#/login?next=cart">Đăng nhập để điền sẵn địa chỉ</a>
-                </p>
-              )}
             </div>
           </>
         )}

@@ -17,6 +17,7 @@ const paths = {
       <path d="M3 4h2.5l2.3 11h10.4l2-8H6.5" />
     </>
   ),
+  ticket: <path d="M3 8a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a2 2 0 0 0 0 4v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a2 2 0 0 0 0-4zM14 7.5v2m0 2v1m0 2v2" />,
   plus: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M5 12h14" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,

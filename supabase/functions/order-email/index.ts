@@ -54,6 +54,8 @@ type Order = {
   note: string
   items: Item[]
   total: number
+  discount?: number // supabase/vouchers.sql
+  voucher_code?: string | null
   shop_note: string
   payment_method: string
   cancel_reason: string
@@ -91,7 +93,12 @@ function itemsTable(order: Order) {
       <th style="padding:8px;text-align:left">Sản phẩm</th><th style="padding:8px">SL</th><th style="padding:8px;text-align:right">Thành tiền</th>
     </tr></thead>
     <tbody>${rows}</tbody>
-    <tfoot><tr><td colspan="2" style="padding:8px;text-align:right"><b>Tổng cộng (gồm ship)</b></td>
+    <tfoot>${
+      order.discount
+        ? `<tr><td colspan="2" style="padding:8px;text-align:right">Voucher ${esc(order.voucher_code)}</td>
+      <td style="padding:8px;text-align:right">-${money(order.discount)}</td></tr>`
+        : ''
+    }<tr><td colspan="2" style="padding:8px;text-align:right"><b>Tổng cộng (gồm ship)</b></td>
       <td style="padding:8px;text-align:right"><b>${money(order.total)}</b></td></tr></tfoot>
   </table>`
 }

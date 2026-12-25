@@ -1,6 +1,6 @@
 -- CÀI ĐẶT TIỆM SỬA ĐƯỢC TRONG TRANG QUẢN TRỊ (Cài đặt → Phí ship / Email nhận đơn).
 -- Chạy SAU order-emails.sql, admin-github.sql và price-check.sql: SQL Editor → New query → dán toàn bộ → Run.
--- Chạy lại nhiều lần không sao, không làm mất email đang cài.
+-- Chạy lại nhiều lần không sao, không làm mất email đang cài (chạy lại thì chạy tiếp vouchers.sql).
 
 -- ---------- 1. Email nhận thông báo đơn hàng ----------
 -- Email chỉ nằm trong database (bảng notify_settings), không nằm trong code web; chỉ quản trị viên xem / sửa được.

@@ -9,7 +9,7 @@ import {
 } from '../../shared/auth.js'
 import OtpVerify from '../components/OtpVerify.jsx'
 import PasswordInput from '../components/PasswordInput.jsx'
-import { goAfterAuth } from '../routes.js'
+import { goAfterAuth, nextFromHash } from '../routes.js'
 import { AuthShell, SignedInNotice } from './authShared.jsx'
 
 // Đăng nhập bằng email + mật khẩu. Tài khoản đăng ký dở (chưa nhập mã) thì gửi mã mới và cho nhập luôn.
@@ -59,8 +59,8 @@ export default function Login() {
     <AuthShell
       title="Đăng nhập"
       intro={
-        /[?&]next=cart/.test(window.location.hash)
-          ? 'Đăng nhập để điền sẵn địa chỉ và lưu đơn vào tài khoản. Giỏ hàng của bạn vẫn được giữ nguyên.'
+        nextFromHash()
+          ? 'Bạn cần đăng nhập để thêm hàng vào giỏ và đặt hàng. Món vừa chọn sẽ có sẵn trong giỏ.'
           : 'Đăng nhập để lưu đơn hàng và địa chỉ nhận hàng của bạn.'
       }
       footer={

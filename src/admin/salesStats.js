@@ -1,7 +1,7 @@
 import { normalizeVariants, parseStock } from '../shared/price.js'
 
 // Tính số liệu bán hàng từ danh sách đơn (hàm admin_orders). Chỉ tính đơn tiệm đã xác nhận hoặc đã gửi;
-// doanh thu = tiền hàng theo giá lúc đặt, không gồm phí ship.
+// doanh thu = tiền hàng theo giá lúc đặt trừ tiền voucher, không gồm phí ship.
 const SOLD = new Set(['da_xac_nhan', 'da_gui'])
 const WAITING = new Set(['cho_thanh_toan', 'cho_xac_nhan'])
 export const LOW_STOCK = 5
@@ -35,7 +35,8 @@ function makeBuckets(range, now) {
   })
 }
 
-const goods = (order) => (order.items || []).reduce((sum, i) => sum + (Number(i.price) || 0) * (Number(i.quantity) || 0), 0)
+const goods = (order) =>
+  (order.items || []).reduce((sum, i) => sum + (Number(i.price) || 0) * (Number(i.quantity) || 0), 0) - (order.discount || 0)
 
 export function salesStats(orders, range, now = new Date()) {
   const buckets = makeBuckets(range, now)

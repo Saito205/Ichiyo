@@ -45,9 +45,9 @@ export function shippingFee(totalKg, rules) {
 export const cartShipping = (items, rules) =>
   shippingFee(items.reduce((sum, item) => sum + weightOf(item, item.variantId) * (item.quantity || 0), 0), rules)
 
-// Đơn đã lưu: phí ship = tổng đơn - tiền hàng (đơn cũ trước khi có phí ship sẽ ra 0).
+// Đơn đã lưu: phí ship = tổng đơn + tiền voucher đã giảm - tiền hàng (đơn cũ trước khi có phí ship sẽ ra 0).
 export const shippingOf = (order) =>
-  Math.max(0, (order?.total || 0) - (order?.items || []).reduce((sum, i) => sum + (i.price || 0) * (i.quantity || 0), 0))
+  Math.max(0, (order?.total || 0) + (order?.discount || 0) - (order?.items || []).reduce((sum, i) => sum + (i.price || 0) * (i.quantity || 0), 0))
 
 export function formatPrice(value) {
   const num = parsePrice(value)

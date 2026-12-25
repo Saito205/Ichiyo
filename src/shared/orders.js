@@ -51,12 +51,13 @@ export function friendlyError(error) {
   return new Error('Có lỗi xảy ra, bạn thử lại sau hoặc nhắn tin cho tiệm nhé.')
 }
 
-export async function placeOrder({ name, phone, address, note, items, total, payment = 'cod' }) {
+export async function placeOrder({ name, phone, address, note, items, total, payment = 'cod', voucher = '' }) {
   const supabase = await getSupabase()
   const args = { p_name: name, p_phone: phone, p_address: address, p_note: note, p_items: items, p_total: total }
+  if (voucher) args.p_voucher = voucher // supabase/vouchers.sql
   let { data, error } = await supabase.rpc('place_order', { ...args, p_payment: payment })
   // Database chưa chạy supabase/payments.sql: đơn COD vẫn đặt được bằng hàm cũ.
-  if (error?.code === 'PGRST202' && payment === 'cod') ({ data, error } = await supabase.rpc('place_order', args))
+  if (error?.code === 'PGRST202' && payment === 'cod' && !voucher) ({ data, error } = await supabase.rpc('place_order', args))
   // Hết / thiếu hàng (khách khác vừa mua): tải lại tồn kho để giỏ hiện đúng số còn.
   if (error && /Không đủ hàng/.test(error.message || '')) import('./stock.js').then((m) => m.loadStock({ force: true }))
   if (error) throw friendlyError(error)

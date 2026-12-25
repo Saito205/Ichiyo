@@ -80,6 +80,8 @@ Mật khẩu do Supabase Auth băm bằng **bcrypt** (web không bao giờ thấ
    `supabase/price-check.sql` → **Run** (bảng giá lấy từ `generated/prices.json`). Cuối cùng, sau khi đã cài email đơn hàng (mục 5),
    dán `supabase/shop-settings.sql` → **Run** (database tự tính lại giá + phí ship, chặn đơn bị sửa giá; cho phép sửa phí ship
    và email nhận đơn ở trang quản trị → **Cài đặt**).
+   Sau tất cả các file trên (kể cả `qr-payment.sql`, `shop-cancel.sql`), dán `supabase/vouchers.sql` → **Run**: voucher giảm giá
+   (tab **Voucher** trong trang quản trị) + bắt buộc đăng nhập khi đặt hàng. Deploy lại `order-email` để email hiện tiền giảm.
 2. **Authentication → Sign In / Providers → Email**: bật **Allow new users to sign up**, bật **Confirm email**,
    **Email OTP Length** = 6. Tài khoản quản lý đơn vẫn chỉ là người có trong bảng `admins`.
 3. **Quên mật khẩu**: Authentication → **URL Configuration** → Site URL `https://ichiyo.pages.dev`, thêm vào
@@ -151,6 +153,7 @@ supabase/shop-cancel.sql     tiệm hủy đơn kèm lý do bắt buộc (sau qr
 supabase/shop-settings.sql   kiểm tra giá + phí ship, email nhận đơn sửa trong trang quản trị (sau price-check.sql, order-emails.sql)
 supabase/social-links.sql    link Zalo / Facebook của khách ở trang Tài khoản (sau admin-customers.sql)
 supabase/restock.sql         khách để lại email chờ hàng, tự báo khi có hàng lại (sau stock.sql, price-check.sql, order-emails.sql)
+supabase/vouchers.sql        voucher giảm giá, bắt buộc đăng nhập khi đặt hàng (chạy sau cùng)
 supabase/functions/restock-email/index.ts  Edge Function gửi email báo có hàng lại
 supabase/functions/order-email/index.ts  Edge Function gửi email đơn hàng qua Gmail SMTP
 public/data/vn-address-*.json  đơn vị hành chính Việt Nam (địa chỉ mới 2 cấp / cũ 3 cấp)

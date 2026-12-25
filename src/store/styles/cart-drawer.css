@@ -50,8 +50,6 @@
 .cd-grand dt { color: var(--forest); font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; }
 .cd-grand dd { color: var(--green); font-family: var(--font-en); font-size: 1.8rem; font-weight: 800; line-height: 1.1; }
 .cd-summary .btn { justify-content: center; }
-.cd-note { color: var(--muted); font-size: .82rem; font-weight: 700; text-align: center; }
-.cd-note a { color: #0e8f76; text-decoration: none; }
 .cart-drawer .undo-toast { position: absolute; bottom: 20px; }
 
 /* Màn hình thấp: cả giỏ cuộn chung để luôn thấy được món hàng */
@@ -75,7 +73,6 @@
   .cd-summary { padding: 14px 16px 16px; border-radius: 24px; }
   .cd-grand dd { font-size: 1.5rem; }
   .cd-grand dt { font-size: 1.15rem; }
-  .storefront .cd-summary .cd-full { padding: 4px; border: 0; background: none; box-shadow: none; font-size: .9rem; }
 }
 @media (max-width: 700px) and (max-height: 740px) { .cd-scroll { flex: none; } }
 @media (prefers-reduced-motion: reduce) { .cart-drawer[open], .cart-drawer::backdrop { animation: none; } }

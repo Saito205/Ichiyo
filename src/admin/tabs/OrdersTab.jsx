@@ -336,6 +336,11 @@ function OrderCard({ order, priceOf, onStatus, onNote, onShip, onCancel, onDelet
         </ul>
         <p className="qt-order-total">
           {shippingOf(order) > 0 && <>Phí ship: {formatPrice(shippingOf(order))} · </>}
+          {order.discount > 0 && (
+            <>
+              Voucher {order.voucher_code}: -{formatPrice(order.discount)} ·{' '}
+            </>
+          )}
           Tổng cộng: <strong>{formatPrice(order.total) || '0 ₫'}</strong>
         </p>
         {(mismatch || missing) && (

@@ -1,8 +1,8 @@
-/* Đặt hàng (cuối giỏ hàng) + trang Tra cứu đơn hàng. */
+/* Đặt hàng (trong trang giỏ hàng) + trang Tra cứu đơn hàng. */
 
 /* ---------- Form đặt hàng ---------- */
 .order-form {
-  display: grid; gap: 18px; margin-top: 28px; padding: 26px;
+  display: grid; gap: 18px; margin-top: 0; padding: 26px;
   border: 1px solid var(--line); border-radius: 22px; background: var(--white); box-shadow: var(--shadow);
 }
 .order-form-head h2 { font-size: 1.3rem; color: var(--forest); }
@@ -94,26 +94,18 @@
   .order-steps li { font-size: .72rem; }
 }
 
-/* Gợi ý đăng nhập / đã điền sẵn từ tài khoản */
-.order-account-hint {
-  display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 10px 14px; border-radius: 12px;
-  background: var(--mist); color: var(--forest); font-size: .88rem;
-}
-.order-account-hint svg { flex: none; margin-top: 2px; color: var(--green); }
-.order-account-hint a { font-weight: 700; }
-
 /* Chọn địa chỉ trong sổ địa chỉ */
 .order-address-choice { grid-column: 1 / -1; display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .order-address-choice legend {
   display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin-bottom: 10px; padding: 0;
   color: var(--forest); font-size: 1rem; font-weight: 700;
 }
-.order-address-choice legend a {
+.order-address-choice legend a, .order-address-choice legend button {
   display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px 0 11px;
   border: 2px solid var(--petal-soft); border-radius: 999px; background: #fff;
   color: #c93a69; font-size: .88rem; font-weight: 700; text-decoration: none; transition: background .15s, border-color .15s;
 }
-.order-address-choice legend a:hover { border-color: var(--petal); background: #fff5f8; }
+.order-address-choice legend a:hover, .order-address-choice legend button:hover { border-color: var(--petal); background: #fff5f8; }
 .order-address-option {
   display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; cursor: pointer;
   border: 1px solid var(--line); border-radius: 12px; background: var(--white); font-size: .92rem;
@@ -122,6 +114,34 @@
 .order-address-option input { margin-top: 3px; accent-color: var(--green); }
 .order-address-option .address-badge { margin: 0 8px 0 0; }
 .order-address-who { display: block; margin-bottom: 2px; color: var(--forest); }
+
+/* ---------- Voucher + tiền + nút đặt hàng (cuối giỏ) ---------- */
+.cart-block { display: grid; gap: 14px; margin: 24px 0; }
+.cart-block .results-heading { margin: 0; }
+.cart-block .cart-more { justify-self: start; }
+.order-checkout .cart-total { min-width: 0; }
+.cart-total .cart-discount dd { color: var(--green); }
+.voucher-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; }
+.voucher-row > svg { flex: none; color: var(--green); }
+.voucher-row > div { display: grid; flex: 1 1 160px; min-width: 0; font-size: .92rem; overflow-wrap: anywhere; }
+.voucher-row strong { color: var(--forest); font-size: 1rem; }
+.voucher-missing { color: var(--danger, #b42318); font-weight: 600; }
+.voucher-code { display: flex; align-items: flex-end; gap: 10px; }
+.voucher-code .order-field { flex: 1; min-width: 0; }
+.voucher-code .btn { flex: none; min-height: 48px; }
+.voucher-list { display: grid; gap: 10px; max-height: 46dvh; overflow-y: auto; }
+.voucher-option {
+  display: flex; align-items: flex-start; flex-wrap: wrap; gap: 6px 12px; padding: 12px 14px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--white);
+}
+.voucher-option.on { border-color: var(--green); background: var(--mist); }
+.voucher-option.off { cursor: not-allowed; background: #faf8f9; }
+.voucher-option.off strong { color: var(--muted); }
+.voucher-option input { margin-top: 5px; }
+.voucher-option > span:not(.address-badge) { display: grid; flex: 1 1 180px; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.voucher-option strong { color: var(--forest); }
+.voucher-option small { color: var(--muted); font-size: .84rem; }
+.voucher-option small.voucher-missing { color: var(--danger, #b42318); }
 
 /* ---------- Cửa sổ chọn phương thức thanh toán ---------- */
 .pay-modal { width: min(520px, calc(100% - 24px)); }

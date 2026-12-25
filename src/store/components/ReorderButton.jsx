@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { currentSlug, findProduct } from '../../shared/content.js'
 import { findVariant, hasVariants, isSoldOut, stockOf } from '../../shared/price.js'
-import { setCartQuantity, useCart } from '../cart.js'
+import { needsLogin, setCartQuantity, useCart } from '../cart.js'
 import Icon from './Icon.jsx'
 
 // Bỏ lại các món của đơn cũ vào giỏ theo giá hiện tại. Bấm nhiều lần không bị cộng dồn.
@@ -25,7 +25,7 @@ function putBack(items, getQuantity) {
     const want = Math.max(1, Math.floor(Number(item.quantity) || 1))
     const stock = stockOf(product, variantId)
     if (stock !== null && stock < want) missed.push(`${name}: chỉ còn ${stock}`)
-    setCartQuantity(slug, Math.max(want, getQuantity(slug, variantId)), variantId)
+    setCartQuantity(slug, Math.max(want, getQuantity(slug, variantId)), variantId, 'cart')
     done += 1
   }
   return { done, missed }
@@ -38,6 +38,7 @@ export default function ReorderButton({ items }) {
 
   const reorder = () => {
     const next = putBack(items, getQuantity)
+    if (needsLogin()) return // đã chuyển sang trang đăng nhập, các món được giữ lại
     if (next.missed.length) setResult(next)
     else window.location.hash = '#/cart'
   }

@@ -12,6 +12,7 @@ import OrdersTab from './tabs/OrdersTab.jsx'
 import OverviewTab from './tabs/OverviewTab.jsx'
 import ProductsTab from './tabs/ProductsTab.jsx'
 import SettingsTab from './tabs/SettingsTab.jsx'
+import VouchersTab from './tabs/VouchersTab.jsx'
 import { loadData, useAdminActions } from './useAdminData.js'
 
 // heading: tiêu đề lớn phía trên tab (Danh mục, Hướng dẫn đã có tiêu đề riêng bên trong).
@@ -19,6 +20,7 @@ const tabs = [
   { id: 'overview', label: 'Tổng quan', icon: 'home', heading: ['Tổng quan', 'Số liệu nhanh về cửa hàng của bạn.'] },
   { id: 'orders', label: 'Đơn hàng', icon: 'receipt', heading: ['Đơn hàng', 'Đơn khách đặt trên website. Đổi trạng thái để khách theo dõi khi tra cứu.'] },
   { id: 'customers', label: 'Khách hàng', icon: 'users', heading: ['Khách hàng', 'Tài khoản khách: xem chi tiết, khóa, xóa, đổi email / mật khẩu, sửa thông tin giao hàng.'] },
+  { id: 'vouchers', label: 'Voucher', icon: 'ticket', heading: ['Voucher', 'Tạo và quản lý mã giảm giá cho khách.'] },
   { id: 'products', label: 'Sản phẩm', icon: 'box', heading: ['Sản phẩm', 'Thêm, chỉnh sửa và quản lý toàn bộ sản phẩm.'] },
   { id: 'categories', label: 'Danh mục', icon: 'tag' },
   { id: 'settings', label: 'Cài đặt', icon: 'sliders', heading: ['Cài đặt', 'Bấm vào từng mục để xem và chỉnh sửa.'] },
@@ -141,6 +143,8 @@ export default function Admin() {
         return <OrdersTab products={data.products} onNotify={notify} />
       case 'customers':
         return <CustomersTab onNotify={notify} />
+      case 'vouchers':
+        return <VouchersTab onNotify={notify} />
       case 'products':
         return (
           <ProductsTab

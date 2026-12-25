@@ -246,6 +246,11 @@ export default function OrderDetail({ order, phone, onChanged }) {
         ))}
       </ul>
       {shippingOf(order) > 0 && <p className="lookup-total">Phí ship: {formatPrice(shippingOf(order))}</p>}
+      {order.discount > 0 && (
+        <p className="lookup-total">
+          Voucher {order.voucher_code}: -{formatPrice(order.discount)}
+        </p>
+      )}
       {order.total > 0 && (
         <p className="lookup-total">
           Tổng cộng: <strong>{formatPrice(order.total)}</strong>
