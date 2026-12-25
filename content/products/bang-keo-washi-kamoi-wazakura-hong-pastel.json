@@ -18,8 +18,8 @@
     }
   ],
   "weight": "",
-  "categoryId": "",
-  "category": "",
+  "categoryId": "cat-9938de47-062c-4352-9171-47e9b6f02cd7",
+  "category": "Băng keo",
   "summary": "",
   "description": "",
   "cover": "/uploads/750741199-1050546987531970-4023044437783-wda1qr.webp",
@@ -33,5 +33,5 @@
   "soldOut": false,
   "order": 20,
   "createdAt": "2026-12-25T15:57:20.262Z",
-  "updatedAt": "2026-12-25T15:57:20.262Z"
+  "updatedAt": "2026-12-25T15:57:57.496Z"
 }
